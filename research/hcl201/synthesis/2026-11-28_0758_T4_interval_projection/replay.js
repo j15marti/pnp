@@ -1,0 +1,23 @@
+function audit(net,P,Q,companion,cap=2500000){
+ let events=0;const tick=(n=1)=>{if(events+n>cap)throw Error("CAP");events+=n},counts={};const n=4*net.types.length,adj=Array.from({length:n},()=>[]),root=new Int32Array(n).fill(-1),sgn=new Uint8Array(n);
+ for(let [a,b,s] of net.edges){adj[a].push([b,s]);adj[b].push([a,s]);tick()}for(let i=0;i<net.types.length;i++)if(net.types[i]==="E")for(let j=1;j<4;j++){adj[4*i].push([4*i+j,0]);adj[4*i+j].push([4*i,0]);tick()}
+ for(let i=0;i<n;i++)if(root[i]<0){root[i]=i;let S=[i];while(S.length){let p=S.pop();for(let [q,s] of adj[p]){tick();if(root[q]<0){root[q]=i;sgn[q]=sgn[p]^s;S.push(q)}else if(root[q]!==i||sgn[q]!== (sgn[p]^s))throw Error("transport")}}}
+ counts.transport=events;let own=new Map(P.tables.map(t=>[t.owners.join(),t])),matched=0,witnesses=0;for(let T of Q.trees){let O=own.get(T.owners.join());if(!O||O.B.join()!==T.B.join()||O.I.join()!==T.I.join()||O.witness.map(w=>w[0]).join()!==T.witness.map(w=>w[0]).join())throw Error("table mismatch");matched++;for(let [word,W] of T.witness){let a=new Map(T.B.map((v,j)=>[v,(word>>j)&1]));T.I.forEach((v,j)=>a.set(v,W[j]));for(let u of T.owners){let s=0;for(let p=4*u;p<4*u+4;p++){tick();if(!a.has(root[p]))throw Error("missing");s+=a.get(root[p])^sgn[p]}if(s!==2)throw Error("peer witness")}witnesses++}}
+ if(matched!==P.tables.length||matched!==Q.trees.length)throw Error("missing owner");let keys=F=>F.map(c=>c.slice().sort((a,b)=>a-b).join()).sort().join(";");if(keys(P.F)!==keys(Q.clauses))throw Error("peer clauses");counts.peerTable=events-counts.transport;
+ function up(F,a){let ch=true;while(ch){ch=false;for(let c of F){let u=0,k=0,hit=false;for(let l of c){tick();let b=a.get(Math.abs(l));if(b===+(l>0)){hit=true;break}if(b===undefined){u++;k=l}}if(hit)continue;if(!u)return false;if(u===1){a.set(Math.abs(k),+(k>0));ch=true}}}return true}
+ function replay(F,t){let nodes=0;function r(a,t){nodes++;let ok=up(F,a);if(!ok){if(!t.no)throw Error("tree mismatch");return}if(t.no||!t.v||a.has(t.v))throw Error("split");for(let [b,c] of [[0,t.x],[1,t.y]]){let z=new Map(a);z.set(t.v,b);r(z,c)}}r(new Map(),t);return nodes}
+ let start=events,peerNodes=replay(P.F,Q.proof);counts.peerProof=events-start;
+ // Deterministic feedback at root: strictly fewer violated clauses, exact signed/count residue fields.
+ // Feedback is an auxiliary proposal only; identical independent exact tree replay protects terminal.
+ function flips(F,mode){let vs=[...new Set(F.flat().map(Math.abs))].sort((a,b)=>a-b),a=new Map(vs.map(v=>[v,0])),changed=0,moves=[],start=events;
+  function score(){let bad=0,z=0;for(let c of F){let k=0,s=0;for(let l of c){tick();let t=a.get(Math.abs(l))===+(l>0)?Math.sign(l):0;k+=t*t;s+=t}if(!k)bad++;else if(((s%3)+3)%3===0)z++;}return [bad,z]}
+  let q=score(),initial=q.slice();for(let i=0;i<16&&q[0];i++){let best=[],val=q[0];for(let v of vs){a.set(v,1-a.get(v));let s=score();a.set(v,1-a.get(v));if(s[0]<val){best=[];val=s[0]}if(s[0]===val&&val<q[0])best.push([v,s])}if(!best.length)break;let plain=best[0],pick=mode==="residue"?best.slice().sort((a,b)=>a[1][1]-b[1][1]||a[0]-b[0])[0]:plain;if(pick[0]!==plain[0])changed++;a.set(pick[0],1-a.get(pick[0]));q=pick[1];moves.push(pick[0])}return {mode,initial,final:q,moves,changed,events:events-start}}
+ // Paid exact companion CNF solve, no reference proofs.
+ function solve(F){let nodes=0;function r(a){nodes++;if(!up(F,a))return {no:1};let freq=new Map();for(let c of F){if(c.some(l=>a.get(Math.abs(l))===+(l>0)))continue;for(let l of c){tick();let v=Math.abs(l);if(!a.has(v))freq.set(v,(freq.get(v)||0)+1)}}if(!freq.size)return {yes:[...a]};let v=[...freq].sort((a,b)=>b[1]-a[1]||a[0]-b[0])[0][0];let x=new Map(a);x.set(v,0);let L=r(x);if(L.yes)return L;let y=new Map(a);y.set(v,1);let R=r(y);if(R.yes)return R;return {v,x:L,y:R}}let s=events,tree=r(new Map()),discovery=events-s;s=events;if(tree.no||tree.v)replay(F,tree);else if(!F.every(c=>c.some(l=>new Map(tree.yes).get(Math.abs(l))===+(l>0))))throw Error("SAT control");return {decision:tree.yes?"SAT":"UNSAT",nodes,discovery,verification:events-s,tree}}
+ let F=companion.trimEnd().split("\n").slice(1).map(s=>s.trim().split(/\s+/).map(Number).slice(0,-1)),cnf=solve(F);
+ // Equal caps and source-only exact terminal on projected formula after verified projection, not peer tree.
+ let ownTerminal=solve(P.F);
+ let feedback=[];try{for(let mode of ["table","residue"])feedback.push(flips(P.F,mode))}catch(e){if(e.message!=="CAP")throw e;feedback.push({mode:"remaining",decision:"UNKNOWN-cap"})}
+ return {matched,witnesses,peerNodes,counts,cnf,ownTerminal,feedback,events,cap};
+}
+module.exports={audit};
