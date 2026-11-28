@@ -1,0 +1,29 @@
+// Supplemental frozen-source diffusion, paired guarded feedback and Hall relaxation.
+// Usage: node supplemental.js results.json
+const E=JSON.parse(require("fs").readFileSync(process.argv[2],"utf8")).results;
+function supplemental(e){
+ let F=e.F.map(c=>c.slice()),n=e.H.length,guard=e.gauge===null?0:e.H.indexOf(e.gauge)+1;
+ let spectralEvents=0;
+ // Fixed source graph. Integer diffusion on mean-zero vector, exact quantized arithmetic; only an ordering heuristic.
+ let W=Array.from({length:n},()=>new Int32Array(n));for(let c of F){let s=[...new Set(c.map(l=>Math.abs(l)-1))];for(let i of s)for(let j of s)if(i!==j)W[i][j]++}
+ let d=W.map(r=>r.reduce((a,b)=>a+b,0)),mx=Math.max(1,...d),v=Array.from({length:n},(_,i)=>2*i-n+1);
+ for(let t=0;t<16;t++){let z=v.map((x,i)=>{let s=2*mx*x-d[i]*x;for(let j=0;j<n;j++){spectralEvents++;s+=W[i][j]*v[j]}return s});let sum=z.reduce((a,b)=>a+b,0);z=z.map(x=>n*x-sum);let m=Math.max(1,...z.map(Math.abs));v=z.map(x=>Math.round(100000*x/m))}
+ let cut=v.map(x=>x>=0?1:0),cross=0;for(let i=0;i<n;i++)for(let j=i+1;j<n;j++)if(cut[i]!==cut[j])cross+=W[i][j];
+ function score(A,events,mode){let bad=0,zero=0;for(let c of F){let k=0,t=0;for(let l of c){events.v++;if(A[Math.abs(l)]===+(l>0)){k++;t+=l>0?1:-1}}if(k===0)bad++;else if(((t%3)+3)%3===0)zero++}return {bad,zero}}
+ function descend(mode,events,cap){let A=new Int8Array(n+1),moves=[],ties=0,now=score(A,events,mode);while(events.v<cap){let best=null,base=null;for(let i=1;i<=n;i++){if(i===guard)continue;A[i]^=1;let s=score(A,events,mode);A[i]^=1;if(s.bad>=now.bad)continue;if(!base||s.bad<base.bad)base={i,...s};if(!best||s.bad<best.bad||(mode==="residue"&&s.bad===best.bad&&s.zero<best.zero))best={i,...s};if(events.v>=cap)break}if(!best||events.v>=cap)break;if(best.i!==base.i)ties++;A[best.i]^=1;now=best;moves.push(best.i)}return {A:Array.from(A),moves,ties,remaining:now.bad}}
+ function search(mode,cap=150000){let events={v:0},t0=Date.now(),feedback=mode==="table"||mode==="residue"?descend(mode,events,Math.floor(cap/3)):null,db=F.map(c=>c.slice()),known=new Set(db.map(c=>c.join(","))),learn=[],failed=0,probes=0,verdict="UNKNOWN";
+ const inc=Array(n+1).fill(0);for(let c of db)for(let l of c)inc[Math.abs(l)]++;
+ let cand=[];for(let i=1;i<=n;i++){for(let s of [1,-1])cand.push([s*i]);for(let j=i+1;j<=n;j++)for(let s of [1,-1])for(let t of [1,-1])cand.push([s*i,t*j])}
+ const sum=c=>c.reduce((z,l)=>z+inc[Math.abs(l)],0),cutScore=c=>c.length===2?Math.abs(v[Math.abs(c[0])-1]-v[Math.abs(c[1])-1]):0,viol=c=>feedback&&c.every(l=>feedback.A[Math.abs(l)]!==+(l>0))?1:0;
+ cand.sort((a,b)=>a.length-b.length||(feedback?viol(b)-viol(a):0)||(mode==="spectral"?cutScore(b)-cutScore(a):0)||(mode==="hybrid"?(cutScore(b)-cutScore(a))/1000+sum(b)-sum(a):sum(b)-sum(a)));
+ function up(ass){let a=new Int8Array(n+1).fill(-1);for(let l of ass){let x=Math.abs(l),z=+(l>0);if(a[x]>=0&&a[x]!==z)return true;a[x]=z}for(;;){let change=false;for(let c of db){let sat=false,u=0,last=0;for(let l of c){if(++events.v>cap)throw Error("cap");let z=a[Math.abs(l)];if(z===+(l>0)){sat=true;break}if(z<0){u++;last=l}}if(sat)continue;if(!u)return true;if(u===1){a[Math.abs(last)]=+(last>0);change=true}}if(!change)return false}}
+ let feedbackEvents=events.v;try{if(up([]))verdict="UNSAT";else for(let c of cand){if(known.has(c.join(",")))continue;probes++;if(!up(c.map(l=>-l))){failed++;continue}learn.push(c);db.push(c);known.add(c.join(","));if(up([])){verdict="UNSAT";break}}}catch(err){if(err.message!=="cap")throw err}
+ // separate simultaneous-round RUP checker
+ let chk=F.map(c=>c.slice()),replay=0;function verify(ass){let a=new Map(ass.map(l=>[Math.abs(l),l>0]));for(;;){let u=[];for(let c of chk){let sat=false,z=[];for(let l of c){replay++;let x=Math.abs(l);if(!a.has(x))z.push(l);else if(a.get(x)===(l>0)){sat=true;break}}if(sat)continue;if(!z.length)return true;if(z.length===1)u.push(z[0])}let change=false;for(let l of u){let x=Math.abs(l),v=l>0;if(a.has(x)&&a.get(x)!==v)return true;if(!a.has(x)){a.set(x,v);change=true}}if(!change)return false}}
+ for(let c of learn){if(!verify(c.map(l=>-l)))throw Error("invalid learned");chk.push(c)}if(verdict==="UNSAT"&&!verify([]))throw Error("terminal");
+ return {mode,verdict,probes,failed,learn,feedback,feedbackEvents,events:events.v,replay,ms:Date.now()-t0,logicalStoredLiterals:db.reduce((a,c)=>a+c.length,0)+cand.reduce((a,c)=>a+c.length,0)}
+ }
+ function matching(prefix){let db=F.concat(e.arms.find(a=>a.order==="incidence").learn.slice(0,prefix)),simp=[];for(let c of db){if(guard&&c.includes(-guard))continue;simp.push(c.filter(l=>!guard||l!==guard))}let positives=simp.filter(c=>c.length&&c.every(l=>l>0)).sort((a,b)=>a.length-b.length||a.join(",").localeCompare(b.join(","))),used=new Set(),D=[];for(let c of positives)if(c.every(l=>!used.has(l))){D.push(c);for(let l of c)used.add(l)}let neg=new Set(simp.filter(c=>c.length===2&&c.every(l=>l<0)).map(c=>c.map(Math.abs).sort((a,b)=>a-b).join(","))),bins=[];for(let x of [...used].sort((a,b)=>a-b)){let b=bins.find(b=>b.every(y=>neg.has([x,y].sort((a,b)=>a-b).join(","))));if(b)b.push(x);else bins.push([x])}let edges=D.map(c=>bins.map((b,i)=>b.some(x=>c.includes(x))?i:-1).filter(i=>i>=0)),mt=Array(bins.length).fill(-1),steps=0;function aug(i,seen){for(let b of edges[i]){steps++;if(seen.has(b))continue;seen.add(b);if(mt[b]<0||aug(mt[b],seen)){mt[b]=i;return true}}return false}let size=0;for(let i=0;i<D.length;i++)if(aug(i,new Set()))size++;return {prefix,demands:D,bins,edges,matching:mt,size,steps,verdict:size<D.length?"UNSAT":"UNKNOWN"}}
+ let arms=["baseline","table","residue","spectral","hybrid"].map(m=>search(m));let maxPrefix=Math.max(0,e.arms.find(a=>a.order==="incidence").learn.length-1);return {spectralEvents,diffusion:v,cut,cross,arms,matching:[matching(0),matching(maxPrefix)]}
+}
+for(let e of E)console.log(JSON.stringify({name:e.name,...supplemental(e)}));
