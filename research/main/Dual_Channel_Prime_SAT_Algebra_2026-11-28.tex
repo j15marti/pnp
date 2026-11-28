@@ -1,0 +1,137 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newtheorem{definition}{Definition}
+\title{Dual-Channel Prime Algebra for Boolean Satisfiability\\
+\large Tagged Identities, Canonical Contraction, and Modular Inference}
+\author{Research manuscript}
+\date{28 November 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We develop an exact arithmetic representation of Boolean satisfiability using distinct primes for variable identities and tagged multiplicative identities for complementary truth channels. Greatest common divisors, least common multiples, and exact division implement set intersection, union, restriction, propagation, resolution, and compatibility. We derive a polynomial-time probing and contraction procedure and an exact interface-join formulation. The representation does not itself establish a polynomial-time decision algorithm for general SAT. We identify the remaining representation and discovery obligations and propose reproducible performance tests.
+\end{abstract}
+
+\section{Definitions and tagged identities}
+Let $\Phi$ be a CNF formula on $n$ variables, with encoded input length $N$. Assign variable $x_i$ the $i$th prime $p_i$ and put $U=\prod_i p_i$. The tags $T,F$ are types, not numerical factors. Define the local state by
+\[
+\begin{array}{c|cc}
+\text{state}&T&F\\\hline
+\text{true}&p_{i,T}&1_F\\
+\text{false}&1_T&p_{i,F}\\
+\text{unassigned}&1_T&1_F\\
+\text{conflicting evidence}&p_{i,T}&p_{i,F}
+\end{array}
+\]
+The notation $1_{F,i}$ or $1_{T,i}$ may retain variable provenance in symbolic records. Numerical evaluation erases tags, so provenance must be retained separately. In particular, an identity factor alone is not evidence of an explicit assignment.
+
+For a consistent partial assignment define $T=\prod_{i:x_i=1}p_i$, $F=\prod_{i:x_i=0}p_i$, and $R=U/(TF)$. Thus $TFR=U$ and the three registers are pairwise coprime. Complete assignments have $R=1$. Each complete assignment corresponds bijectively to a divisor $T$ of $U$, with $F=U/T$.
+
+\section{Algebraic operations}
+The square-free divisors of $U$ form a Boolean lattice under divisibility. Intersection is $\gcd$, union is $\operatorname{lcm}$, complement is $U/a$, and difference is $a/\gcd(a,b)$. These statements follow by comparing prime exponents, which are either zero or one. Ordinary multiplication is valid for disjoint supports; otherwise LCM preserves idempotence.
+
+Evidence pairs combine by
+\[
+(T_1,F_1)\otimes(T_2,F_2)
+=(\operatorname{lcm}(T_1,T_2),\operatorname{lcm}(F_1,F_2)).
+\]
+This operation is associative, commutative and idempotent. A conflict occurs exactly when $\gcd(T,F)>1$. For arbitrary evidence pairs, unassigned support is $U/\operatorname{lcm}(T,F)$. Negation swaps channels: $\mathcal N(T,F)=(F,T)$, and $\mathcal N^2$ is the identity. This is assignment complementation, not formula negation.
+
+\section{Clause calculus}
+Remove duplicate literals and tautological clauses. Encode a remaining clause by $(P,Q)$, the products of its positive and negative variable primes. Then $\gcd(P,Q)=1$ and $M=PQ$.
+\begin{theorem}
+For a complete assignment $A=T$, a clause is violated exactly when $\gcd(A,M)=Q$.
+\end{theorem}
+\begin{proof}
+The equality requires every negative variable to be true and every positive variable to be false, precisely the unique falsifying pattern on the clause support.
+\end{proof}
+For a consistent partial assignment define
+\[
+S_T=\gcd(P,T),\quad S_F=\gcd(Q,F),\quad
+D_T=\gcd(P,F),\quad D_F=\gcd(Q,T),\quad
+H=\gcd(M,R).
+\]
+The subscripts on $D$ refer to literal polarity. Unique factorization gives
+\[
+S_TS_FD_TD_FH=M.
+\]
+If $S_TS_F>1$, the clause is satisfied. Otherwise its residual is $(P/D_T,Q/D_F)$. If both entries equal one, a contradiction is certified. If their product is prime, the remaining literal is forced. A positive residual prime enters $T$; a negative residual prime enters $F$.
+
+For example, $x_1\lor\neg x_2\lor x_3$ has $(P,Q)=(10,3)$. With $T=3,F=2$, its residual is $(5,1)$, forcing $x_3=1$. This yields $T=15,F=2$.
+
+\section{Propagation, resolution and provenance}
+Collect forced primes from all active clauses using LCM separately in each channel, merge the evidence, and test for conflict. Repeat until no new assignment occurs. At most $n$ productive rounds occur. Each deduction must carry its original clause identifier, parent deductions and assumption context. A proof DAG can retain these records without copying complete histories at each node.
+
+For clauses $(P_1,Q_1)$ and $(P_2,Q_2)$ with pivot $p\mid P_1$ and $p\mid Q_2$, resolution gives
+\[
+P'=\operatorname{lcm}(P_1/p,P_2),\qquad
+Q'=\operatorname{lcm}(Q_1,Q_2/p).
+\]
+This is ordinary sound propositional resolution expressed in prime coordinates. Discard a tautological resolvent when $\gcd(P',Q')>1$. The pair $(1,1)$ certifies UNSAT. A clause $(P_1,Q_1)$ subsumes $(P_2,Q_2)$ if $P_1\mid P_2$ and $Q_1\mid Q_2$. Canonical pairs permit exact deduplication. Unrestricted resolution may generate exponentially many clauses.
+
+\section{Dual probing and equivalence contraction}
+For each unassigned $p_i$, propagate under the two assumptions $x_i=1$ and $x_i=0$. Denote the resulting evidence by $(T^+,F^+)$ and $(T^-,F^-)$. If both branches contradict, the current context is infeasible. If exactly one contradicts, the other assumption is forced. Otherwise unconditional deductions are
+\[
+T_c=\gcd(T^+,T^-),\qquad F_c=\gcd(F^+,F^-).
+\]
+Equivalence and inverse-equivalence supports are
+\[
+E_i=\gcd(T^+,F^-),\qquad J_i=\gcd(F^+,T^-).
+\]
+Every prime in $E_i$ represents a variable equal to $x_i$ in all models of the current context; every prime in $J_i$ represents its complement. The pivot itself is a trivial member of $E_i$.
+\begin{proof}
+Every model belongs to one of the two exhaustive branches. Sound propagation implies the corresponding recorded values in each branch, giving the stated unconditional relations.
+\end{proof}
+Parity-aware union-find can contract these equivalences while retaining witness reconstruction maps. Deductions from different assumption contexts cannot be merged unconditionally. These operations are closely related to failed-literal probing and equivalence preprocessing.
+
+\section{Block and interface algebra}
+A block $(M,S)$ consists of a square-free scope modulus and a set $S$ of allowed divisors of $M$. A clause excludes precisely its divisor $Q$. Clauses sharing three variables can therefore be grouped into an eight-bit allowed-pattern mask. A zero mask proves infeasibility; a singleton mask fixes all three variables.
+
+For two blocks, put $I=\gcd(M_1,M_2)$. Their exact natural join is
+\[
+S_{12}=\{\operatorname{lcm}(a,b):a\in S_1,\ b\in S_2,\
+\gcd(a,I)=\gcd(b,I)\}.
+\]
+The equality tests agreement on every shared variable. The merged scope is $\operatorname{lcm}(M_1,M_2)$. Grouping by interface signature avoids comparisons across incompatible buckets. Projection onto a divisor $J\mid M$ maps each allowed $a$ to $\gcd(a,J)$.
+
+On a supplied join tree satisfying the running-intersection property, exact message passing over explicit local relations decides feasibility and reconstructs witnesses in polynomial time in the explicit relation sizes. Pairwise consistency alone is insufficient on arbitrary cyclic networks. Explicit divisor sets can contain $2^k$ entries for a scope of $k$ variables.
+
+\section{Batch modular processing}
+Construct a tree whose leaves are clause moduli and whose internal moduli are LCMs of child moduli. For a complete assignment, propagate remainders from root to leaves. If $b\mid a$, then
+\[
+(A\bmod a)\bmod b=A\bmod b.
+\]
+At each leaf, evaluate $\gcd(A\bmod M,M)=Q$. This is exact and may share large-integer work. The tree construction and all integer operations must be charged. Sparse incidence lists and bitsets are alternative backends implementing the same set algebra; their performance must be compared empirically.
+
+\section{Algorithm and complexity}
+The proposed solver first normalizes clauses and groups equal scopes, then saturates unit propagation, dual probing and equivalence contraction. It applies exact tractable terminals such as 2-SAT and bounded-width interface elimination where applicable. Optional resolution and block joins are restricted by explicit representation budgets. If no certified progress is available, a complete implementation falls back to branching, with no polynomial worst-case guarantee.
+
+The first $n$ primes have $O(\log(n+1))$ bits each, so $U$ and all square-free divisors require $O(n\log(n+1))$ bits. Prime generation by a sieve up to a polynomial bound, GCD, LCM, and exact division all have polynomial bit complexity. This assumes the active variables are explicitly represented or renumbered from their occurrences. The number of distinct variables is then bounded by $N$.
+
+Without unrestricted clause generation, repeated full probing and productive equivalence contractions have polynomial cost: each sweep uses at most $2n$ propagation calls and each productive sweep fixes a variable or reduces the number of independent variables. This does not establish completeness of the preprocessing.
+
+A useful progress measure is the integer tuple of independent variable count, active literal incidences, and active clause count. Alternatively $\log_2 R$ measures unresolved prime support. Neither measure proves that a productive contraction always exists. Clause generation can increase the latter two counts.
+
+\section{A concrete stagnation example}
+Take the eight clauses encoding all sign patterns on three variables. The formula is UNSAT, but has no unit clauses. Assigning any one variable leaves all four binary sign patterns on the other two variables, still without units. Thus unit propagation and single-variable probing alone stagnate. The eight-bit scope mask detects this particular obstruction immediately. This illustrates complementary modules, not a universal closure theorem.
+
+\section{Research obligations and evaluation}
+A polynomial-time decision theorem would require a uniform algorithm that, on every unresolved instance, discovers a sound terminal decision or a contraction with polynomially bounded cumulative work, representation size, and number of steps. In particular, one must avoid exponential enumeration of allowed divisors and unrestricted resolution closure. Merely bounding the bit length of each prime product does not bound the number of products.
+
+Suggested evaluation: exhaustively compare clause evaluation, partial contraction and resolution against Boolean truth tables; test joins against exhaustive assignments; compare preprocessing against standard bitset and watched-literal implementations on random, structured and adversarial SAT/UNSAT instances; report wall time, peak memory, integer bit lengths, propagation counts, proof size, and residual dimensions. No new experimental measurements are claimed in this manuscript. Prior conversational test counts are not treated as independently verified data.
+
+\section{Conclusion}
+Dual-channel prime algebra supplies a canonical, exact representation of signed Boolean evidence and a unified interface for sound inference. Its mathematical operations are equivalent to set and relational operations, so computational superiority and novelty beyond established SAT techniques remain empirical and theoretical questions. No resolution of P versus NP is claimed.
+
+\begin{thebibliography}{9}
+\bibitem{cook} S. A. Cook, The complexity of theorem-proving procedures, Proceedings of the Third Annual ACM Symposium on Theory of Computing, pp. 151--158, 1971.
+\bibitem{dp} M. Davis and H. Putnam, A computing procedure for quantification theory, Journal of the ACM, 7(3), pp. 201--215, 1960.
+\bibitem{dll} M. Davis, G. Logemann and D. Loveland, A machine program for theorem-proving, Communications of the ACM, 5(7), pp. 394--397, 1962.
+\bibitem{robinson} J. A. Robinson, A machine-oriented logic based on the resolution principle, Journal of the ACM, 12(1), pp. 23--41, 1965.
+\bibitem{yan} M. Yannakakis, Algorithms for acyclic database schemes, Proceedings of the Seventh International Conference on Very Large Data Bases, pp. 82--94, 1981.
+\bibitem{dechter} R. Dechter, Bucket elimination: A unifying framework for reasoning, Artificial Intelligence, 113(1--2), pp. 41--85, 1999.
+\bibitem{handbook} A. Biere, M. Heule, H. van Maaren and T. Walsh (eds.), Handbook of Satisfiability, IOS Press, 2009.
+\end{thebibliography}
+\end{document}
