@@ -36,7 +36,7 @@ Scope: this is a lower bound on the even-defect enumeration terminal T2 and on a
   - The minimizer is unique: x bits = 1087955037667 (bit v-1 = x_v).
   - An independent Python replay gives eps = 44. Of the even clauses, 9 have zero true literals and 35 have two.
   - The histogram near the bottom is 44:1, 45:3, 46:8, 47:18, 48:52 (`tau_RANDOM-3CNF-40.json`, sha256 9f668e0e...afd5).
-  - The certified packing value is 24, so the packing/defect gap on this instance is 20. The first-moment prediction for a random instance of these dimensions is exactly 44.
+  - The certified packing value is 24, so the packing/defect gap on this instance is 20. For a random instance of these dimensions, the expected number of x with eps <= 44 is below 1, and the expected number with eps <= 45 is at least 1. This instance sits right at that first-moment threshold.
   - tau(RANDOM-3CNF-24) = 27, also with a unique minimizer.
 - **T2 vs brute force:** 648/648 agree on random 3CNF with n=4..12, alpha in {2, 3, 4.26} and k=0..3 (seed 20261129, `check_even.py` sha256 e806d694...2e8b). Every witness T2 returned was rechecked against F.
 - **Growth, n=8..20:** tau/m stays between 0.17 and 0.29. sigma on SAT instances at alpha=3 grows linearly (8, 11, 14, 15 at n = 8, 12, 16, 20), which matches T4.
