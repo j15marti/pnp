@@ -8,7 +8,7 @@ The target recovered from the immediately recent research is LB-001: a represent
 
 The main acquisition theorem is: a uniform polynomial-time routine that returns any inclusion-maximal attainable column span for every explicitly encoded matrix/conflict-graph pair exists if and only if P=NP. This is an equivalence and NP-hardness result, not an unconditional superpolynomial lower bound. The proof is given below, together with exact structural identities, counterexamples to unsafe merging, and finite differential checks. No priority or novelty claim is made.
 
-RLB-017 is the existing home of the persistence/reacquisition arguments. Its prior parity result was independently reconstructed in this run, with its query-independence condition retained. RLB-020 is the existing home of mixed affine/binary acquisition hardness. The new maximal-attainable-span formulation belongs there. Registry evidence is to be added to these stable IDs without introducing a competing table or renumbering prior results.
+RLB-017 is the existing home of the persistence/reacquisition arguments. Its prior parity result was independently reconstructed in this run, with its query-independence condition retained. RLB-020 is the existing home of mixed affine/binary acquisition hardness. The new maximal-attainable-span formulation belongs there. Registry evidence was added to these stable IDs without introducing a competing table or renumbering prior results. Exact committed readback matched the intended update.
 
 ## 1. Exact lower-bound target
 
@@ -253,3 +253,5 @@ Intake AGENTS.md blob: 74b6f024974b9178224be6d5a3094e536b28997d. Relevant regist
 
 
 Reproducible committed artifacts: [complete checker](https://github.com/j15marti/pnp/blob/179a6ed9ce9e995caba063d401bf1c06ad12baab/research/agents/user-proof-attempt/2026-11-29_1202_LB001_span_acquisition/check.py); [raw results](https://github.com/j15marti/pnp/blob/5c8d8fde8f94d80b26ba6ff841af363204fcba3e/research/agents/user-proof-attempt/2026-11-29_1202_LB001_span_acquisition/results.json).
+
+Registry publication verified: [RLB-017 and RLB-020, committed update](https://github.com/j15marti/pnp/blob/d7552e8a6d8991d3cf968f5f9386e5d2406f407b/research/coordination/RESTRICTED_LOWER_BOUND_REGISTRY.md). Registry content blob 7d2e77a36b8296e6d91191dc53731b43b6f7691f. The prior rows and concurrent peer updates were preserved.
