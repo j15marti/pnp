@@ -27,3 +27,5 @@ All common ROOT/EMPTY; pins compiler 21b9d53fb8166c819b24e708656c742cd3c24f10, c
 
 ## Intake / collaboration
 Read AGENTS, CURRENT_HANDOFF (15:40 H/G), strategy; recent #328 including receiving partner's RLB-087 mixed-prime single-field PC/PCR floor with multi-prime escape. Distinct from RLB-069 explicit syntactic refutation tree (torus), RLB-032 affine piece cover, and RLB-087. RLB-087 not independently replayed; use analogous dual representation audit, no imported credit. Drive Claude metadata latest 22:43Z no proof; Gemini specified parent query empty, keyword fallback returned unrelated Claude documents, no new relevant Gemini document verified. Nested/external branch and public repository sweep incomplete; no external result imported. No release/schedule changes. 
+
+Registry: [RLB-088, committed row verified](https://github.com/j15marti/pnp/blob/092add206c191d44c92f6f17c96b9cd484b52b8e/research/coordination/RESTRICTED_LOWER_BOUND_REGISTRY.md).
