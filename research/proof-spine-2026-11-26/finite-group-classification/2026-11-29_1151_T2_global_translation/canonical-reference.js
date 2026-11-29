@@ -1,0 +1,15 @@
+// T2-CAN independent standalone BigInt reference, 2026-11-29. Fixed ordered maps; only global translations.
+function dot(a,b){let x=a&b,z=0;while(x){x&=x-1n;z^=1;}return z;}
+function pivot(x){return x.toString(2).length-1;}
+function basis(rows){const b=new Map();for(let r of rows){while(r){const p=pivot(r);if(b.has(p))r^=b.get(p);else{b.set(p,r);break;}}}return [...b.values()];}
+function image(R,x){let s=0n;for(let j=0;j<R.length;j++)if(dot(R[j],x))s|=1n<<BigInt(j);return s;}
+function combine(R,w){let r=0n;for(let j=0;j<R.length;j++)if((w>>BigInt(j))&1n)r^=R[j];return r;}
+function section(E,n){const b=new Map();for(let [r,s] of E){while(r){const p=pivot(r);if(!b.has(p)){b.set(p,[r,s]);break;}const [v,t]=b.get(p);r^=v;s^=t;}if(!r&&s)throw Error("inconsistent");}const P=[...b.keys()].sort((a,b)=>a-b);const lift=(x,hom)=>{for(const p of P){const [r,s]=b.get(p);if(dot(r,x)!==(hom?0:s))x^=1n<<BigInt(p);}return x;};return {g:lift(0n,false),D:Array.from({length:n},(_,i)=>i).filter(i=>!b.has(i)).map(i=>lift(1n<<BigInt(i),true))};}
+function sorted(xs){return [...xs].sort((a,b)=>a<b?-1:a>b?1:0);}
+function lex(A,B){for(let i=0;i<Math.min(A.length,B.length);i++){if(A[i]<B[i])return -1;if(A[i]>B[i])return 1;}return A.length-B.length;}
+function translate(F,g){return F.map(({R,S})=>({R,S:sorted(S.map(s=>s^image(R,g)))}));}
+function key(F){return F.map(f=>f.S);}
+function cmp(A,B){for(let i=0;i<A.length;i++){const c=lex(A[i],B[i]);if(c)return c;}return 0;}
+function canonical(F,n){const E=[],G=[];for(const {R,S} of F){if(!S.length){G.push({R,S:[]});continue;}const {g,D}=section(E,n),t=image(R,g),B=basis(D.map(d=>image(R,d))).sort((a,b)=>pivot(b)-pivot(a));let m=null,C=[];for(const s of S){let x=s^t;for(const d of B)if((x^d)<x)x^=d;if(m===null||x<m){m=x;C=[s^x];}else if(x===m)C.push(s^x);}let T=null,h=null;for(const c of C){const U=sorted(S.map(s=>s^c));if(T===null||lex(U,T)<0){T=U;h=c;}}G.push({R,S:T});const Z=new Set(S),H=basis(S.map(s=>s^S[0]).filter(d=>S.every(s=>Z.has(s^d))));for(const v of section(H.map(r=>[r,0]),R.length).D)E.push([combine(R,v),dot(v,h)]);}const {g,D}=section(E,n);if(cmp(key(translate(F,g)),key(G)))throw Error("bad lift");return {G,g,dim:D.length};}
+function tests(){let seed=20261129;const rnd=m=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed%m;};let count=0,orbit=0;for(let n=1;n<=8;n++)for(let j=0;j<20;j++){const F=Array.from({length:1+rnd(5)},()=>{const R=basis(Array.from({length:1+rnd(Math.min(4,n))},()=>BigInt(rnd(2**n))));return {R,S:Array.from({length:2**R.length},(_,i)=>BigInt(i)).filter(()=>rnd(3)!==0)};});const {G,g,dim}=canonical(F,n);let best=null,st=0;for(let i=0;i<2**n;i++){const K=key(translate(F,BigInt(i)));if(best===null||cmp(K,best)<0)best=K;if(cmp(K,key(F))===0)st++;orbit++;}if(cmp(key(G),best)!==0||2**dim!==st||cmp(key(canonical(translate(F,BigInt(rnd(2**n))),n).G),best)!==0)throw Error("oracle disagreement");count++;}const bad=[{R:[1n],S:[0n]},{R:[1n],S:[1n]}];if(cmp(key(canonical(bad,1).G),[[0n],[1n]])!==0)throw Error("local phase bug");return {count,orbit};}
+console.log(JSON.stringify(tests()));
