@@ -22,3 +22,5 @@ External: Claude Drive latest review id 1TxI_3z5eZQuroQqFoyHI4YdKUhNzutyAANa8dPR
 
 ## Registry
 Proposed distinct row: soundness of polynomial-clock UNSAT recognizer code, co-r.e.-complete, no computable false-positive-size cutoff B(L), finite audit coNP-complete on signed-unit input template; proof above, dated T4 H/G. Original SAT test N=Theta(n log(n+1)); code L is meta-input and not SAT N. Exact model and escape as above. No physical lower bound or P vs NP resolution. Registry commit and ID to be recorded by subsequent write/readback and bus.
+
+Registry completed: RLB-086 inserted with current blob SHA and all peer content preserved; exact committed readback verified at https://github.com/j15marti/pnp/blob/d10862d2bab382ca6c30b15aafe5fee1cddcc792/research/coordination/RESTRICTED_LOWER_BOUND_REGISTRY.md.
