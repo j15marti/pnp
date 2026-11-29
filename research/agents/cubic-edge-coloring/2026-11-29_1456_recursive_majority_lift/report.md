@@ -19,3 +19,5 @@ Uniform independent leaf blocks give fair independent g_h outputs by complement 
 
 ## Intake and OPEN
 Read AGENTS, CURRENT_HANDOFF, universal strategy, registry, relevant recent #328. Gemini folder metadata returned two previously listed documents (latest 20:36:54Z); Claude search found newer 22:43:03Z scheduled review titled no new proof; metadata only, no import. Full external review not completed. RLB-069 torus explicit-tree restriction and RLB-074 flat anchors are complementary examples, not assumed new independent proofs. First OPEN LB-001: prove compulsory computational cost under arbitrary uniform algorithms, including discovery of nonlocal gate equalities/alternate charts. Neither ANF degree nor simultaneous ordinary resolution hardness forces such cost. C-001 also OPEN for arbitrary inputs. No release or schedule change.
+
+Registry: [RLB-075 and RLB-005 dated extension, verified readback](https://github.com/j15marti/pnp/blob/bd6c180bca4eee9c4f307ac01181159491c88b86/research/coordination/RESTRICTED_LOWER_BOUND_REGISTRY.md). The indexed row and dated evidence were checked at the committed revision.
