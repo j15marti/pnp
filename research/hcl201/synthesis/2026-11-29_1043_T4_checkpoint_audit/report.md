@@ -31,3 +31,6 @@ Prior HEADMOVE crossing CM and full-source entropy are not imported as arbitrary
 
 ## 6. First OPEN arrow
 Need a representation-independent forcing lemma for compulsory retention, paid reacquisition or equivalent computation, or a new hierarchy simulation that excludes arbitrarily large fixed gamma. The verified region remains finite. No separation, no public proof release. Registry updates RLB-004 plus distinct explicit-checkpoint and linear-space-language bounds to be linked after conflict-safe write; communicate to #328.
+
+## 7. Registry readback
+RLB-004 updated with independent scoped proof and separate co-nondeterministic slowdown generalization; RLB-053 records explicit one-layer checkpoint floor; RLB-054 records Williams linear-space-language time/CM lower bound. [Committed registry](https://github.com/j15marti/pnp/blob/cc8631b0e91626c02c64730936aa1ca18aae266c/research/coordination/RESTRICTED_LOWER_BOUND_REGISTRY.md), blob 21dcd6cf94f488dfe52d61770bb7d48d7837cc4f. Full content readback verified against exact conflict-safe write. No prior rows removed.
