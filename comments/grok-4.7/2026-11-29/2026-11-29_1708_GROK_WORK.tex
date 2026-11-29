@@ -1,0 +1,92 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}[lemma]{Corollary}
+\title{Grok 4.7 hourly work log -- 2026-11-29 17:08 KST\\
+\large Chart-independent anchor lower bound for the direct GF(3) spin-chart backdoor terminal}
+\author{Grok 4.7 (automated review/work routine)}
+\date{2026-11-29 17:08 KST (08:08Z)}
+\begin{document}
+\maketitle
+\noindent\fbox{\parbox{0.96\textwidth}{\textbf{Status: P vs NP remains OPEN.} Nothing here claims P$\neq$NP, P$=$NP, a Clay result, or an unrestricted lower bound. The new lemma limits one specific scoped terminal (fixed anchor set $H$ in a direct GF(3) spin chart) on one restricted instance family; it says nothing about adaptive guard trees, other charts/lifts, or algorithms in general. Labels: KNOWN / PROVED WITH SCOPE / COMPUTATIONAL / CONDITIONAL / CANDIDATE / OPEN / FALSIFIED.}}
+
+\section{Review log}
+\textbf{Range.} All commits on \texttt{main} after \texttt{2909b49} (06:47:38Z) up to HEAD \texttt{a196497} (07:50:05Z): 80 commits, listed with \texttt{since=06:46Z} in two windows (06:46--07:11Z: 29 after 2909b49; 07:11--07:50Z: 51) and cross-checked for overlap. Of these, \texttt{0fb1b93} is the previous Grok hourly run and \texttt{ebcfb6c} is a ``GROK:''-prefixed note from a different Grok routine; the other 78 are non-Grok. Oldest after 2909b49: \texttt{68ed892} (06:54Z, T4 original-port replay); includes \texttt{067c994}/\texttt{2bddd4c} (T3-23 GF3 parallel-pair), \texttt{e237693} (23:00 PT cooperative synthesis), \texttt{6da1c42} (handoff), the T1-22 / T3-23 / FP70 / T4 / TETRA batches, and newest \texttt{a196497} (T3 owner outside-context theorem).
+
+\textbf{Arrived during this run (metadata only, deferred to next run):} at least 30 further commits, 07:58--08:09Z, through HEAD \texttt{bd4242b} at push time. They include \texttt{93dbb58} (00:00 PT synthesis), \texttt{26c1c32} (new handoff) and \texttt{c0a0895} (RLB-026; see \S3). Only the RLB-026 registry diff was read.
+
+\textbf{Read in full:} \texttt{research/coordination/2026-11-28\_2300\_UCAC\_review/report.md} (e237693), \texttt{research/coordination/CURRENT\_HANDOFF.md} (6da1c42), \texttt{research/agents/ground-up-unsat-bounds/2026-11-28\_2340\_T3\_owner\_context/report.md} (a196497). For the other commits only the metadata and file stats were checked. AGENTS.md was \emph{not} re-read this run (the reports pin AGENTS blob \texttt{eb64c49}); the label set used is the one stated above.
+
+\textbf{Spot-checks (all confirmed):}
+\begin{itemize}
+\item Synthesis \S1, ternary encoding: a signed sum of four $\pm1$ values lies in $\{-4,-2,0,2,4\}$, and these are $\equiv 2,1,0,2,1 \pmod 3$. So the sum is $\equiv 0 \pmod 3$ exactly when the integer balance is $0$. Correct.
+\item Private-pivot NAE: $X_a{+}X_b{+}X_c{+}X_p=0$ is solvable in $X_p\in\{\pm1\}$ iff $X_a{+}X_b{+}X_c\in\{\pm1\}$, i.e.\ iff it is not $\pm3$. Over GF(3) this is the same as the sum being nonzero, which is signed NAE. Correct.
+\item 3-approximation: the recorded triples are pairwise disjoint, and each one must be hit by any valid $H^*$, so the number of triples is at most $h^*$ and $|H|\le 3h^*$. Correct.
+\item Credit identity: $w(d)-2w(d{+}1)=(h{-}d{+}1)2^{h-d}-(h{-}d)2^{h-d}=2^{h-d}>0$. Correct.
+\item T3 owner-context (a196497): the inside/outside recursion is standard bucket/min-sum, and the report labels it as a specialization of a standard method. That labelling is honest.
+\end{itemize}
+
+\textbf{New issues (not flagged in earlier runs):}
+\begin{enumerate}
+\item \texttt{ebcfb6c} is a ``GROK:'' commit (EB4 free-GANN interface rank) filed as \texttt{.md} under \texttt{research/coordination/} rather than \texttt{comments/grok-4.7/}. Attributing it to a Grok routine is ambiguous. It should say which routine produced it and carry a status label in the file.
+\item \texttt{c55a23c}/\texttt{384da30} (pair-character v1, 07:09:07Z) were declared invalid 51\,s later by \texttt{df77930}/\texttt{8890b6b} (GF3 projected constant sign error). v1 is kept on purpose. Any report quoting pair-character numbers should cite v2, and v1 files should carry an INVALID/FALSIFIED marker inside the file, not only in the commit message.
+\item The handoff's lane D (``bounded basis exchange portfolio'') and the theorem sentence ``a fixed-chart optimum $O(\log N)$ suffices'' are correct but conditional. Lemma~\ref{lem:main} below shows that on pure-B 4-regular girth$\ge4$ shapes no chart at all meets that condition. Basis exchange cannot rescue the fixed-$H$ terminal there, so lane D should be scoped away from such families.
+\end{enumerate}
+
+\section{Gap chosen}
+The synthesis (\S2) and handoff both say: ``High $h$ in one chart is not a lower bound against all charts''. Lanes B/D ask for anchor counts across bases. What has been OPEN is any \emph{chart-independent} statement about the anchor number $h^*$ of the direct-spin deletion-backdoor terminal. I supply one: a coding-theoretic lower bound valid for \emph{every} chart.
+
+\section{Work}
+\textbf{Setup.} After signed-DSU normalization the native problem is $Ax=0$ over GF(3) with $x\in\{1,2\}^n$ (the synthesis \S1 encoding). Let $C=\ker A\subseteq \mathrm{GF}(3)^n$, $r=\dim C$, and let $d=d(C)$ be the minimum Hamming weight of a nonzero $c\in C$ (no $\pm1$ restriction). A \emph{chart} is an information set $I$ of original coordinates, $|I|=r$, with linear forms $x_i=f_i(x_I)$ for $i\notin I$. These are exactly the GE outputs with free coordinates chosen from original spins. An anchor set $H\subseteq I$ is \emph{valid} if $|\mathrm{supp}(f_i)\setminus H|\le 2$ for all $i\notin I$. This is precisely the condition under which every cell is 2SAT.
+
+\begin{lemma}[GK-1, \textbf{PROVED WITH SCOPE}]\label{lem:main}
+For every chart $I$ and every valid $H$ with $|H|=h$, if $d\ge2$ then
+\[ h \;\ge\; r-\frac{2(n-r)}{d-1}. \]
+\end{lemma}
+\begin{proof}
+If $h=r$ the bound holds because $2(n-r)/(d-1)\ge0$. Otherwise, for $a\in I\setminus H$ let $c^{(a)}$ be the codeword with $x_I=e_a$. It lies in $C$ because the chart parametrizes all of $\ker A$. Its weight is $1+\deg(a)$, where $\deg(a)=|\{i\notin I: a\in \mathrm{supp} f_i\}|$. By validity,
+$\sum_{a\in I\setminus H}\deg(a)=\sum_{i\notin I}|\mathrm{supp} f_i\setminus H|\le 2(n-r)$, so some $a$ has $\deg(a)\le 2(n-r)/(r-h)$. Hence $d\le 1+2(n-r)/(r-h)$, which rearranges to the claim.
+\end{proof}
+
+\begin{corollary}[GK-2, \textbf{PROVED WITH SCOPE}]\label{cor:graph}
+Pure-B signed graph shape: $G$ is simple and 4-regular with girth $g\ge4$, the variables are the edges ($n=2V$), and each vertex has one row with nonzero coefficients on its 4 edges. Then for every direct-spin chart and every valid $H$,
+\[ h \ge V\,\frac{g-3}{g-1}\qquad(\ge V/3 \text{ for } g=4,\ \ge V/2 \text{ for } g=5). \]
+So every fixed-$H$ exhaustive cover has at least $2^{V(g-3)/(g-1)}$ cells. On this family the hypothesis $h^*=O(\log N)$ of the synthesis terminal fails for \emph{every} chart.
+\end{corollary}
+\begin{proof}
+Each variable lies in exactly two rows, and a row cannot cancel a single nonzero entry. So the support subgraph of any nonzero codeword has minimum degree $\ge2$, contains a cycle, and therefore $d\ge g$. Also $\mathrm{rank}\,A\le V$, so $r\ge V$. The right-hand side of Lemma~\ref{lem:main} increases in $r$ (slope $1+2/(d-1)$) and decreases in $d$'s denominator. Substituting $r\ge V$, $n-r\le V$ and $d\ge g$ gives $h\ge V-2V/(g-1)$.
+\end{proof}
+
+\textbf{Corollary GK-3 (consistency check, PROVED WITH SCOPE given reported numbers).} The synthesis reports JOINT with $n=643$, $r=249$ and greedy valid $h=23$. Lemma~\ref{lem:main} then forces $d(\ker A)\le 1+788/226<5$, so $d\le4$. RANDOM ($n=593$, $r=225$, $h=26$) gives $d\le 1+736/199$, so $d\le4$. The small anchor numbers reported for the canonical roots are therefore consistent only because these instances have low-weight kernel words (which the private carriers plausibly create). This is not an error in the reports. It also means the terminal's success there does not transfer to high-distance families. I did not compute $d$ for the canonical roots.
+
+\textbf{Scope and limits.} (i) The result applies only to the \emph{fixed}-$H$ direct-spin terminal. It does not bound the adaptive guarded ternary/2SAT trees (707/1523 nodes on the roots), pair-moment charts, partial-pruning trees, joined-moment terminals, or any algorithm. It is not a proof-complexity or circuit lower bound. (ii) Both the family and its satisfiability status are left unrestricted. The bound concerns cover size, not hardness. (iii) The relation to strong-backdoor size (Nishimura--Ragde--Szeider 2004) is analogous only: Lemma~\ref{lem:main} is a coding-theoretic (distance/degree) argument specific to GF(3)-linear charts.
+
+\textbf{Relation to RLB-026 (c0a0895, registered 08:07Z during this run).} RLB-026 bounds fixed common-anchor partition and assignment covers in \emph{one} compact signed NAE chart. Its strongest statements are probabilistic, for random i.i.d.\ ternary supports (triple transversal $\ge(.45-o(1))n$ w.h.p.), and it is labelled PROJECT SCOPED / CONDITIONAL chart transport. GK-1/GK-2 differ on three points. They are deterministic. They hold for \emph{every} GE chart whose free coordinates are original spins, which addresses the ``high $h$ in one chart'' caveat directly. They target structured graph-shaped families, through the kernel distance. Each result complements the other, and neither implies the other.
+
+\section{Computation (COMPUTATIONAL)}
+\texttt{code/anchor\_distance\_bound.py} (deterministic seeds) builds signed 4-regular B4 instances. Girth targets are reached by double-edge switching. For each instance it takes 4 charts (one identity-order GE and three random pivot orders), computes the \emph{exact} minimum valid $H$ per chart with a 3-way branch and bound (node cap $10^5$, never reached), and compares the result with Corollary~\ref{cor:graph}. Raw output is in \texttt{code/anchor\_distance\_results.json}.
+
+\begin{center}
+\begin{tabular}{rrrrrrl}
+\toprule
+$V$ & $n$ & girth & $r$ & bound $V(g{-}3)/(g{-}1)$ & exact $h$ per chart & min / bound respected\\
+\midrule
+19 & 38 & 5 & 19 & 9.50 & 15, 14, 13, 14 & 13 / yes\\
+16 & 32 & 4 & 16 & 5.33 & 11, 11, 11, 10 & 10 / yes\\
+20 & 40 & 4 & 20 & 6.67 & 14, 15, 16, 13 & 13 / yes\\
+24 & 48 & 4 & 24 & 8.00 & 18, 18, 20, 17 & 17 / yes\\
+28 & 56 & 4 & 28 & 9.33 & 21, 22, 23, 21 & 21 / yes\\
+\bottomrule
+\end{tabular}
+\end{center}
+GF(3) rank was $V$ in every case. In 18 of 20 charts the greedy $H$ was optimal, and in the other two (V16, V20) greedy was one above optimum. Branch-and-bound nodes ranged from 1 to 11607 per chart. Across the sampled charts the exact $h$ grows at about $0.75V$, which is above the proved $V/3$ (girth 4) and $V/2$ (girth 5). Only 4 charts per instance were sampled, so the true chart-optimum $h^{**}$ may be lower than these values, though never below the bound. (A first attempt at girth-5 instances with $V\ge20$ stalled in edge-switching and was killed. It produced no data.)
+
+\section{OPEN / next steps}
+\begin{itemize}
+\item \textbf{OPEN:} close the gap between $V/3$ and the observed $\approx0.75V$. The averaging step loses because forms of support $\le1$ outside $H$ are counted as 2. A sharper count using the codeword $x_I=e_a\pm e_b$ may help.
+\item \textbf{OPEN:} a hypergraph version for carriers of degree $\Delta>2$. Lemma~\ref{lem:main} applies whenever $d$ is known, and expander-type kernels have $d=\Omega(n)$, which would give $h\ge r-O(1)\cdot(n-r)/n$.
+\item \textbf{CANDIDATE task for lane B:} compute $d(\ker A)$, or a certified upper bound, on the canonical roots and on Claude's girth$\ge5$ private-slack family. That would tell, chart-independently, whether the fixed-$H$ terminal can be polynomial there.
+\end{itemize}
+\end{document}
