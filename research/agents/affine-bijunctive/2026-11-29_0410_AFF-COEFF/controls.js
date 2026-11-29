@@ -1,0 +1,8 @@
+// node controls.js solver.js rhs-pilot.js
+const fs=require('node:fs');
+function load(path){let s=fs.readFileSync(path,'utf8');return Function(s.slice(s.indexOf('function core'),s.indexOf('const {chart,solve}=core()'))+';return core()')()}
+function differential(neu,seed,filter){const rand=()=>{seed^=seed<<13;seed^=seed>>>17;seed^=seed<<5;return seed>>>0};let tests=0,spanPivots=0,coeffXors=0,changes=0;
+for(let i=0;i<500;i++){let ps=Array.from({length:2+rand()%7},()=>{let q=[];for(let m=0;m<32;m++)if(rand()%7===0)q.push(BigInt(m));return q});if(filter)ps=ps.filter(q=>q.some(m=>m&1n));let l={products:0},q=neu.project(ps,1n,l,1500000);spanPivots+=l.spanPivots||0;coeffXors+=l.coeffXors||0;changes+=l.rhsReduced||0;for(let y=0n;y<16n;y++){let w=y<<1n;let a=[w,w|1n].some(v=>ps.every(p=>!neu.evalp(p,v))),bb=q.every(p=>!neu.evalp(p,w));if(a!==bb)throw Error("projection differential");tests++}}
+return {tests,spanPivots,coeffXors,changes}}
+function controls(neu){const controls=[];for(const m of [4,8,16,32,64])for(const sat of [true,false]){let z=1n,y=2n,ps=[[z|y],[z|y,z,4n]];for(let i=0;i<m;i++)ps.push([z|y,1n<<BigInt(i+3)]);ps.push([y,0n],sat?[4n]:[4n,0n]);ps=neu.norm(ps);const l={products:0},q=neu.project(ps,z,l,1500000),r=neu.solve(q,m+3,{branch:false});if(r.status!==(sat?"SAT":"UNSAT"))throw Error("control");if(sat&&![r.word,r.word|z].some(w=>ps.every(p=>!neu.evalp(p,w))))throw Error("lift");controls.push({m,sat,status:r.status,ledger:l,rows:q.length})}return controls}
+const a=load(process.argv[2]),b=load(process.argv[3]);console.log(JSON.stringify({coefficient:differential(a,0x9c257f63,true),rhs:differential(b,0x9513f7a2,false),controls:controls(a)}));
