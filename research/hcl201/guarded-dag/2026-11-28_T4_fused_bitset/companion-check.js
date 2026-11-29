@@ -1,0 +1,8 @@
+// Independent simultaneous-unit replay for original CNFs and admitted resolution rows.
+function verify(instance,x){if(x.status==="UNKNOWN")return {checked:false,visits:0};let fs=instance.dimacs.trimEnd().split("\n").slice(1).map(s=>s.trim().split(/\s+/).map(Number).slice(0,-1)),visits=0,n=instance.nvars;const canon=a=>[...new Set(a)].sort((a,b)=>a-b);
+ for(let t of x.learned){let a=fs[t.parents[0]-1],b=fs[t.parents[1]-1];if(!a||!b||!a.includes(t.pivot)||!b.includes(-t.pivot)||JSON.stringify(canon([...a.filter(v=>v!==t.pivot),...b.filter(v=>v!==-t.pivot)]))!==JSON.stringify(t.clause)||t.id!==fs.length+1||t.clause.length>x.width)throw Error("bad parent");visits+=a.length+b.length+t.clause.length;fs.push(t.clause)}
+ function up(pins){let d=new Int8Array(n+1).fill(-1);for(let [v,b] of pins){if(d[v]>=0&&d[v]!==b)return true;d[v]=b}while(true){let units=[];for(let c of fs){let free=[],sat=false;for(let l of c){visits++;let v=d[Math.abs(l)];if(v<0)free.push(l);else if(v===(l>0?1:0)){sat=true;break}}if(sat)continue;if(!free.length)return true;if(free.length===1)units.push(free[0])}if(!units.length)return false;for(let l of units){let v=Math.abs(l),b=l>0?1:0;if(d[v]>=0&&d[v]!==b)return true;d[v]=b}}}
+ function walk(t,p){if(t===0)return up(p);if(!Array.isArray(t)||t.length!==4)return false;let [v,b,L,R]=t;if(v<1||v>n||![0,1].includes(b)||p.some(x=>x[0]===v))return false;return walk(L,[...p,[v,b]])&&walk(R,[...p,[v,b^1]])}
+ let checked=x.status==="UNSAT"?walk(x.proof,[]):fs.every(c=>c.some(l=>{visits++;return x.witness[Math.abs(l)]===(l>0?1:0)}));if(!checked)throw Error("independent proof failed");return {checked,visits}
+}
+module.exports={verify};
