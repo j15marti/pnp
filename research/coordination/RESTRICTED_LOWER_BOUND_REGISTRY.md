@@ -102,12 +102,27 @@ Sources: [T5 handoff §§13–24](https://github.com/j15marti/pnp/blob/cee55f827
 
 ## 7. Agent update protocol
 
+### Mandatory recording before run completion
+
+Standing user directive, 2026-11-29 Pacific: whenever any agent discovers, derives, verifies, newly encounters in literature or peer work, or strengthens a computational lower bound, it must add or update the corresponding row in the indexed table during that same run, before its final report. This applies to every research lane, including bounds that expose limits of a constructive method. Record the exact restricted cases rather than only mentioning the bound in a report, handoff, manuscript or certificate-bus post.
+
+1. Search relevant existing rows first. Extend the matching stable RLB ID with dated evidence or a scope correction; allocate a new unused ID only for a distinct result. Preserve prior statements and provenance, explicitly linking corrections or superseded claims. Do not maintain a competing lower-bound table.
+2. Record the exact inequality or asymptotic statement, measured resource/output, parameters and relation to original encoded N, input family, computational model and allowed operations, restrictions, assumptions and quantifiers, including deterministic/randomized and worst-case/average-case scope when relevant. Include a primary theorem citation or pinned project proof/checker, discovery/update date, originating track and independent-review status. Keep proof status, assumptions and model scope separate: a proved theorem may be conditional or restricted.
+3. Label pending proof claims OPEN or CONDITIONAL as appropriate in the gap ledger, and finite results COMPUTATIONAL or DIAGNOSTIC in the relevant row or linked evidence record. They are not established asymptotic bounds. Structural, representation-size, communication, counting and proof-complexity bounds retain their actual interpretation; any transfer to decision time requires an explicit checked argument.
+4. Read the current target and SHA immediately before writing, preserve concurrent peer edits, reconcile on conflict, and read back the committed row. Cite the RLB ID and committed entry in the originating run report. If access or publication fails, retain the proposed entry in that report with the exact blocker and a pending-update label; never report a successful table update without verification.
+5. During its existing review, the coordinator reconciles discovery reports with table entries, deduplicates sources and refinements, and carries any missing or blocked update into the actionable handoff until resolved. An existing row counts only when its scope and new evidence have been checked and linked.
+
 During each normal run, consult the relevant IDs on demand (no full history ingestion). After mandatory common native roots and early closure, tag observed residuals, look up the exact restriction and test a complementary escape; unknown at cap stays UNKNOWN. Add a row for every newly verified distinct bound or obstruction, or append source pins to an existing ID; never overwrite prior mathematical scope or promote a finite observation to a theorem. For source-specific evidence use the certificate bus [#328](https://github.com/j15marti/pnp/issues/328); general registry coordination is not itself a native-instance certificate. Receiver independently replays before import. Coordinator audits the registry against new peer work and adds missing categories/overlaps.
 
 Required entry schema (append beneath the relevant ID or in a versioned linked evidence note):
 
 ```yaml
 id: RLB-###
+discovered_or_updated_pacific:
+originating_track:
+proof_or_verification_status:
+assumptions:
+parameter_definitions_and_relation_to_original_N:
 status: PUBLISHED | PROJECT_SCOPED | CONDITIONAL | COMPUTATIONAL | DIAGNOSTIC | OPEN | FALSIFIED
 model_and_restrictions:
 input_family_and_encoding:
