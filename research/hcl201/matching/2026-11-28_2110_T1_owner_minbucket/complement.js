@@ -1,0 +1,7 @@
+
+function complementReplay(R,G,H){let a=R.find(x=>x.name==="JOINT-24").cases.find(x=>x.kind==="native"),F=a.residual.map(([s,m,o])=>({s,m:BigInt("0x"+m),o})),q=G.result.find(x=>x.name==="JOINT-24"),h=H.res.find(x=>x.name==="JOINT-24"),pivot=q.order[0][0],wordChecks=0,evals=0,guards=[],selected=[];
+ for(let f of F)for(let w=0;w<2**f.s.length;w++){wordChecks++;if(bit(f.m,w)!==bit(f.m,(2**f.s.length-1)^w))throw Error("not complement invariant")}
+ for(let l of q.leafs.filter(l=>l.p.find(([v])=>v===pivot)[1]===0)){let ff=restrict(F,l.p),init=ff.map((a,i)=>({id:i,s:a.s,c:Array.from({length:2**a.s.length},(_,w)=>1-bit(a.m,w))}));if(J(init)!==J(l.r.init)||l.r.lb<1)throw Error("guard");evals+=verifyMB(l.r).evals;guards.push(l.p,l.p.map(([x,b])=>[x,1-b]));selected.push(l.p)}
+ let l=h.leafProofs.find(l=>l.p.find(([v])=>v===pivot)[1]===0),Q=reindex(F),C=clauses(Q.F);let p=l.p.map(([x,b])=>[Q.vars.indexOf(x)+1,b]);let chk=check(C,l.proof,p);guards.push(l.p,l.p.map(([x,b])=>[x,1-b]));let cut=q.order.map(x=>x[0]),counts=[];for(let w=0;w<16;w++){let a=new Map(cut.map((x,j)=>[x,w>>j&1]));let n=guards.filter(p=>p.every(([v,b])=>a.get(v)===b)).length;if(n!==1)throw Error("cover");counts.push(n)}return {pivot,wordChecks,evals,treeCheck:chk,selected,allGuards:guards,counts,scope:"exact complement of every residual factor; guard cover only; parent projection checked separately"}}
+
+// Load pinned check.js, runner.js, guard-controls.js; call complementReplay(roots, guardControls, hybrid).
