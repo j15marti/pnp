@@ -1,0 +1,23 @@
+/* Exact finite source controls, no PC proof search or expander claim. Run node check.js */
+function main(){
+const assert=(v,m)=>{if(!v)throw Error(m||"assert")};
+const mod=(a,p)=>(a%p+p)%p;
+function tuples(p,k){let out=[[]];for(let i=0;i<k;i++)out=out.flatMap(a=>Array.from({length:p},(_,b)=>a.concat(b)));return out}
+function pairs(n){let nei=Array.from({length:n},(_,i)=>[...new Set([mod(i-2,n),mod(i-1,n),mod(i+1,n),mod(i+2,n)])].sort((a,b)=>a-b));let a=[];for(let i=0;i<n;i++)for(let j=0;j<4;j++){let v=nei[i][j],x=4*i+j,y=4*v+nei[v].indexOf(i);if(x<y)a.push([x,y])}return a}
+const id=(n,p,a,j)=>2+(p===3?8*n:0)+p*a+j;
+function compile(n,P,C){let wide=[];for(let pi=0;pi<2;pi++){let p=pi+2,g=pi===0?1:-1;let add=l=>wide.push([g,...l]);for(let a=0;a<4*n;a++){add(Array.from({length:p},(_,j)=>id(n,p,a,j)));for(let j=0;j<p;j++)for(let k=j+1;k<p;k++)add([-id(n,p,a,j),-id(n,p,a,k)])}
+for(let [a,b] of P[pi])for(let [j,k] of tuples(p,2))if(mod(j+k,p)!==0)add([-id(n,p,a,j),-id(n,p,b,k)]);
+for(let v=0;v<n;v++)for(let t of tuples(p,4))if(mod(t.reduce((a,b)=>a+b,0),p)!==C[pi][v])add(t.map((j,k)=>-id(n,p,4*v+k,j)));
+}
+let next=20*n+1,clauses=[],lifts=[];for(let w of wide){let a=w.slice();while(a.length>3){let z=++next;clauses.push([a[0],a[1],z]);lifts.push([z,a[0],a[1]]);a=[-z,...a.slice(2)]}clauses.push(a)}
+assert(next===148*n+1&&clauses.length===230*n,"counts");return {next,clauses,lifts,wide}}
+function decode(F){let n=(F.next-1)/148;assert(Number.isInteger(n)&&n>=7);let base=20*n+1,wide=[];for(let i=0;i<F.clauses.length;i++){let a=F.clauses[i],w=[];while(a.at(-1)>base){w.push(...(w.length?a.slice(1,-1):a.slice(0,-1)));let prev=a.at(-1);a=F.clauses[++i];assert(a[0]===-prev)}w.push(...(w.length?a.slice(1):a));wide.push(w)}
+let P=[[],[]],C=[[],[]];for(let pi=0;pi<2;pi++){let p=pi+2,g=pi===0?1:-1,offset=2+(pi?8*n:0),seen=new Set(),bad=Array.from({length:n},()=>new Set());for(let w of wide){if(w[0]!==g||w.slice(1).some(x=>x>0))continue;let t=w.slice(1).map(x=>-x-offset);if(t.some(x=>x<0||x>=4*n*p))continue;let arcs=t.map(x=>Math.floor(x/p));if(t.length===2&&arcs[0]!==arcs[1])seen.add(arcs.join(","));if(t.length===4&&arcs.every((a,j)=>a===arcs[0]+j)&&arcs[0]%4===0)bad[arcs[0]/4].add(mod(t.reduce((a,b)=>a+b%p,0),p))}
+P[pi]=[...seen].map(s=>s.split(",").map(Number)).sort((a,b)=>a[0]-b[0]||a[1]-b[1]);assert(P[pi].length===2*n);let flat=P[pi].flat().sort((a,b)=>a-b);assert(flat.every((a,i)=>a===i));for(let s of bad){let ok=Array.from({length:p},(_,i)=>i).filter(x=>!s.has(x));assert(ok.length===1);C[pi].push(ok[0])}}
+let R=compile(n,P,C);assert(JSON.stringify(R.clauses)===JSON.stringify(F.clauses),"recompile");return {n,P,C,R}}
+function forest(n,P,C,p){let adj=Array.from({length:n},()=>[]);for(let [a,b] of P){let x=Math.floor(a/4),y=Math.floor(b/4);assert(x!==y);adj[x].push([y,a,b]);adj[y].push([x,b,a])}let order=[0],parent=Array(n).fill(null),seen=new Set(order),v=Array(4*n).fill(0),d=C.slice();for(let x of order)for(let [y,a,b] of adj[x])if(!seen.has(y)){seen.add(y);parent[y]=[x,b,a];order.push(y)}assert(order.length===n);for(let y of order.slice(1).reverse()){let [x,b,a]=parent[y];v[b]=d[y];v[a]=mod(-d[y],p);d[x]=mod(d[x]-v[a],p)}assert(d[0]===mod(C.reduce((a,b)=>a+b,0),p));for(let [a,b] of P)assert(mod(v[a]+v[b],p)===0);let errs=0;for(let i=0;i<n;i++)errs+=Number(mod(v.slice(4*i,4*i+4).reduce((a,b)=>a+b,0),p)!==C[i]);assert(errs===Number(d[0]!==0));return {v,errs}}
+let rows=[],checks=0,local=0;
+for(let p of [2,3])for(let k of [2,4])for(let t of tuples(p,k))for(let c=0;c<p;c++){let actual=mod(t.reduce((a,b)=>a+b,0),p)===c;let forbidden=tuples(p,k).filter(u=>mod(u.reduce((a,b)=>a+b,0),p)!==c);assert(actual===!forbidden.some(u=>u.every((a,i)=>a===t[i])));local++}
+for(let n of [7,13,25,49,97,193])for(let good2 of [false,true])for(let good3 of [false,true]){let P=[pairs(n),pairs(n)],C=[2,3].map((p,i)=>{let c=Array(n).fill(1);if(i?good3:good2)c[0]=0;return c});let F=compile(n,P,C),D=decode({next:F.next,clauses:F.clauses});let answers=[0,1].map(i=>forest(n,D.P[i],D.C[i],i+2));let expected=Number(!(good2||good3));for(let arm=0;arm<2;arm++){let x=Array(F.next+1).fill(false);x[1]=arm===1;for(let pi=0;pi<2;pi++)for(let a=0;a<4*n;a++)x[id(n,pi+2,a,answers[pi].v[a])]=true;let lit=l=>l>0?x[l]:!x[-l];for(let [z,a,b] of F.lifts)x[z]=!(lit(a)||lit(b));let err=F.clauses.filter(c=>!c.some(lit)).length;checks+=F.clauses.length;assert(err===answers[arm].errs)}assert(Math.min(...answers.map(a=>a.errs))===expected);let dimacs=`p cnf ${F.next} ${F.clauses.length}\n`+F.clauses.map(c=>c.join(" ")+" 0\n").join("");rows.push({n,good2,good3,vars:F.next,clauses:F.clauses.length,N:8*dimacs.length,minimum:expected})}
+return {local,checks,rows}}
+console.log(JSON.stringify(main(),null,2));
