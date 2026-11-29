@@ -1,0 +1,8 @@
+function cutSolve(R){
+ let cuts=R.out.flatMap(p=>p.cuts.map(c=>({terms:p.H.map((v,i)=>[v,c.a[i]]).filter(x=>x[1]),rhs:c.rhs}))),all=[...new Set(R.out.flatMap(p=>p.H))],freq=new Map(all.map(v=>[v,R.out.filter(r=>r.H.includes(v)).length])),c={nodes:0,rows:0,termVisits:0,forced:0};
+ function close(a){let change=true;while(change){change=false;for(let row of cuts){c.rows++;let lo=0;for(let [v,k] of row.terms){c.termVisits++;lo+=a.has(v)?a.get(v)*k:Math.min(0,k)}if(lo>row.rhs)return false;for(let [v,k] of row.terms){c.termVisits++;if(!a.has(v)&&lo+Math.abs(k)>row.rhs){a.set(v,k<0?1:0);c.forced++;change=true}}}}return true}
+ function rec(a){c.nodes++;if(!close(a))return {no:true};let v=all.filter(v=>!a.has(v)).sort((x,y)=>freq.get(y)-freq.get(x)||x-y)[0];if(v===undefined)return {sat:[...a]};let l=rec(new Map([...a,[v,0]]));if(l.sat)return l;let r=rec(new Map([...a,[v,1]]));if(r.sat)return r;return {v,l,r}}return {tree:rec(new Map()),c,cutRows:cuts.length,terms:cuts.reduce((z,x)=>z+x.terms.length,0)}
+}
+
+function replayCut(R,tree){let cuts=R.out.flatMap(p=>p.cuts.map(c=>({H:p.H,a:c.a,rhs:c.rhs}))),nodes=0,tests=0;function inspect(t,a){nodes++;let changed=true;while(changed){changed=false;for(let c of cuts){let m=0;for(let i=0;i<c.H.length;i++){let v=c.H[i],k=c.a[i];tests++;m+=a.has(v)?a.get(v)*k:Math.min(0,k)}if(m>c.rhs){if(!t.no)throw Error("leaf mismatch");return}for(let i=0;i<c.H.length;i++){let v=c.H[i],k=c.a[i];if(a.has(v)||!k)continue;let max=m+Math.abs(k);if(max>c.rhs){a.set(v,Number(k<0));changed=true}}}}if(t.no||!t.l||!t.r||a.has(t.v))throw Error("invalid tree");inspect(t.l,new Map([...a,[t.v,0]]));inspect(t.r,new Map([...a,[t.v,1]]))}inspect(tree,new Map());return {nodes,tests}}
+module.exports={cutSolve,replayCut};
