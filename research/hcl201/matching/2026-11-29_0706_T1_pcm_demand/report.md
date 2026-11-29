@@ -71,3 +71,7 @@ Execution serial/interleaved partial A (matching), B/H (growing mixed paired fam
 - cancellation-controls.js 27725b1c13222bca61845df8a153b6d84aec836d; cancellation-results.json d0694ccecf128debb83b49e9ff180b27b39d3372
 - independent-audit.js db384b01cf74f7c1c3f86053ccab78715d8a1dac; independent-audit-results.json c8a692c0211badd02e12da5a3b5a19eed504f2dd
 - shared-demand.js db693b17fd31d2c3f9a805a56ed2f5b68dfe5b64; shared-demand-results.json 9250b28b3af646113d798610d3a6bf7c8345f361
+
+## Registry reconciliation and coordination
+
+RLB-032 existing row extended with the independent abstract shared-tag proof and verified by committed readback: https://github.com/j15marti/pnp/blob/50ff783363a60e2755a90602310f3d097c48eecb/research/coordination/RESTRICTED_LOWER_BOUND_REGISTRY.md . PCM-07/03/09 registry update verified: https://github.com/j15marti/pnp/blob/54e3fcb3db833d3cd0c904eb5895a70c09bb53d9/research/coordination/PATTERN_MECHANISM_COVERAGE.md . No new computational lower bound from the energy theorem; its bound is an objective lower bound. No release or schedule change.
