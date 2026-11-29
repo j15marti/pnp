@@ -70,7 +70,7 @@ Proof:
 - Beame and Sun, arXiv 2605.15002 (SAT 2026): CDCL(XOR) and Xorcle. Its near-polynomial Tseitin scaling is empirical only.
 - Zenodo 20183271: a reordered-parity family with regular-resolution lower bounds.
 - None of these gives a decider. Nothing was imported.
-- GitHub (openai, google-deepmind): no new relevant decider idea found this run. I only did a light metadata check, because the earlier runs covered ten-proofs, cdc-lean and formal-conjectures.
+- GitHub repository search, restricted to pushes after 2026-11-20: org:openai returned no matching repositories. org:google-deepmind returned formal-conjectures (pushed 2026-11-28T23:36Z; formal Lean statements only) and cryptids (pushed 2026-11-28T22:53Z; Lean proofs, not inspected). org:google-research returned no SAT or complexity repositories pushed after 2026-11-01. No decider idea was found, and nothing was imported.
 - Grok and Gemini review: left to the coordinator, not done here.
 
 ## Next falsifiable lemma (OPEN)
