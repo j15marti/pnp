@@ -1,0 +1,17 @@
+"use strict";
+function experiment(){
+let seed=2220711;const rng=n=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return (seed>>>8)%n};
+const sat=(F,a)=>F.every(c=>c.some(l=>Boolean(a>>(Math.abs(l)-1)&1)===(l>0)));
+function projectQ(F,s,h){let H=Array(h).fill(false),M=[];for(const c of F){let w=c.reduce((a,l)=>a+(Math.abs(l)<=s?1:l>0?2:0),0);if(w>2)throw Error("invalid qHorn");if(c.every(l=>Math.abs(l)>s))continue;M.push(c)}
+let changed=true;while(changed){changed=false;for(const c of F.filter(c=>c.every(l=>Math.abs(l)>s))){if(c.some(l=>l<0&&!H[-l-s-1]))continue;let pos=c.find(l=>l>0);if(pos===undefined)return {C:[[]],H};if(!H[pos-s-1]){H[pos-s-1]=true;changed=true}}}
+return {C:M.filter(c=>!c.some(l=>l<0&&Math.abs(l)>s&&!H[-l-s-1])).map(c=>c.filter(l=>Math.abs(l)<=s)),H}}
+function card(s,p,b){let L=Math.max(0,b-p),U=Math.min(s,b);if(L>U)return [[]];if(s<=2){let C=[];for(let x=0;x<2**s;x++){let k=x.toString(2).replace(/0/g,"").length;if(k<L||k>U)C.push(Array.from({length:s},(_,i)=>x>>i&1?-(i+1):i+1))}return C}
+if(![0,s-1,s].includes(L)||![0,1,s].includes(U))return null;let C=[];for(let i=1;i<=s;i++){if(L===s)C.push([i]);if(U===0)C.push([-i]);for(let j=i+1;j<=s;j++){if(L===s-1)C.push([i,j]);if(U===1)C.push([-i,-j])}}return C}
+let qCases=0,qChecks=0,intervals=0,accepted=0,intervalChecks=0,nonmajority=0;
+for(let t=0;t<500;t++){let s=1+rng(4),h=1+rng(4),F=[];for(let j=0;j<12;j++){let c=[],used=new Set(),w=0;for(let k=0;k<1+rng(5);k++){let v=1+rng(s+h),l=rng(2)?v:-v,weight=v<=s?1:l>0?2:0;if(used.has(v)||w+weight>2)continue;c.push(l);used.add(v);w+=weight}if(c.length)F.push(c)}let {C,H}=projectQ(F,s,h),p=H.reduce((z,v,i)=>z+(v?2**(s+i):0),0);for(let a=0;a<2**s;a++){let good=false;for(let b=0;b<2**h;b++){qChecks++;if(sat(F,a+(b<<s)))good=true}if(sat(C,a)!==good||good&&!sat(F,a+p))throw Error("qHorn mismatch")}qCases++}
+for(let s=0;s<=8;s++)for(let p=0;p<=5;p++)for(let b=0;b<=s+p;b++){intervals++;let C=card(s,p,b);if(C===null){nonmajority++;continue}accepted++;for(let x=0;x<2**s;x++){let k=x.toString(2).replace(/0/g,"").length;let good=k<=b&&b-k<=p;if(sat(C,x)!==good)throw Error("card mismatch");intervalChecks++}}
+function scc(n,C){let g=Array.from({length:2*n},()=>[]),r=g.map(()=>[]),vis=new Set(),order=[],labels=Array(2*n).fill(-1),edges=0;const idx=l=>2*(Math.abs(l)-1)+Number(l<0);for(let c of C){if(!c.length)return false;let a=idx(c[0]),b=idx(c[c.length-1]);for(const [u,v] of [[a^1,b],[b^1,a]]){g[u].push(v);r[v].push(u);edges++}}function dfs(u){vis.add(u);for(let v of g[u])if(!vis.has(v))dfs(v);order.push(u)}function dfs2(u,k){labels[u]=k;for(let v of r[u])if(labels[v]<0)dfs2(v,k)}for(let i=0;i<2*n;i++)if(!vis.has(i))dfs(i);let k=0;for(let u of order.reverse())if(labels[u]<0)dfs2(u,k++);return {ok:!Array.from({length:n},(_,i)=>labels[2*i]===labels[2*i+1]).some(Boolean),edges}}
+let growth=[];for(let n of [8,32,128,512,1024])for(let bad of [0,1]){let C=[],original=[];for(let i=0;i<n;i++){let x=i+1,y=(i+1)%n+1,neg=(i===n-1&&bad)?1:0;if(i%2===0){let t=neg?-y:y;let loc=projectQ([[3],[-3,-1,neg?-2:2],[-3,1,neg?2:-2]],2,1);const map=l=>Math.sign(l)*([x,y][Math.abs(l)-1]);C.push(...loc.C.map(c=>c.map(map)))}else{let t=neg?y:-y;const map=l=>l===1?x:l===-1?-x:l===2?t:-t;C.push(...card(2,0,1).map(c=>c.map(map)))}}
+let r=scc(n,C);if(r.ok===Boolean(bad))throw Error("cycle");growth.push({n,bad,edges:r.edges,decision:r.ok?"SAT":"UNSAT"})}
+return {qCases,qChecks,intervals,accepted,nonmajority,intervalChecks,growth}}
+console.log(JSON.stringify(experiment(),null,2));
