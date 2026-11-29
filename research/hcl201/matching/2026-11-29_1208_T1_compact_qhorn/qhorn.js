@@ -1,0 +1,37 @@
+
+// Node 18+; functions exported for independent replay. Literal code 2*v+b means x_v=b.
+function norm(a,B,H){let L=[];for(let i=0;i<a.length;i++)if(a[i]){if(a[i]<0)B-=a[i];L.push([2*H[i]+(a[i]<0?1:0),Math.abs(a[i])]);}return {L,B};}
+// L is the clause literal, whose falsity contributes w. Fixed guard substitution.
+function guard(rows,g){return rows.map(({L,B})=>({L:L.filter(([l,w])=>!g.has(l>>1)),B:B-L.reduce((s,[l,w])=>s+(g.has(l>>1)&&g.get(l>>1)!==(l&1)?w:0),0)}));}
+function mincovers(row){let {L,B}=row,n=L.length,ans=[];if(n>20)throw Error("audit only");for(let m=0;m<2**n;m++){let s=0,w=Infinity,ls=[];for(let i=0;i<n;i++)if(m&(1<<i)){s+=L[i][1];w=Math.min(w,L[i][1]);ls.push(L[i][0]);}if(s>B&&(m===0||s-w<=B))ans.push(ls);}return ans;}
+// Does some minimal cover contain forced indices T? DP by minimum-weight pivot.
+function contains(row,T,c){let {L,B}=row,n=L.length,W=L.reduce((s,p)=>s+p[1],0);c.queries++;if(B<0)return T.length===0;if(W<=B)return false;
+if(W-Math.min(...L.map(p=>p[1]))<=B)return true;
+if(L.every(p=>p[1]===L[0][1]))return T.length<=Math.floor(B/L[0][1])+1;
+for(let p=0;p<n;p++){let w=L[p][1],S=new Set([...T,p]);if([...S].some(i=>L[i][1]<w))continue;let f=[...S].reduce((s,i)=>s+L[i][1],0),lo=Math.max(0,B+1-f),hi=Math.min(W,B+w-f);if(hi<lo)continue;let d=new Uint8Array(hi+1);d[0]=1;for(let i=0;i<n;i++)if(!S.has(i)&&L[i][1]>=w){let v=L[i][1];for(let j=hi;j>=v;j--){c.dp++;d[j]|=d[j-v];}}for(let j=lo;j<=hi;j++){c.dp++;if(d[j])return true;}}return false;}
+function recognize(rows,n,c){if(rows.some(r=>r.B<0))return {status:"UNSAT_EMPTY"};let A=Array.from({length:2*n},()=>new Set());for(let row of rows){for(let i=0;i<row.L.length;i++)for(let j=i+1;j<row.L.length;j++)if(contains(row,[i,j],c)){let u=row.L[i][0],v=row.L[j][0];A[u].add(v^1);A[v].add(u^1);}}function reach(l){let S=new Set([l]),q=[l];for(let i=0;i<q.length;i++)for(let v of A[q[i]]){c.edges++;if(!S.has(v)){S.add(v);q.push(v);}}return S;}let R=A.map((_,l)=>reach(l));let a=Array(2*n).fill(1); // twice alpha; 1 = middle
+for(let l=0;l<2*n;l++)if(a[l]===1&&!R[l].has(l^1)){for(let u of R[l]){if(a[u]===0||a[u^1]===2)throw Error("closure conflict");a[u]=2;a[u^1]=0;}}
+for(let l=0;l<2*n;l++)if(a[l]===1&&!(R[l].has(l^1)&&R[l^1].has(l)))throw Error("unforced middle");
+for(let ri=0;ri<rows.length;ri++){let r=rows[ri],M=r.L.map(([l],i)=>a[l]===1?i:-1).filter(i=>i>=0);for(let i=0;i<M.length;i++)for(let j=i+1;j<M.length;j++)for(let k=j+1;k<M.length;k++)if(contains(r,[M[i],M[j],M[k]],c))return {status:"NON_QHORN",row:ri,triple:[M[i],M[j],M[k]].map(i=>r.L[i][0])};}
+return {status:"ADMIT",a};}
+// Simple forced-information closure on actual inequality, prior to recognition.
+function close(rows,g,c){g=new Map(g);for(;;){let changed=false;for(let r of guard(rows,g)){c.closure++;if(r.B<0)return null;for(let [l,w] of r.L)if(w>r.B){let v=l>>1,b=l&1;if(g.has(v)&&g.get(v)!==b)return null;if(!g.has(v)){g.set(v,b);changed=true;}}}if(!changed)return g;}}
+function solve(rows,a,n,c){let x=Array(n).fill(0),Q=[];for(let v=0;v<n;v++){if(a[2*v]===1)Q.push(v);else x[v]=a[2*v]===0?0:1;} // least assignment makes weight-0 literal true
+// Correct polarity: weight-0 literal is negative Horn literal, hence true at least.
+let pure=rows.map(r=>({B:r.B,L:r.L.filter(([l])=>a[l]!==1)}));
+for(;;){let changed=false;for(let r of pure){c.horn++;let bad=r.L.filter(([l])=>x[l>>1]!== (l&1)),s=bad.reduce((z,p)=>z+p[1],0);if(s<=r.B)continue;for(let i=bad.length-1;i>=0;i--)if(s-bad[i][1]>r.B){s-=bad[i][1];bad.splice(i,1);}let P=bad.filter(([l])=>a[l]===2);if(P.length>1)throw Error("nonhorn");if(!P.length)return {sat:false};let l=P[0][0];x[l>>1]=l&1;changed=true;}if(!changed)break;}
+let clauses=[];for(let r of rows){let B=r.B-r.L.reduce((s,[l,w])=>s+(a[l]!==1&&x[l>>1]!== (l&1)?w:0),0);let L=r.L.filter(([l])=>a[l]===1);if(B<0)return {sat:false};for(let i=0;i<L.length;i++){if(L[i][1]>B)clauses.push([L[i][0]]);for(let j=i+1;j<L.length;j++)if(L[i][1]+L[j][1]>B)clauses.push([L[i][0],L[j][0]]);}}
+// 2SAT via implication reach, greedily assign a closed set of true literals.
+let A=Array.from({length:2*n},()=>[]);for(let C of clauses){let [u,v=u]=C;A[u^1].push(v);A[v^1].push(u);}function reach(l){let S=new Set([l]),q=[l];for(let i=0;i<q.length;i++)for(let u of A[q[i]]){c.satEdges++;if(!S.has(u)){S.add(u);q.push(u);}}return S;}let R=A.map((_,l)=>reach(l)),S=new Set();for(let v of Q){if(R[2*v].has(2*v+1)&&R[2*v+1].has(2*v))return {sat:false};if(S.has(2*v)||S.has(2*v+1))continue;let l=R[2*v].has(2*v+1)?2*v+1:2*v;for(let u of R[l]){if(S.has(u^1))throw Error("2SAT closure");S.add(u);}}for(let v of Q)x[v]=S.has(2*v+1)?1:0;
+if(!rows.every(r=>r.L.reduce((s,[l,w])=>s+(x[l>>1]!== (l&1)?w:0),0)<=r.B))throw Error("bad witness");return {sat:true,x};}
+function counts(){return {queries:0,dp:0,edges:0,closure:0,horn:0,satEdges:0};}
+function controls(){let state=11731,rand=n=>{state=(Math.imul(state,1664525)+1013904223)>>>0;return state%n;},c=counts(),admit=0,reject=0,empty=0,yes=0,no=0,checks=0;
+for(let t=0;t<600;t++){let n=3+rand(4),rows=[];for(let r=0,m=1+rand(8);r<m;r++){let L=[];for(let i=0;i<n;i++)if(rand(5)!==0)L.push([2*i+rand(2),1+rand(5)]);rows.push({L,B:rand(1+L.reduce((s,p)=>s+p[1],0))});}
+let Cs=rows.flatMap(mincovers);for(let r of rows){let C=mincovers(r);for(let i=0;i<r.L.length;i++)for(let j=i+1;j<r.L.length;j++){let T=[i,j];if(contains(r,T,c)!==C.some(s=>T.every(k=>s.includes(r.L[k][0]))))throw Error("pair");checks++;for(let k=j+1;k<r.L.length;k++){let T=[i,j,k];if(contains(r,T,c)!==C.some(s=>T.every(k=>s.includes(r.L[k][0]))))throw Error("triple");checks++;}}}
+let possible=false;for(let i=0;i<3**n;i++){let v=i,a=[];for(let j=0;j<n;j++){let q=v%3;v=Math.floor(v/3);a.push(q,2-q);}if(Cs.every(C=>C.reduce((s,l)=>s+a[l],0)<=2)){possible=true;break;}}
+let z=recognize(rows,n,c);if((z.status==="ADMIT")!==possible)throw Error("recognition");if(z.status!=="ADMIT"){reject++;continue;}admit++;let ans=solve(rows,z.a,n,c).sat,truth=false;for(let m=0;m<2**n;m++)if(rows.every(r=>r.L.reduce((s,[l,w])=>s+((((m>>(l>>1))&1)!==(l&1))?w:0),0)<=r.B)){truth=true;break;}if(ans!==truth)throw Error("decision");if(ans)yes++;else no++;
+}return {checks,admit,reject,yes,no,c};}
+function native(chart){let ids=[...new Set(chart.out.flatMap(r=>r.H))].sort((a,b)=>a-b),ix=new Map(ids.map((v,i)=>[v,i])),n=ids.length,rows=[],wordChecks=0,cutChecks=0;for(let r of chart.out){for(let q of r.cuts){let s=new Set(q.S),a=r.H.map((_,j)=>q.sgn*q.S.reduce((z,i)=>z+r.C[i][j],0)),cap=r.edges.filter(([u,v])=>q.sgn===1?s.has(u)&&!s.has(v):s.has(v)&&!s.has(u)).length,B=cap-q.sgn*q.S.reduce((z,i)=>z+r.b[i],0);if(B!==q.rhs||a.some((v,j)=>v!==q.a[j]))throw Error("cut replay");cutChecks++;rows.push(norm(a,B,r.H.map(v=>ix.get(v))));}for(let w=0;w<r.words.length;w++){let truth=r.cuts.every(q=>q.a.reduce((s,a,i)=>s+a*((w>>i)&1),0)<=q.rhs);if(truth!==Boolean(r.words[w]))throw Error("response replay");wordChecks++;}}
+let c=counts(),hist={},root=null,guards=[];for(let i=-1;i<n;i++)for(let b=0;b<(i<0?1:2);b++){let G=i<0?[]:[[i,b]],g=close(rows,G,c),z=g===null?{status:"FORCED_UNSAT"}:recognize(guard(rows,g),n,c);if(z.status==="ADMIT"){let ans=solve(guard(rows,g),z.a,n,c);z.status=ans.sat?"SAT_CHART":"UNSAT_CHART";}hist[z.status]=(hist[z.status]||0)+1;if(i<0)root=z;else guards.push({v:ids[i],b,status:z.status});}
+return {id:chart.id,N:chart.N,n,wordChecks,cutChecks,root,hist,guards,c};}
+module.exports={norm,guard,mincovers,contains,recognize,close,solve,counts,controls,native};
