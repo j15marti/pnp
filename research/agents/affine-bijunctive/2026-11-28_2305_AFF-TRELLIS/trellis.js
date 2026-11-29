@@ -1,0 +1,57 @@
+function compile(instance){
+ const lines=instance.dimacs.trimEnd().split("\n"),h=lines.shift().split(" ").map((s,i)=>i>=2?Number(s):s);
+ if(h[0]!=="p"||h[1]!=="cnf"||h[2]!==instance.nvars||h[3]!==lines.length)throw Error("header");
+ const n=instance.nvars,F=[],parents=[];let next=n;
+ const add=(a,id)=>{F.push(a);parents.push(id)};
+ lines.forEach((line,i)=>{const a=line.split(/\s+/).map(Number);if(a.pop()!==0||a.some(l=>!Number.isInteger(l)||!l||Math.abs(l)>n))throw Error("bad clause");const id=i+1;if(a.length===0){let v=++next;add([v,v,v],id);add([-v,-v,-v],id)}else if(a.length<=3){while(a.length<3)a.push(a[a.length-1]);add(a,id)}else{let prev=++next;add([a[0],a[1],prev],id);for(let j=2;j<a.length-2;j++){let t=++next;add([-prev,a[j],t],id);prev=t}add([-prev,a[a.length-2],a[a.length-1]],id)}});
+ const types=[],used=[],edges=[],groups=new Map(),reps={},owners=[];
+ const V=(t,owner)=>{types.push(t);used.push(0);owners.push(owner);return types.length-1};
+ const P=v=>{if(used[v]>=4)throw Error("port overflow");return 4*v+used[v]++};
+ const E=(a,b,s=0)=>edges.push([a,b,s]);
+ const wire=(a,b,s)=>{const v=Array.from({length:5},()=>V("E",["wire",a,b]));for(let i=0;i<5;i++)for(let j=i+1;j<5;j++)if(i!==0||j!==1)E(P(v[i]),P(v[j]));E(a,P(v[0]),s);E(b,P(v[1]),0)};
+ const occ=(id,s,p)=>{if(!groups.has(id))groups.set(id,[]);groups.get(id).push([p,s])};
+ F.forEach(([a,b,c],i)=>{const L=x=>["x"+Math.abs(x),Number(x<0)],z="z"+i,T=[[L(a),L(b),[z,0]],[[z,1],L(c),["f",0]]];for(let j=0;j<2;j++)for(let k=0;k<2;k++){let v=V("B",["clause",parents[i],i,j,k]);for(const [id,s] of T[j])occ(id,s,P(v));occ("w"+i+"_"+j,0,P(v))}});
+ for(const [id,O] of groups){if(O.length%2||O.length<2)throw Error("occurrence parity");reps[id]=O[0];if(O.length===2){wire(O[0][0],O[1][0],O[0][1]^O[1][1]);continue}const a=Array.from({length:(O.length-2)/2},()=>V("E",["carrier",id]));for(let i=1;i<a.length;i++)wire(P(a[i-1]),P(a[i]),0);let k=0;for(const v of a)while(used[v]<4){const [p,s]=O[k++];wire(P(v),p,s)}if(k!==O.length)throw Error("fanout")}
+ const seen=new Set(),ports=new Set();for(const [a,b,s] of edges){let u=Math.floor(a/4),v=Math.floor(b/4),key=Math.min(u,v)+":"+Math.max(u,v);if(u===v||seen.has(key)||ports.has(a)||ports.has(b)||![0,1].includes(s))throw Error("not simple signed 4-regular");seen.add(key);ports.add(a);ports.add(b)}
+ if(used.some(x=>x!==4)||ports.size!==4*types.length)throw Error("degree");
+ const network={format:"STRICT-EB4-v1",types,edges};
+ return {network,source_map:{original_n:n,ternary_clauses:F,original_clause_ids:parents,representative_ports:reps,vertex_provenance:owners}};
+}
+
+function sha(s){const K=[],H=[];for(let n=2;K.length<64;n++){let prime=true;for(let d=2;d*d<=n;d++)if(n%d===0){prime=false;break}if(prime){if(H.length<8)H.push((Math.sqrt(n)%1*2**32)|0);K.push((Math.cbrt(n)%1*2**32)|0)}}const b=Array.from(s,c=>c.charCodeAt(0));let len=b.length*8;b.push(128);while(b.length%64!==56)b.push(0);for(let i=7;i>=0;i--)b.push(Math.floor(len/2**(8*i))&255);const R=(x,n)=>(x>>>n)|(x<<(32-n));for(let o=0;o<b.length;o+=64){let w=[];for(let i=0;i<16;i++)w[i]=(b[o+4*i]<<24)|(b[o+4*i+1]<<16)|(b[o+4*i+2]<<8)|b[o+4*i+3];for(let i=16;i<64;i++){let x=w[i-15],y=w[i-2];w[i]=(w[i-16]+(R(x,7)^R(x,18)^(x>>>3))+w[i-7]+(R(y,17)^R(y,19)^(y>>>10)))|0}let [a,c,d,e,f,g,h,j]=H;for(let i=0;i<64;i++){let t=(j+(R(f,6)^R(f,11)^R(f,25))+((f&g)^(~f&h))+K[i]+w[i])|0,u=((R(a,2)^R(a,13)^R(a,22))+((a&c)^(a&d)^(c&d)))|0;[a,c,d,e,f,g,h,j]=[(t+u)|0,a,c,d,(e+t)|0,f,g,h]}[a,c,d,e,f,g,h,j].forEach((v,i)=>H[i]=(H[i]+v)|0)}return H.map(v=>(v>>>0).toString(16).padStart(8,"0")).join("")}
+function experiment(net, cap=4096){
+ const P=net.types.length*4,par=Array.from({length:P},(_,i)=>i),sg=new Uint8Array(P);let xorOps=0,findOps=0,trans=0, peak=0,occupancyChecks=0;
+ function find(i){let s=0;while(par[i]!==i){s^=sg[i];i=par[i];findOps++}return [i,s]}
+ function join(a,b,s){let [u,p]=find(a),[v,q]=find(b);if(u===v)return (p^q)===s;par[Math.max(u,v)]=Math.min(u,v);sg[Math.max(u,v)]=p^q^s;return true}
+ for(const [a,b,s] of net.edges)if(!join(a,b,s))return {status:"NO",reason:"edge conflict"};
+ for(let i=0;i<net.types.length;i++)if(net.types[i]==="E")for(let j=1;j<4;j++)if(!join(4*i,4*i+j,0))return {status:"NO",reason:"E conflict"};
+ const ids=new Map(),rows=[],seen=new Map();
+ for(let i=0;i<net.types.length;i++)if(net.types[i]==="B"){let a=Array.from({length:4},(_,j)=>find(4*i+j));for(const [r] of a)if(!ids.has(r))ids.set(r,ids.size);a=a.map(([r,s])=>[ids.get(r),s]).sort((p,q)=>p[0]-q[0]||p[1]-q[1]);let k=JSON.stringify(a);if(!seen.has(k)){seen.set(k,rows.length);rows.push({a,owners:[i]})}else rows[seen.get(k)].owners.push(i)}
+ const m=rows.length,n=ids.size,Y=2*m,bit=i=>1n<<BigInt(i),hi=x=>x.toString(2).length-1;
+ function red(x,B){for(let i=hi(x);i>0;i=hi(x)){if(!B[i])break;x^=B[i];xorOps++}return x}
+ function add(x,B){x=red(x,B);if(x===1n)return false;if(x){B[hi(x)]=x}return true}
+ function fullred(x,B){for(let i=hi(x);i>0;i--)if(B[i]&&(x&bit(i))){x^=B[i];xorOps++}return x}
+ const basis=[],local=[];
+ for(let i=0;i<m;i++){let a=rows[i].a.map(([r,s])=>bit(Y+1+r)^BigInt(s));if(!add(a.reduce((p,q)=>p^q,0n),basis))return {status:"NO",reason:"owner parity"};for(let j=0;j<2;j++)if(!add(a[0]^a[j+1]^bit(1+2*i+j),basis))return {status:"NO",reason:"character image"};local.push([1,2,3])}
+ const H=[];for(let i=1;i<=Y;i++)if(basis[i])H[i]=basis[i];
+ let rounds=0,affineAdmissions=0,change=true;
+ while(change){change=false;rounds++;for(let i=0;i<m;i++){let a=fullred(bit(1+2*i),H),b=fullred(bit(2+2*i),H),c=a^b;let old=local[i],s=old.filter(w=>{occupancyChecks++;return [a,b,c].every((r,j)=>r>1n||Number(r)===(j===0?(w&1):j===1?((w>>1)&1):((w&1)^((w>>1)&1))))});if(!s.length)return {status:"NO",reason:"affine occupancy",m,n,rounds,xorOps,occupancyChecks};if(s.length!==old.length){local[i]=s;change=true;for(let k=1;k<=3;k++){let val=w=>((k&1)?(w&1):0)^((k&2)?((w>>1)&1):0);if(s.every(w=>val(w)===val(s[0]))){let r=(k&1?bit(1+2*i):0n)^(k&2?bit(2+2*i):0n)^BigInt(val(s[0]));let z=red(r,H);if(z===1n)return {status:"NO",reason:"closure contradiction"};if(z){add(z,H);affineAdmissions++}}}}}}
+ const hrows=H.filter(Boolean),rank=hrows.length,cols=Array(Y).fill(0n);let target=0n;
+ for(let j=0;j<rank;j++){let row=hrows[j],z=bit(j+1);if(row&1n)target^=z;for(let k=0;k<Y;k++)if(row&bit(k+1))cols[k]^=z}
+ const blocks=local.map((s,i)=>({i,s:s.map(w=>({v:(w&1?cols[2*i]:0n)^(w&2?cols[2*i+1]:0n),w}))}));
+ // Every absorbed block has exact affine image, retaining preimage choices for witness reconstruction.
+ const A=[],absorbed=[];let pending=blocks,changed=true;
+ while(changed){changed=false;let next=[];for(const o of pending){const v=[...new Set(o.s.map(x=>fullred(x.v,A)))];if(v.length===3){next.push(o);continue}if(v.length>2)throw Error("unexpected support");target^=v[0];if(v.length===2)add(v[0]^v[1],A);absorbed.push(o.i);changed=true}pending=next}
+ target=fullred(target,A);
+ let groups=pending.map(o=>({i:o.i,v:[...new Set(o.s.map(x=>fullred(x.v,A)))]}));
+ // Use centered supports: span of differences, not linear span of raw support.
+ for(const g of groups){const a=g.v[0];target^=a;g.v=g.v.map(v=>v^a)}
+ function trellis(order){let suffix=Array(order.length+1);suffix[order.length]=[];let ranks=Array(order.length+1).fill(0);for(let i=order.length-1;i>=0;i--){let B=suffix[i+1].slice();for(const v of order[i].v)add(v,B);suffix[i]=B;ranks[i]=B.filter(Boolean).length}
+ const pre=[];let width=0;for(let i=0;i<order.length;i++){for(const v of order[i].v)add(v,pre);width=Math.max(width,pre.filter(Boolean).length+ranks[i+1]-ranks[0])}
+ if(fullred(target,suffix[0]))return {status:"NO",reason:"affine target",width,steps:0,peak:0,transitions:0};
+ let S=new Set([0n]),max=1,t=0;for(let i=0;i<order.length;i++){let T=new Set();for(const z of S)for(const v of order[i].v){t++;trans++;let u=z^v;if(!fullred(target^u,suffix[i+1])){T.add(u);if(T.size>cap)return {status:"UNKNOWN",reason:"cap",steps:i+1,peak:T.size,width,transitions:t}}}max=Math.max(max,T.size);peak=Math.max(peak,max);S=T;if(!S.size)return {status:"NO",reason:"empty exact layer",steps:i+1,peak:max,width,transitions:t}}
+ return {status:S.has(target)?"FEASIBLE_SYNDROME":"NO",steps:order.length,peak:max,width,transitions:t}}
+ let first=trellis(groups),reverse=trellis(groups.slice().reverse());
+ return {status:first.status==="NO"||reverse.status==="NO"?"NO":first.status==="FEASIBLE_SYNDROME"||reverse.status==="FEASIBLE_SYNDROME"?"FEASIBLE_SYNDROME":"UNKNOWN",m,n,rank,rounds,affineAdmissions,absorbed:absorbed.length,remaining:groups.length,periodRank:A.filter(Boolean).length,first,reverse,findOps,xorOps,occupancyChecks,trans,peak}
+}
+module.exports={compile,sha,experiment};
