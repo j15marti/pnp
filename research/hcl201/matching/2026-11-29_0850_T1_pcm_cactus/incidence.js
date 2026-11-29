@@ -23,6 +23,7 @@ function acquire(rs,H){
  return {status:"EXACT",H,rs,b,A:A.map(m=>[...m]),sw,hasGround,root,edges,cuts,chords,n};
 }
 function evaluate(T,h){
+ if(T.cuts.some(c=>c.cr.length>1))throw Error("not a cactus: use cut oracle or general flow");
  let {rs,b,A,sw,hasGround,edges,cuts,chords}=T, ds=b.map((z,i)=>sw[i]*(z-A[i].reduce((s,[x,a])=>s+(h.has(x)?a*h.get(x):0),0)));
  if(!hasGround&&ds.reduce((s,x)=>s+x,0)!==0)return {ok:false,reason:"total"};
  let L=new Map(chords.map(c=>[c,0])),U=new Map(chords.map(c=>[c,edges[c].vars.length])),f=Array(edges.length).fill(0),base=[];
@@ -37,4 +38,4 @@ function evaluate(T,h){
  for(let r of rs)if(r.lits.reduce((s,[x,k])=>s+(lift.get(x)^k),0)!==2)throw Error("source lift");
  return {ok:true,lift:[...lift]};
 }
-module.exports={acquire,evaluate};
+module.exports={acquire};
