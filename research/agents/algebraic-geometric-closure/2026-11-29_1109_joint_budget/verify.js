@@ -104,4 +104,14 @@ function verify(owners,order){
  for(let d=0;d<S;d++){if(profile[d]===null){witnesses.push(null);continue}let x={};function visit(f,b){visits++;if(f.owner!==undefined)return;let idx=word(f.v,x);x[f.x]=f.ch[idx*S+b];let q=split(f.hit,x,b);f.hit.forEach((g,j)=>visit(g,q[j]))}let q=split(factors,x,d);factors.forEach((g,j)=>visit(g,q[j]));witnesses.push(x)}
  return {profile,witnesses,words,transitions,retainedCells,peakLiveCells,peakSingle,visits};
 }
-const fs=require("node:fs");const registry=JSON.parse(fs.readFileSync(process.argv[2],"utf8")),corpus=JSON.parse(fs.readFileSync(process.argv[3],"utf8")),prior=JSON.parse(fs.readFileSync(process.argv[4],"utf8"));for(const id of ["JOINT-24","RANDOM-3CNF-40"]){const ref=registry.instances.find(x=>x.alias==="EB-"+id),g=compile(corpus.instances.find(x=>x.id===id)).network,s=JSON.stringify(g)+"\n";if(sha256(s)!==ref.sha256||s.length*8!==ref.N_bits)throw Error("auth");const n=independentOwners(g);console.log(id,parityCertificate(n.owners));if(id==="JOINT-24"){if(sha256(JSON.stringify(n.owners))!==prior.chartHash)throw Error("chart");const v=verify(n.owners,prior.p.order);if(JSON.stringify(v.profile)!==JSON.stringify(prior.q.profile))throw Error("profile");console.log(JSON.stringify(v));}}
+
+function auditPhysical(g,n,w,expected){
+ if(!w)return null;
+ const bits=n.roots.map((k,i)=>{if(w[k]!==0&&w[k]!==1)throw Error("missing carrier");return w[k]^n.signs[i]});let E=0,D=0,V=0,bad=[];
+ for(let [i,j,s] of g.edges)if((bits[i]^bits[j])!==s)throw Error("edge");
+ g.types.forEach((t,i)=>{let h=bits.slice(4*i,4*i+4).reduce((a,b)=>a+b,0);if(t==="E"){if(h!==0&&h!==4)throw Error("E")}else{E+=(h-2)**2;D+=h&1;V+=Number(h!==2);if(h!==2)bad.push(i)}});
+ if(E!==expected.E||D!==expected.D||V!==expected.V)throw Error("lift mismatch");
+ return {D,E,V,bad,ports:bits.length,portHash:sha256(bits.join(""))};
+}
+const fs=require("node:fs");const registry=JSON.parse(fs.readFileSync(process.argv[2],"utf8")),corpus=JSON.parse(fs.readFileSync(process.argv[3],"utf8")),prior=JSON.parse(fs.readFileSync(process.argv[4],"utf8"));
+for(const id of ["JOINT-24","RANDOM-3CNF-40"]){const ref=registry.instances.find(x=>x.alias==="EB-"+id),g=compile(corpus.instances.find(x=>x.id===id)).network,s=JSON.stringify(g)+"\n";if(sha256(s)!==ref.sha256||s.length*8!==ref.N_bits)throw Error("auth");const n=independentOwners(g),c=parityCertificate(n.owners);console.log(id,c);if(id==="JOINT-24"){if(sha256(JSON.stringify(n.owners))!==prior.chartHash)throw Error("chart");const v=verify(n.owners,prior.p.order);if(JSON.stringify(v.profile)!==JSON.stringify(prior.q.profile))throw Error("profile");const physical=v.witnesses.map((w,d)=>auditPhysical(g,n,w,{D:d,E:prior.p.profile[d],V:prior.q.profile[d]}));if(c.xorMask!=="0"||c.xorSign!==0||v.profile[0]!==4||v.profile[1]!==null||v.profile[2]!==4||!physical[0])throw Error("joint optimum conditions");console.log(JSON.stringify({...v,physical,globalMinV:4}));}}
