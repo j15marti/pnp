@@ -1,0 +1,14 @@
+/* node replay-euler.js compile.js benchmarks.json peer-width.js peer-results.json */
+const fs=require("node:fs"),crypto=require("node:crypto"),{solveEuler,checkEuler,rng,rootReadTwo,dpll}=require("./euler.js");
+const sha=s=>crypto.createHash("sha256").update(s).digest("hex");
+const cs=fs.readFileSync(process.argv[2],"utf8"),compile=new Function(cs.slice(cs.indexOf("function compile("),cs.indexOf("function auditLocal("))+";return compile;")();
+const corpus=JSON.parse(fs.readFileSync(process.argv[3],"utf8")),ws=fs.readFileSync(process.argv[4],"utf8"),torus=new Function(ws.slice(ws.indexOf("function torus("),ws.indexOf("function nativeBytes("))+";return torus;")();
+const peer=JSON.parse(fs.readFileSync(process.argv[5],"utf8")).parts.signed_hostile;
+let out={roots:[],peer:[],growing:[],twoBoundary:[]};
+for(let id of ["JOINT-24","RANDOM-3CNF-40"]){let x=corpus.instances.find(x=>x.id===id),g=compile(x).network,b=JSON.stringify(g)+"\n";out.roots.push({id,hash:sha(b),N:b.length*8,readTwo:rootReadTwo(g),cnf:dpll(x.dimacs)})}
+for(let r of peer){let rnd=rng((r.seed*7919)^(r.m*104729)),net=torus(r.m,()=>rnd()<.5?1:0).network,b=JSON.stringify(net)+"\n";if(sha(b)!==r.sha256||b.length*8!==r.N_bits)throw Error("peer hash");let res=solveEuler(net);if(!checkEuler(net,res)||res.decision!==r.label)throw Error("peer disagreement");out.peer.push({id:r.alias,sha:r.sha256,N:r.N_bits,negative:r.signs_one,peerLabel:r.label,res})}
+for(let m of [4,8,16,32,64,128])for(let no of [false,true]){let rnd=rng(993+m),net=torus(m,()=>rnd()<.5?1:0).network,par=net.edges.reduce((p,e)=>p^e[2],0);net.edges[0][2]^=par^Number(no);let res=solveEuler(net);if(!checkEuler(net,res)||res.decision!==(no?"UNSAT":"SAT"))throw Error("growth");let b=JSON.stringify(net)+"\n";out.growing.push({id:"EB-EULER-"+m+"-"+(no?"NO":"YES"),sha:sha(b),N:b.length*8,vertices:net.types.length,edges:net.edges.length,negative:net.edges.reduce((p,e)=>p+e[2],0),res})}
+for(let seed=1;seed<=8;seed++){let rnd=rng(seed*301),net=torus(3,()=>rnd()<.5?1:0).network,[p,q]=net.edges[0],rest=net.edges.slice(1),par=rest.reduce((x,e)=>x^e[2],0),seen=new Set,checks=0,feasible=[];
+for(let a=0;a<1<<rest.length;a++){let sum=new Int8Array(9);for(let i=0;i<rest.length;i++){let [u,v,s]=rest[i],t=(a>>i)&1;sum[u>>2]+=t;sum[v>>2]+=t^s}let x=2-sum[p>>2],y=2-sum[q>>2];checks++;if(x<0||x>1||y<0||y>1)continue;let ok=true;for(let i=0;i<9;i++)if(i!==p>>2&&i!==q>>2&&sum[i]!==2)ok=false;if(ok)seen.add(2*x+y)}
+for(let x=0;x<2;x++)for(let y=0;y<2;y++){let g={...net,edges:[[p,q,x^y],...rest]},res=solveEuler(g);if((res.decision==="SAT")!==seen.has(2*x+y)||(res.decision==="SAT")!==((x^y)===par))throw Error("boundary");if(res.decision==="SAT"){let w=res.witness;if(Number(w[p])!==x)w=w.replace(/[01]/g,t=>t==="0"?"1":"0");if(Number(w[q])!==y)throw Error("boundary lift");feasible.push([x,y])}}out.twoBoundary.push({seed,par,feasible,checks})}
+console.log(JSON.stringify(out));
