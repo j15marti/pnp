@@ -33,6 +33,9 @@ return {initial,residual:{variables:adj.size,edges:[...adj.values()].reduce((s,a
 
 // Node: node experiment.js compile.js benchmarks.json registry.json
 const fs=require('fs'), compileSource=fs.readFileSync(process.argv[2],'utf8');
-const compile=new Function(compileSource.slice(compileSource.indexOf('function compile('),compileSource.indexOf('function auditLocal(')))+';return compile')();
+const compile=new Function(compileSource.slice(compileSource.indexOf('function compile('),compileSource.indexOf('function auditLocal('))+';return compile')();
 const corpus=JSON.parse(fs.readFileSync(process.argv[3],'utf8')),registry=JSON.parse(fs.readFileSync(process.argv[4],'utf8'));
 console.log('audit',audit()); for(const alias of ['JOINT-24','RANDOM-3CNF-40']) {const x=corpus.instances.find(z=>z.id===alias), n=compile(x).network,s=JSON.stringify(n)+'\n',h=sha256(s),ref=registry.instances.find(z=>z.alias==='EB-'+alias);if(h!==ref.sha256||s.length*8!==ref.N_bits)throw Error('identity');console.log(JSON.stringify({alias,sha:h,N:s.length*8,...run(n)}));}
+
+function pairedControls(){let out=[];for(let k of [1,2,4,8,16,32,64,128]){let checks=0,witnesses=0;for(let j=0;j<k;j++){for(let x=0;x<16;x++){let s=Array.from({length:4},(_,i)=>x>>i&1?-1:1),A=s.reduce((a,b)=>a+b,0),B=A-2*s[0],clique=6-s.flatMap((v,i)=>s.slice(i+1).map(w=>v*w)).reduce((a,b)=>a+b,0),expected=6-(3+s[1]*s[2]+s[1]*s[3]+s[2]*s[3])+clique;let values=[];for(let t of [-1,1])for(let u of [-1,1])values.push(6-t*A-u*B+clique);if(Math.min(...values)!==expected||expected<0)throw Error("pair");if(values.some(v=>v+1===0))throw Error("unsat");let t=A<0?-1:1,u=B<0?-1:1;if(6-t*A-u*B+clique!==expected)throw Error("lift");if(x===0){if(expected!==0)throw Error("sat");witnesses++}checks+=4}}out.push({k,fullEnergyChecks:checks,allPositiveWitnessBlocks:witnesses,SATMinimum:0,UNSATMinimum:1})}return out}
+console.log(JSON.stringify({pairedControls:pairedControls()}));
