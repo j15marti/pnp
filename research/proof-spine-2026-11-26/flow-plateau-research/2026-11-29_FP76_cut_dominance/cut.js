@@ -1,3 +1,4 @@
+const P=require("../2026-11-29_FP75_cut_routing/pilot.js");
 function cutContract(J,cap=2000,onlySingleton=false){
  let E=J.edges.map(e=>e.slice()),C=J.C,live=new Set(E.flatMap(e=>e.slice(0,2))),trace=[],reads=0,queries=0,failed=0,single=0,strict=0,weak=0,stalled=false;
  function adj(){let a=Array.from({length:J.n},()=>[]),d=new Array(J.n).fill(0);E.forEach(([u,v,w],i)=>{a[u].push(i);a[v].push(i);d[u]+=w;d[v]+=w});return [a,d]}
@@ -18,4 +19,4 @@ function audit(J,R){let E=J.edges.map(e=>e.slice()),C=J.C;for(let t of R.trace){
 
 function run(J,cap){const base=P.descend(J,new Array(J.n).fill(0)),r0=cutContract(J,0,true),R=cutContract(J,cap);audit(J,R);audit(J,r0);const q=P.descend(R,new Array(J.n).fill(0)),x=lift(R,q.x);if(P.energy(J,x)!==q.H)throw Error("lift energy");const route=P.route(R,q.x);P.check(R,q.x,route);return {baselineH:base.H,singletonOnly:r0.trace.length,hybridH:q.H,lowerScaled:Math.max(0,route.L),remaining:R.active,edges:R.edges.length,merges:R.trace.length,nonlocal:R.trace.length-R.single,strict:R.strict,weak:R.weak,queries:R.queries,failed:R.failed,reads:R.reads,capHit:R.capHit,trace:R.trace,finalEdges:R.edges,finalC:R.C,assignment:x,route:{routes:route.routes,unmet:route.unmet,L:route.L,H:route.H,total:route.total,reads:route.reads},reducedAssignment:q.x,baseAssignment:base.x}}
 module.exports={cutContract,lift,audit,run};
-// run uses the pinned FP75 module P supplied in lexical scope; see report.
+// FP75 dependency: commit 209258802010bdc27a51aaba37d48d43a7432e9b.
