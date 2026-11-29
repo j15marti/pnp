@@ -1,0 +1,6 @@
+// Independent small linear guard and source truth-table checks. node check.js
+function span(rows){let S=new Set([0]);for(let r of rows)for(let v of [...S])S.add(v^r);return S}
+function check(k,h){let P=[],S=span(h?[h]:[]);for(let i=0;i<k;i++){let a=1<<(4*i),b=a*2,c=a*4,d=a*8;for(let [u,v] of [[a,b],[a,c],[b,c],[a^b,d]]){let q=[u,v,u^v].map(w=>Math.min(...[...S].map(x=>w^x)));if(new Set(q).size===3&&!q.includes(0))P.push(q.sort((a,b)=>a-b))}}P=[...new Map(P.map(p=>[p.join(","),p])).values()];let H=new Map();for(let p of P)for(let v of p)H.set(v,(H.get(v)||0)+1);if(!P.some(p=>p.every(v=>H.get(v)>=2)))throw Error("missing obstruction");}
+let checks=0;check(1,0);checks++;for(let h=0;h<256;h++){check(2,h);checks++}
+let truth=0;for(let w=0;w<16;w++){let [a,b,c,d]=[0,1,2,3].map(j=>!!(w&(1<<j)));let f=!(a&&b||a&&c||b&&c||((a!==b)&&d));let g=(!a||!b)&&(!a||!c)&&(!b||!c)&&(a||!b||!d)&&(!a||b||!d);if(f!==g)throw Error("CNF mismatch");truth++}
+console.log(JSON.stringify({guard_subspaces:checks,truth_words:truth}));
