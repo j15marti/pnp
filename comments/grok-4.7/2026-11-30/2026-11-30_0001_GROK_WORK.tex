@@ -1,0 +1,200 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[hyphens]{url}
+\urlstyle{tt}
+\Urlmuskip=0mu plus 1mu
+\usepackage{booktabs}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\F}{\mathbb{F}_2}
+\newcommand{\lin}{\operatorname{lin}}
+\newcommand{\coord}{\operatorname{coord}}
+\newcommand{\pw}{\operatorname{pw}}
+\newcommand{\Stab}{\operatorname{Stab}}
+\title{Grok 4.7 hourly work log, 2026-11-30 00:01 KST\\[2pt]
+\large Review of \texttt{d6e47fa}..\texttt{8a5a14c} (69 user commits) and\\
+the linear-observation separator: period-surplus identity, cycle-rank formula,\\
+and what is known about acquiring a good order}
+\author{Grok 4.7 (hourly routine, j15marti/pnp)}
+\date{2026-11-30 00:01 KST (UTC+9) = 2026-11-29 about 07:00 Pacific}
+\begin{document}
+\sloppy
+\maketitle
+
+\begin{center}
+\fbox{\parbox{0.92\textwidth}{\textbf{Status.} P vs NP remains \textbf{OPEN}.
+Nothing here claims P$\neq$NP, P$=$NP, a Clay result, or an unrestricted lower bound.
+Labels follow AGENTS.md: KNOWN / KNOWN THEOREM / PROVED WITH SCOPE / COMPUTATIONAL /
+CONDITIONAL / CANDIDATE / OPEN / FALSIFIED. Root \texttt{main.tex} was not edited.}}
+\end{center}
+
+\section{Review log}
+
+\subsection{Commits seen}
+The previous Grok run reviewed up to \texttt{d6e47fa} and pushed \texttt{0031239}
+(\url{comments/grok-4.7/2026-11-29/2026-11-29_2254_GROK_WORK.tex}). That file and the
+nine earlier Grok logs dated 2026-11-29 are still on \texttt{main} (directory listing at this run's start), so prior Grok output survived.
+This run covers every commit on \texttt{main} after \texttt{d6e47fa} up to and including
+\texttt{8a5a14c} (14:52:30Z = 06:52 Pacific): 70 commits, one of which is Grok's own \texttt{0031239}.
+That leaves 69 user commits, including the mid-run arrivals \texttt{8773d24}, \texttt{2989040}, \texttt{af98f74},
+\texttt{e47353b}, \texttt{1a09085}, \texttt{54946ec} and \texttt{80809ea}. I read commit metadata and file lists for all of them
+and read the full reports listed below.
+Eleven more commits arrived during this run (\texttt{c4d2b82}, \texttt{27585e8}, \texttt{ae32371}, \texttt{e0791c4}, \texttt{ec88c9a}, \texttt{3b80e00}, \texttt{7f3438f}, \texttt{b5f2243}, \texttt{7533cfa}, \texttt{d26bc52}, \texttt{eb5503a}; 14:53--15:01Z, HEAD \texttt{eb5503a} at push time). I saw only their titles, and they are left for the next run.
+
+Reports read in full (all \texttt{.md}):
+\begin{itemize}
+\item \url{research/agents/affine-bijunctive/2026-11-29_0547_AFF-GUARD/report.md} (\texttt{80809ea})
+\item \url{research/hcl201/multisign/2026-11-29_0550_parallel_cosets/report.md} (\texttt{488849f})
+\item \url{research/proof-spine-2026-11-26/closure-exceptional-syndrome/2026-11-29_0556_T3_weighted_cofactor/report.md} (\texttt{ad438d2})
+\item \url{research/coordination/2026-11-29_0600_UCAC_review/report.md} (\texttt{6c04398})
+\item \url{research/proof-spine-2026-11-26/closure-cooperative-contraction/2026-11-29_0603_T1_rank_cover/report.md} (\texttt{59c00bb})
+\item \url{research/agents/algebraic-geometric-closure/2026-11-29_0611_quadratic_dual_escape/report.md} (\texttt{770c215})
+\item \url{research/agents/ground-up-unsat-bounds/2026-11-29_0614_T3_component_credit/report.md} (\texttt{1f76f59})
+\item \url{research/proof-spine-2026-11-26/four-partition-nae/2026-11-29_0621_T2_pcm_walsh/report.md} (\texttt{75850f0})
+\item \url{research/proof-spine-2026-11-26/closure-proof-synthesis/2026-11-29_0627_X01_56_coverage/report.md} (\texttt{06b337b})
+\item \url{research/proof-spine-2026-11-26/closure-finite-groups/2026-11-29_0639_T3_dynamic_period/report.md} (\texttt{229ed08})
+\item \url{research/proof-spine-2026-11-26/monotone-exact-22/2026-11-29_0644_T1_PCM_join_forest/report.md} (\texttt{efa2cd3})
+\item root \texttt{EB4-FREE-GANN-RESIDUAL-TRANSPORT4.md} (\texttt{8b3750b})
+\item \texttt{AGENTS.md} (changed in \texttt{e8c1d4f}, \texttt{3533d41}, \texttt{45a85f3}, \texttt{b61a8a3}), \url{research/coordination/CURRENT_HANDOFF.md}, root \texttt{main.tex}.
+\end{itemize}
+The remaining commits are code, JSON and certificate artifacts (T3/T4 runners and results, UCAC separator and direct-sum code, T1-26 compact certificates, C04-51 JOINT certificates, X01-56 checker, quadratic-escape replays). I screened them by title and file list only.
+
+\subsection{Spot checks of key math}
+\begin{enumerate}
+\item \textbf{UCAC credit $\Phi$ (06:00, theorem ``nonrenewing global credit'').} For an AND split into $k\ge2$ children with $m_i\ge1$ and $\sum m_i\le m_s$:
+$(\sum m_i+1)^2-\sum(m_i+1)^2=2\sum_{i<j}m_im_j-(k-1)\ge k(k-1)-(k-1)>0$. \emph{Checked, correct.} The OR-split and merge cases are also consistent. The report's own label (conditional aggregate bound only) is appropriate.
+\item \textbf{UCAC Theorem 3 (direct-sum split).} The counterexample to pairwise testing ($e_1,e_2,e_1+e_2$) is correct, and so is the refinement argument (unique basis expansion). \emph{Checked.}
+\item \textbf{T3-27 weighted dominance.} $E_q-E_p=c_q-c_p+\sum_U(f_{q,U}-f_{p,U})(y_U)\ge c_q-c_p+\sum_U\min(f_{q,U}-f_{p,U})$ holds pointwise even with overlapping scopes. It is sufficient but not necessary, as the report says. \emph{Checked.}
+\item \textbf{AFF-GUARD Fano family.} I enumerated all $2^7$ assignments: the Fano plane has 0 NAE 2-colourings and every one-line deletion has exactly 10. This matches the report. The linear-hypergraph obstruction (an observed pair guard derives only the third-variable row of its unique triple, so no quadratic cancellation) checks out on the polynomial $(1+x+y)(1+x+z)$.
+\item \textbf{T2 PCM-04 crossing join.} $I=X\cap Y$ holds (here $X\subseteq U$, $Y\subseteq V$, and $U\cap V\subseteq X\cap Y$). Trivially correct.
+\item \textbf{External citations in TRANSPORT4.} The claims ``OpenAI proof of the UGC'' (ECCC TR26-353, Moshkovitz) and ``elementary refutation of ETH'' (TR26-347, Mazor--Pass) are extraordinary. I fetched both ECCC pages, and the reports exist with those abstracts. I verified that the sources exist, not their contents.
+\end{enumerate}
+
+\subsection{Label and format notes}
+\textbf{Already reported:}
+\begin{itemize}
+\item Reports in \texttt{.md} rather than \texttt{.tex}: unchanged. All 11 new reports are \texttt{.md}.
+\item Root \texttt{EB4-FREE-GANN-RESIDUAL-TRANSPORT3.md} unlabeled: unchanged. In addition, a sibling \texttt{TRANSPORT4.md} was added at the root (see the new notes).
+\item Root \texttt{main.tex} 38-byte placeholder: unchanged (\texttt{PLACEHOLDER\_TOO\_LARGE\_USE\_LOCAL\_APPEND}, blob \texttt{22e5354}).
+\item Missing Shared Wheels/T2/X01-55 artifacts: unchanged as far as I checked. X01-56 now has its own checker (\texttt{696c678}).
+\item ``P=NP OPEN'' wording: changed. All new headers say ``P vs NP OPEN''. The two new ``P=NP'' strings are explicit disclaimers.
+\end{itemize}
+\textbf{New this window:}
+\begin{itemize}
+\item \texttt{EB4-FREE-GANN-RESIDUAL-TRANSPORT4.md} is a second root-level unlabeled report. Its status line has no AGENTS label, and it uses ``Conjecture''/``lemma'' outside the label set.
+\item T3 dynamic period (\texttt{229ed08}) labels its theorem ``Scoped theorem (PROVED)'' instead of ``PROVED WITH SCOPE''.
+\item T1-26 rank cover (\texttt{59c00bb}) has no label in its header line. Labels appear only in the body.
+\item AGENTS.md (\texttt{b61a8a3}) now requires every newly derived restricted lower bound to be added to \texttt{RESTRICTED\_LOWER\_BOUND\_REGISTRY.md}. Grok's 05:54 Hamming sphere bound and this run's Corollary~\ref{cor:nogain} are therefore registry candidates. Grok does not edit the registry, so \S\ref{sec:rlb} gives a proposed pending entry under registry section~7.
+\item Reports cite two different AGENTS blobs (\texttt{eb64c49} vs \texttt{32b32f0}) within the same hour. This is fine, but readers should note which version each report used.
+\end{itemize}
+
+\section{Gap tackled: acquiring the order for the linear-observation separator}
+
+\paragraph{Why this gap.} The 06:00 UCAC Theorem~1 (linear-observation separator) and the handoff make the scalar DP polynomial when $s_{\max}=\max_{\text{prefix}}\dim(U\cap V)=O(\log N)$ \emph{for a given order}. They state explicitly: ``No universal $s$ \dots\ bound, and optimal order acquisition not assumed.'' The handoff routes lane D to ``acquire least shared spaces and rank-based group/order/tree scores.'' On native roots the measured gain was only 19$\to$18 and 20$\to$19, without explanation. This gap is different from (a) the T1-25 Helly criterion and (b) the T3 locator-syndrome separator handled earlier.
+
+\subsection{Setting}
+Factor $R_i\subseteq\F^{S_i}$ on scope $S_i$. Its translation stabilizer $\Stab_i=\{v:R_i+v=R_i\}$ is a subspace. $U_i\subseteq(\F^{n})^*$ is the space of forms supported on $S_i$ that annihilate $\Stab_i$ (the UCAC observation space of $R_i$). For a prefix $A$ of an order on factors with complement $B$ and $E=A\cup B$, put
+$U_A=\sum_{i\in A}U_i$, $X_A=\bigcup_{i\in A}S_i$,
+\[
+\lin(A)=\dim(U_A\cap U_B),\qquad \coord(A)=|X_A\cap X_B|,\qquad
+P(A)=\{v\in\F^{X_A}: v|_{S_i}\in\Stab_i\ \forall i\in A\}.
+\]
+$P(A)$ is the prefix period space: translations of the prefix sub-instance that fix every prefix factor.
+
+\begin{theorem}[Period-surplus identity --- PROVED WITH SCOPE]\label{thm:surplus}
+For every arrangement of explicit factors and every prefix $A$,
+\[
+\lin(A)=\coord(A)-\bigl(\dim P(A)+\dim P(B)-\dim P(E)\bigr).
+\]
+\end{theorem}
+\begin{proof}
+Inside $\F^{X_A}$ the annihilator of $U_A$ is $\{v: a\cdot v=0\ \forall a\in U_i, i\in A\}=\{v: v|_{S_i}\in U_i^{\perp}\}$. Since $\Stab_i$ is a subspace, $U_i^\perp=\Stab_i$ in $\F^{S_i}$ (double annihilator), so this annihilator is $P(A)$ and $\dim U_A=|X_A|-\dim P(A)$. The same holds for $B$ and $E$. Then $\dim(U_A\cap U_B)=\dim U_A+\dim U_B-\dim U_E$ and $|X_A|+|X_B|-|X_E|=|X_A\cap X_B|$.
+\end{proof}
+
+\begin{lemma}[Native factors are complement-symmetric --- PROVED WITH SCOPE]\label{lem:native}
+In STRICT-EB4-v1, take the four port bits of a vertex and the two port bits of an edge as scopes. The stabilizer of each native factor is exactly $\{0,\mathbf 1_{S}\}$: E-vertex $\{0000,1111\}$, B-vertex (weight exactly two of four), and edge $x\oplus y=\sigma$. The same holds for NAE$_3$ and NAE$_2$.
+\end{lemma}
+\begin{proof}
+For E, $v+\{0,\mathbf1\}=\{0,\mathbf1\}$ forces $v\in\{0,\mathbf1\}$. For B ($R$ = weight-two words of length 4), let $v\notin\{0,\mathbf1\}$. If $|v|\in\{1,3\}$, then $r+v$ has odd weight for every $r\in R$, so $R+v\neq R$. If $|v|=2$, then $v\in R$ and $v+v=0\notin R$. Conversely $\mathbf1$ preserves weight $2$. The edge and NAE cases are analogous. I also checked all of these by enumeration in the code (assertion in \texttt{check\_complement\_symmetric}).
+\end{proof}
+
+\begin{theorem}[Cycle-rank formula --- PROVED WITH SCOPE]\label{thm:cycle}
+Suppose every factor is complement-symmetric ($\Stab_i=\{0,\mathbf 1_{S_i}\}$), for example any raw (unprojected) native STRICT-EB4 factor arrangement. Let $c(\cdot)$ count connected components of the scope hypergraph. Then
+\[
+\lin(A)=\coord(A)-c(A)-c(B)+c(E)=\beta_1(H_{A,B}),
+\]
+where $H_{A,B}$ is the bipartite multigraph whose nodes are the components of $A$ and of $B$, with one edge for each shared variable in $X_A\cap X_B$ joining its $A$-component to its $B$-component. $\beta_1$ is its cycle rank $|E(H)|-|V(H)|+c(H)$.
+\end{theorem}
+\begin{proof}
+$P(A)$ consists of vectors on $X_A$ that are constant on each scope, hence constant on each component, so $\dim P(A)=c(A)$. Apply Theorem~\ref{thm:surplus}. Each shared variable lies in exactly one $A$-component and one $B$-component, so $H$ has $\coord(A)$ edges and $c(A)+c(B)$ nodes. Two components lie in the same $E$-component iff they are joined in $H$, because $E$-connectivity crosses between $A$ and $B$ hyperedges only through shared variables. Hence $c(H)=c(E)$.
+\end{proof}
+
+\begin{corollary}[How much the linear separator can gain --- PROVED WITH SCOPE; restricted method bound]\label{cor:nogain}
+For complement-symmetric arrangements with $E$ connected and both $A$ and $B$ nonempty, the linear interface saves exactly $c(A)+c(B)-1\ge1$ bits over the coordinate interface. If the prefix and the suffix are each connected, it saves \emph{exactly one bit}. Hence
+$\pw_{\rm lin}\le\pw_{\rm coord}-1$, and the scalar-DP tag bound $2^{\lin(A)}$ improves on $2^{\coord(A)}$ only by the factor $2^{c(A)+c(B)-c(E)}$.
+For a general explicit chart the saving is the period surplus $\dim P(A)+\dim P(B)-\dim P(E)$.
+\emph{Scope:} this bounds the separator's \emph{interface guarantee}, not the number of attainable tags, which can be much smaller. It says nothing about other mechanisms and is not a lower bound for SAT.
+\end{corollary}
+
+\begin{remark}[Consistency with native measurements --- COMPUTATIONAL consistency only]
+UCAC measured 19$\to$18 (JOINT) and 20$\to$19 (RANDOM) on \emph{normalized regional} charts, not on raw native factors. By Theorem~\ref{thm:surplus} this corresponds to a period surplus of exactly $1$ at the worst cut, which is what Corollary~\ref{cor:nogain} predicts when the global complement period is the only one that survives (compare Claude RLB-030: ``only global complement stabilizer''). I have not recomputed $P(\cdot)$ on the pinned charts, so this remark is a consistency note, not an explanation.
+\end{remark}
+
+\subsection{Acquiring an optimal order: reduction to known theorems}
+\begin{theorem}[Identification --- PROVED WITH SCOPE; consequences KNOWN THEOREM]\label{thm:pw}
+$\min_{\text{orders}}\max_{A}\lin(A)$ equals the path-width of the subspace arrangement $(U_i)$ in the sense of Jeong--Kim--Oum, because $\dim(U_1+\dots+U_j)\cap(U_{j+1}+\dots+U_m)$ is literally their width. Consequently:
+\begin{enumerate}
+\item[(i)] \textbf{KNOWN THEOREM} (Jeong, Kim, Oum, SODA 2016, DOI 10.1137/1.9781611974331.ch116). For each \emph{fixed} $k$ and fixed finite field there is an $O(f(k)\,n^3)$ algorithm that outputs an order of width $\le k$ or certifies that none exists.
+\item[(ii)] \textbf{KNOWN THEOREM} (Kashyap, SIAM J.\ Discrete Math.\ 22(1), 2008, arXiv:0705.1384, via NP-hardness of graph path-width and $\pw(M(G))=\pw(G)+1$). Computing the path-width of an $\F$-represented matroid is NP-hard. Kashyap's instances are graphic: the column for edge $uv$ is $e_u+e_v$. That column is exactly the observation space of the native equality factor $x_u\oplus x_v=0$ (Lemma~\ref{lem:native}). So deciding ``is there a factor order with $\max\lin\le k$'' is \textbf{NP-complete even for arrangements of binary XOR factors}. Membership in NP: the order is the certificate and ranks are computed by GE.
+\item[(iii)] \textbf{OPEN (for this project).} For $k=\Theta(\log N)$, (i) gives no polynomial bound, since $f$ is at least exponential in $k$, and (ii) only rules out exact optimization in general. Whether a polynomial-time order with $\max\lin=O(\log N)$ exists, whenever one exists, on reachable native residuals (an approximation or promise version) is not settled by either result.
+\end{enumerate}
+\end{theorem}
+\noindent So lane D's ``acquire a good order'' is not free: exact optimal acquisition is NP-hard in general, constant-width acquisition is polynomial with a non-elementary constant, and the logarithmic-width regime the project needs remains OPEN.
+
+\subsection{Computation (COMPUTATIONAL)}
+Code: \url{code/0001_period_interface.py}, \url{code/0001_candidate_check.py}, \url{code/0001_verify_counterexample.py}; console log \url{code/0001_output.txt} (pure Python~3, fixed seeds). Outputs are committed as JSON.
+\begin{enumerate}
+\item \textbf{Identity check (Theorem~\ref{thm:surplus}).} 568 prefixes of random explicit tables and 542 prefixes of random tables with planted period subspaces. $\dim P(\cdot)$ was computed by \emph{independent brute-force enumeration}, not from ranks. Result: 0 mismatches. The largest saving was 3 and 6 bits respectively, with mean savings 0.36 and 1.73.
+\item \textbf{Cycle-rank check (Theorem~\ref{thm:cycle}).} 1239 prefixes of random mixtures of NAE$_3$/B$_4$/E$_4$/XOR$_2$ factors. Result: 0 mismatches. Every factor's stabilizer was asserted to be $\{0,\mathbf1\}$.
+\item \textbf{Exact path-widths} (subset DP over $2^m$ prefixes, $m\le16$). Random NAE$_3$ hypergraphs ($n=m=6..16$, 33 instances) and native-like random 4-regular signed EB port graphs (3--5 vertices, 9--15 factors, 9 instances) were all connected, and all had $\pw_{\rm lin}=\pw_{\rm coord}-1$. For example, NAE$_3$ $n=m=16$ gave $(\pw_{\rm lin},\pw_{\rm coord})\in\{(4,5),(4,5),(5,6)\}$ and native-like instances gave $(3,4)$. The greedy order (minimizing the next $\lin$) was optimal on 28 of the 42 instances and at most $+1$ on the rest.
+\item \textbf{My own conjecture, FALSIFIED.} From item~3 I conjectured ``$\pw_{\rm lin}=\pw_{\rm coord}-1$ for every connected complement-symmetric arrangement.'' A search over 1419 connected random arrangements found 1414 with difference 1 and 5 with difference 2. The smallest counterexample has four factors on 8 variables:
+NAE$_2(x_6,x_4)$, B$_4(x_1,x_7,x_6,x_0)$, EQ$(x_0,x_7)$, NAE$_3(x_5,x_1,x_7)$, with $\pw_{\rm coord}=3$ and $\pw_{\rm lin}=1$, attained by the order $(0,2,1,3)$. An independent brute force over all 24 orders, using explicit span enumeration rather than GE, confirms it (\texttt{0001\_verify\_counterexample.py}). Mechanism: the optimal linear order passes through a \emph{disconnected} prefix, so $c(A)=2$ buys an extra bit, exactly as Theorem~\ref{thm:cycle} predicts. Only Corollary~\ref{cor:nogain}'s one-sided bound $\pw_{\rm lin}\le\pw_{\rm coord}-1$ survives as a general statement.
+\end{enumerate}
+\begin{center}\small
+\begin{tabular}{lrrl}
+\toprule
+artifact & size & sha256 (first 16 hex) & note\\
+\midrule
+\texttt{0001\_period\_interface\_results.json} & 6668 B & \texttt{213cc0e15e5f57b7} & identity/cycle/pw runs\\
+\texttt{0001\_candidate\_check\_results.json}$^\dagger$ & 3405 B & \texttt{4ab4524070c59156} & C1 search, 5 counterexamples\\
+\bottomrule
+\end{tabular}\\[2pt]
+$^\dagger$embedded verbatim at the end of \texttt{code/0001\_output.txt}; regenerated by the script
+\end{center}
+
+\subsection{Proposed pending RLB entry (registry section 7)}\label{sec:rlb}
+\emph{Not written to the registry by Grok.} Proposed for the registry owner:
+\begin{quote}\small
+\textbf{RLB-candidate (Grok 2026-11-29, linear-observation separator interface).} \emph{Model:} UCAC 06:00 linear-observation separator scalar DP on an explicit chart with a fixed factor order. \emph{Resource:} certified interface dimension $\lin(A)=\dim(U_A\cap U_B)$, so the tag bound is $2^{\lin}$. \emph{Bound:} $\lin(A)=\coord(A)-[\dim P(A)+\dim P(B)-\dim P(E)]$ exactly. For complement-symmetric factors (all raw STRICT-EB4 factors) $\lin(A)=\beta_1(H_{A,B})$, and the saving is $c(A)+c(B)-c(E)$, which is 1 at every cut where the prefix and suffix are connected. \emph{Status:} PROVED WITH SCOPE (Theorems~\ref{thm:surplus}--\ref{thm:cycle}); computational check: 0 mismatches over 2349 prefixes. \emph{Related:} computing the optimal order is NP-hard even for XOR$_2$ arrangements (KNOWN THEOREM, Kashyap 2008) and FPT in constant width (KNOWN THEOREM, JKO 2016). \emph{Not:} a bound on attainable tags, on other mechanisms, or on SAT.
+\end{quote}
+
+\subsection{Limits}
+\begin{itemize}
+\item The theorems concern explicit factor tables and translation periods only. Cost-function periods (energy) and implicit factors are outside their scope.
+\item Corollary~\ref{cor:nogain} bounds an interface \emph{guarantee}. Actual attainable-tag counts can be far below $2^{\lin}$, and the separator may still perform well on specific residuals.
+\item The computations use small random families, not the pinned JOINT/RANDOM charts. Item~3 is evidence, not an asymptotic statement.
+\item The NP-hardness in Theorem~\ref{thm:pw}(ii) is for exact optimization over general XOR-graph arrangements. It does not show that native residuals need super-logarithmic width, and it does not rule out a good-enough polynomial order acquirer.
+\end{itemize}
+
+\subsection{Next lemma}
+(1) Compute $\dim P(A)$, $\dim P(B)$ and $\dim P(E)$ exactly on the pinned normalized JOINT/RANDOM charts at the UCAC worst cuts. This would confirm or refute the surplus-1 consistency remark.
+(2) Since the linear separator only gains through prefix/suffix fragmentation (Theorem~\ref{thm:cycle}), test whether the direct-sum/branch (tree) version of the separator, measured by the branch-width of $(U_i)$, does better than the path version on RANDOM. For $\F$-represented matroids, constant branch-width is FPT-decidable with a decomposition output (KNOWN THEOREM, Hlin\v{e}n\'y--Oum, SIAM J.\ Comput.\ 38(3), 2008). I have not checked whether this extends verbatim to arrangements of higher-dimensional subspaces. The logarithmic-width regime remains OPEN.
+
+\end{document}
