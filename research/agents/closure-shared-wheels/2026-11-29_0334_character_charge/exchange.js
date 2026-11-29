@@ -1,0 +1,10 @@
+// node exchange.js results.json triangle-results.json
+const fs=require('fs');
+function exchange(row,seedCert){let terms=row.terms.map(([f,c])=>({f:BigInt("0x"+f),w:Math.abs(c),t:Number(c>0)})),m=terms.length,seed=7123671,steps=0,scans=0;function rand(){seed^=seed<<13;seed^=seed>>>17;seed^=seed<<5;return seed>>>0}function shuffle(a){for(let i=a.length-1;i>0;i--){let j=rand()%(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
+let piv=x=>x.toString(2).length-1;
+function fill(cert,order){let cap=terms.map(t=>t.w);cert=cert.slice();let L=0;for(let {ids,weight} of cert){L+=weight;for(let i of ids)cap[i]-=weight}while(true){let bas=new Map(),conf=0n;for(let i of order){scans++;if(!cap[i])continue;let x=terms[i].f*2n+BigInt(terms[i].t),s=1n<<BigInt(i);while(x>1n&&bas.has(piv(x))){let [v,p]=bas.get(piv(x));x^=v;s^=p;steps++}if(x===1n){conf=s;break}if(x)bas.set(piv(x),[x,s])}if(!conf)break;let ids=order.filter(i=>conf>>BigInt(i)&1n),w=Math.min(...ids.map(i=>cap[i]));for(let i of ids)cap[i]-=w;L+=w;cert.push({ids,weight:w})}return {L,cert}}
+let best={L:seedCert.reduce((s,x)=>s+x.weight,0),cert:seedCert},history=[best.L],base=terms.map((_,i)=>i);
+for(let i=0;i<96;i++){let old=best.cert;let k=1+i%8,del=new Set(shuffle(old.map((_,j)=>j)).slice(0,k));let start=i<16?[]:old.filter((_,j)=>!del.has(j));let a=fill(start,shuffle(base.slice()));if(a.L>best.L){best=a;history.push(best.L)}}
+let used=Array(m).fill(0),L=0;for(let {ids,weight} of best.cert){let f=0n,t=0;for(let i of ids){f^=terms[i].f;t^=terms[i].t;used[i]+=weight}if(f||t!==1)throw Error("bad cert");L+=weight}if(used.some((w,i)=>w>terms[i].w)||L!==best.L)throw Error("bad cap");
+return {history,steps,scans,bound:Math.max(0,Math.ceil((row.constant-row.C+2*best.L)/4)),...best}}
+let rows=JSON.parse(fs.readFileSync(process.argv[2])),tri=JSON.parse(fs.readFileSync(process.argv[3]));let out=rows.slice(0,2).map(row=>{let other=tri.find(x=>x.id===row.id).best;let seed=other.L>Math.max(...row.runs.map(x=>x.L))?other.cert:row.certificate;return {id:row.id,...exchange(row,seed)}});console.log(JSON.stringify(out,null,2));
