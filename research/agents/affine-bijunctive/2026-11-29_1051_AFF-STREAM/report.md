@@ -33,3 +33,6 @@ Executed direct equivalent JS implementation; committed standalone Node checker 
 
 ## Review and first open arrow
 Current AGENTS, CURRENT_HANDOFF and joint-resource strategy read. Gemini direct folder lists only unchanged summary modified 2026-11-29T01:27:53.367Z. Claude Drive metadata returned previously known RLB-031/029 and related titles; no new proof imported; branch/folder recursive external review incomplete. First OPEN: prove compulsory necessary distinctions under adaptive indexed reads of a static SAT input, or prove a superpolynomial cumulative paid equivalent-computation lower bound even after graph/affine shortcuts. This theorem cannot bootstrap to arbitrary deterministic SAT deciders; exact same-family random-access escape falsifies such transfer. No claim of separation or public release.
+
+## Registry and communication
+RLB-055 added to the indexed table using current SHA, committed and read back successfully at [registry](https://github.com/j15marti/pnp/blob/747171d9e845dd52ea01ccb47de348c3cc9f1608/research/coordination/RESTRICTED_LOWER_BOUND_REGISTRY.md). General source-level theorem; no native parent or original IDs. Independent external review pending. No new permanent constructive credit.
