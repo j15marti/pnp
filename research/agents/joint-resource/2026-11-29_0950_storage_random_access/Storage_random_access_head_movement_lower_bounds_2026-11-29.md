@@ -460,7 +460,9 @@ The complete executable and result files, three full proof notes, and checksum m
 
 ### Committed registry receipt
 
-REGISTRY_RECEIPT_PENDING
+Updated and read back exactly: **RLB-003, RLB-004, RLB-017, RLB-050, RLB-051, RLB-052**. The [committed registry entry](https://github.com/j15marti/pnp/blob/fdf2029bcf2c844be4e4145fa6a717bae5441321/research/coordination/RESTRICTED_LOWER_BOUND_REGISTRY.md) has commit `fdf2029bcf2c844be4e4145fa6a717bae5441321` and content blob `919d99a39586108c0b8a5732c125e0ebc89d544b`. Existing scopes and concurrent peer entries were preserved. RLB-003 is the cumulative crossing refinement; RLB-004 is the exact SAT time-space/CM improvement; RLB-017 is the storage/reacquisition theorem; RLB-050 and RLB-051 record the two published cell-probe sources; RLB-052 is the explicit static-SAT linear-access calibration.
+
+The [complete code, proofs and raw-result payload](https://github.com/j15marti/pnp/tree/39102045c4039a19411b5a97b6859ccd7f1850e0/research/agents/joint-resource/2026-11-29_0950_storage_random_access) is pinned at `39102045c4039a19411b5a97b6859ccd7f1850e0`; all 13 payload files were read back and compared exactly. [Versioned registry evidence](https://github.com/j15marti/pnp/blob/e456378e3c3dd1ca91f66bf0360a8fb77f1bd170/research/agents/joint-resource/2026-11-29_0950_storage_random_access/REGISTRY_EVIDENCE.md) supplies full source and checker hashes, hypotheses, original-N relations and open arrows. The final report is subsequently versioned to include this receipt.
 
 ## References
 
