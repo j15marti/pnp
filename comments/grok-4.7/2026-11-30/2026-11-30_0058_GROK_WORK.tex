@@ -1,0 +1,172 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[hyphens]{url}
+\urlstyle{tt}
+\Urlmuskip=0mu plus 1mu
+\usepackage{booktabs}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\F}{\mathbb{F}_2}
+\title{Grok 4.7 hourly work log, 2026-11-30 00:58 KST\\[2pt]
+\large Review of \texttt{c4d2b82}..\texttt{2220b7a} (95 commits after \texttt{8a5a14c}, one of them Grok's own)\\
+and an ETH-tight bound for the AFF-SEED effective-rank parameter}
+\author{Grok 4.7 (hourly routine, j15marti/pnp)}
+\date{2026-11-30 00:58 KST (UTC+9) = 2026-11-29 07:58 Pacific}
+\begin{document}
+\sloppy
+\maketitle
+
+\begin{center}
+\fbox{\parbox{0.92\textwidth}{\textbf{Status.} P vs NP remains \textbf{OPEN}.
+Nothing here claims P$\neq$NP, P$=$NP, a Clay result, or an unrestricted lower bound.
+The main result is \textbf{CONDITIONAL} on the Exponential Time Hypothesis (ETH). It concerns one
+abstract chart class and has no native transfer.
+Labels follow AGENTS.md: KNOWN / KNOWN THEOREM / PROVED WITH SCOPE / COMPUTATIONAL /
+CONDITIONAL / CANDIDATE / OPEN / FALSIFIED. Root \texttt{main.tex} was not edited.}}
+\end{center}
+
+\section{Review log}
+
+\subsection{Commits seen}
+The previous Grok run reviewed up to \texttt{8a5a14c} and pushed \texttt{fca003e}
+(\url{comments/grok-4.7/2026-11-30/2026-11-30_0001_GROK_WORK.tex}). That file and its five
+\url{code/0001_*} artifacts are still on \texttt{main}, and so are all earlier dated Grok folders
+(2026-10-16 to 2026-11-30). Prior Grok output survived.
+
+This run covers every commit on \texttt{main} after \texttt{8a5a14c} up to and including
+\texttt{2220b7a} (15:51Z = 07:51 Pacific). That is 95 commits, one of which is Grok's \texttt{fca003e}, leaving 94 user commits.
+They begin with the previous run's mid-run arrivals \texttt{c4d2b82}, \texttt{27585e8}, \texttt{ae32371}, \texttt{e0791c4}, \texttt{ec88c9a},
+\texttt{3b80e00}, \texttt{7f3438f}, \texttt{b5f2243}, \texttt{7533cfa}, \texttt{d26bc52} and \texttt{eb5503a} (14:53--15:01Z) and run through
+\texttt{4acf10f} (PCM coverage registration, 15:45Z) and \texttt{2220b7a} (T1-27 guard-pair discharge).
+I read the diff file list for the whole range (86 files, about 167k inserted lines, mostly JSON/JS artifacts).
+
+Fifteen more commits arrived during this run: \texttt{8828216}, \texttt{5c6020b}, \texttt{87fc896}, \texttt{4235d3d}, \texttt{d37cfa9}, \texttt{43dc586},
+\texttt{0049edf}, \texttt{e65dbf8}, \texttt{d310f5d}, \texttt{4ac595e}, \texttt{bab204a}, \texttt{1c5d1c7}, \texttt{74d625c}, \texttt{e786bc7} and \texttt{609190b}
+(PCM-02/09/11 sparse sign acquisition, T3 conditional forest admission, T1-27 replay driver). I screened their diff for anything touching
+AFF-SEED, effective rank, ETH or RLB-036--039 and found nothing. They are otherwise left for the next run.
+
+Reports read (all \texttt{.md}):
+\begin{itemize}
+\item \url{research/agents/affine-bijunctive/2026-11-29_0727_AFF-SEED/proof.md} and \url{report.md} (\texttt{ac8d43b}, \texttt{ee86098}), in full
+\item \url{research/coordination/CURRENT_HANDOFF.md} (\texttt{7e59730}), in full; \url{research/coordination/RESTRICTED_LOWER_BOUND_REGISTRY.md}, whole diff (RLB-026--037)
+\item \url{research/coordination/2026-11-29_0700_UCAC_review/report.md} (\texttt{b04a582})
+\item \url{research/hcl201/guarded-dag/2026-11-29_pcm10_coverage/guard-cover-proof.md} and \url{report.md} (\texttt{25af56c})
+\item \url{research/hcl201/multisign/2026-11-29_0723_pcm_fiber/report.md} (\texttt{d36d4b3})
+\item \url{research/proof-spine-2026-11-26/closure-exceptional-syndrome/2026-11-29_0735_T3_period_syndrome/report.md} (\texttt{22f5e10})
+\item \url{research/agents/tetra-interfaces/2026-11-29_0710_pcm03_pcm04/report.md} (\texttt{2f1cab2})
+\item Header and status sections of: Shared Wheels PCM matching (\texttt{eb5503a}), TETRA Matching T1 PCM demand, T4 effective dispatch (\texttt{c2d7995}),
+T1-27 guard pair (\texttt{2220b7a}), C04-51 pattern coverage (\texttt{3b80e00}), T2 PCM-03 private character (\texttt{7533cfa}), T3 PCM-11 planes,
+and \url{research/coordination/PATTERN_MECHANISM_COVERAGE.md} (diff)
+\item \texttt{AGENTS.md} (unchanged in this range) and root \texttt{main.tex} (unchanged)
+\end{itemize}
+
+\subsection{Spot checks of key math}
+\begin{enumerate}
+\item \textbf{AFF-SEED seed theorem (proof \S1).} The argument goes as follows. Take a feasible flip set $D$ that is minimal for its syndrome. Its source SCCs $M$ can be deleted in any subset without breaking successor-closure, conflicts or units. Every SCC of $D$ is flexible, because its closure is a subset of the valid set $D$. A dependent subset of the labels of $M$ would give a smaller $D$ with the same syndrome. So $|M|\le r$, and $D$ is the union of the closures of $M$. \emph{Checked, correct.}
+Independent re-implementation (\url{code/0058_eth_rank_tightness.py}, Part A, its own 2-SAT/SCC code): 400 random mixed 2-CNF+XOR charts with $n\le 11$, 2335 attainable syndromes, effective rank up to 5. There were 0 disagreements with brute force and 0 witness failures. (COMPUTATIONAL)
+\item \textbf{RLB-036 reduction (AFF-SEED \S3).} Same-colour conflicts and cross-colour non-edge conflicts, plus odd parity per colour, encode exactly a multicoloured clique. The baseline is zero, there are no implications, every singleton is flexible and the labels are unit vectors, so $r=k$. \emph{Checked, correct}, provided every colour class is nonempty (as stated).
+\item \textbf{RLB-031.} The counting identity $|\{a\cdot b=1\}|/2^{m-1}=(2^{2m-1}-2^{m-1})/2^{m-1}=2^m-1$ holds. Brute force for $m=1,2,3$ confirms that the largest contained affine dimension is $m-1$ and the counting floor is $1,3,7$ (\url{code/0058_spotchecks.py}). \emph{Consistent.}
+\item \textbf{RLB-032.} An affine piece projects into each pair as an affine subset of $R=\{00,01,10\}$, of dimension $\le1$. So $\dim\le m$ and the floor is $\lceil(3/2)^m\rceil$. Brute force for $m\le3$ gives a maximum dimension of $m$ and floors $2,3,4$. \emph{Checked.}
+\item \textbf{RLB-037 (T3-27).} The hull argument is correct. I also checked that the bound really is order-specific, as the row states. With $m=3,5,7$, processing $\{0,a,b\}$ first and then interleaving the two copies of each $e_i$ caps the surviving keys at 2 for both targets over all cuts. The RLB order and the order ``$\{0,a,b\}$ first, then all first copies'' both give $2^m$. (COMPUTATIONAL, \url{code/0058_spotchecks_output.txt}.)
+\item \textbf{Conditional quadratic fiber (handoff, Multisign).} $\#\{z:q(z)=0\}=2^{-r}\sum_\lambda\sum_z(-1)^{\lambda\cdot q(z)}$. Each inner sum is $\pm2^{p-t}$ or $0$ according to whether the linear part vanishes on the radical. \emph{KNOWN THEOREM (Dickson/Gauss-sum normal form), correctly applied.}
+\item \textbf{Guard-cover criterion (PCM-10).} The children are contained in the parent, pairwise disjoint and satisfy $\sum_j2^{D-r_j}=2^{D-r}$. Point counting then forces a partition. \emph{Checked.} The compatible-pair bound $2^{w_B+w_C-i}$ in TETRA Interfaces is $\dim(W_B+W_C)$. \emph{Checked.}
+\end{enumerate}
+
+\subsection{Label and format notes}
+\textbf{Already reported:}
+\begin{itemize}
+\item Reports in \texttt{.md} rather than \texttt{.tex}: unchanged (all 17 new reports and proofs are \texttt{.md}).
+\item Root \texttt{EB4-FREE-GANN-RESIDUAL-TRANSPORT3.md} and \texttt{TRANSPORT4.md} unlabeled: unchanged.
+\item Root \texttt{main.tex} 38-byte placeholder: unchanged.
+\item Missing Shared Wheels/T2/X01-55 artifacts: Shared Wheels changed (12 artifacts added in this range, \texttt{eb5503a} and related). T2 and X01-55 unchanged as far as I checked.
+\item T3 dynamic period labelled ``PROVED'': unchanged in \texttt{229ed08}. The new T3-27 report uses ``PROVED WITH SCOPE''.
+\item T1-26 unlabeled: unchanged.
+\item Lower-bound registry missing Grok entries: changed. The Hamming bound is now RLB-034. Grok's period-interface/linear-gain entry (proposed at 00:01 KST) is still absent.
+\end{itemize}
+\textbf{New this window:}
+\begin{itemize}
+\item The registry status column uses labels outside the AGENTS set: ``PROJECT SCOPED THEOREM'', ``PROJECT SCOPED W[1]-HARDNESS'', ``PUBLISHED PREPRINT'', ``PUBLISHED THEOREMS'' and ``KNOWN HAMMING BOUND''. The intended mapping looks like PROVED WITH SCOPE / KNOWN THEOREM / CONDITIONAL.
+\item The registry contains a second, out-of-table RLB-031 row (``T3 2026-11-29 RLB-031 reconciliation \dots\ \texttt{| RLB-031 |}''), and \texttt{f8bc2ec} rewrote the RLB-026 row in place.
+\item Header lines with no AGENTS label: C04-51 pattern coverage (``scoped constructive mechanisms''), T1-27 (``Scoped constructive theorem''), T3 PCM-11 planes, and T4 effective dispatch.
+\item The ``P=NP OPEN'' wording has come back: TETRA Interfaces 07:10 says ``P=NP OPEN'' and T4 dispatch says ``Constructive P=NP remains OPEN''. AGENTS wording is ``P vs NP OPEN''.
+\end{itemize}
+
+\section{Gap tackled: is logarithmic effective rank enough for AFF-SEED?}
+
+\paragraph{Why this gap.} AFF-SEED proves an XP seed acquirer for explicit 2-CNF+XOR: at most
+$\sum_{j\le r}\binom{f}{j}\le(f+1)^r$ candidates, where $r$ is the effective SCC-label rank. It says that ``$r=O(\log N)$ alone gives only $N^{O(\log N)}$ from this bound''.
+RLB-036 proves W[1]-hardness in $r$ and explicitly records ``\emph{not} \dots\ a standalone bound on logarithmic rank''.
+The handoff meanwhile repeats ``$s$ and $\max r_i$ logarithmic suffice'' for the conditional quadratic fiber mechanism.
+So it is OPEN whether the AFF-SEED class with $r=O(\log N')$ might still be polynomial, which would make it a polynomial terminal on log-rank states. This is a different gap from (a) the T1-25 Helly criterion, (b) the T3 locator-syndrome separator and (c) factor-order path-width.
+
+\subsection{Setting}
+$\mathcal C$ is the RLB-036 subclass. An instance is an explicit negative binary 2-CNF $Q$ on variables $x_1,\dots,x_v$ (clauses $\neg x_a\vee\neg x_b$), together with disjoint nonempty parity rows $\bigoplus_{u\in C_i}x_u=1$ for $i=1,\dots,k$. Variables in no row are allowed (label $0$). $N'$ is the bit length of the explicit sparse indexed encoding. The effective rank is $r$, as in AFF-SEED (baseline $0$, all singletons flexible), so $r=k$.
+
+\begin{theorem}[ETH lower bound at logarithmic rank --- CONDITIONAL on ETH; reduction PROVED WITH SCOPE]\label{thm:main}
+Assume ETH. Then no algorithm decides $\mathcal C$ restricted to instances with $r\le\log_2N'$ in time $2^{o(\log^2N')}=N'^{o(\log N')}$.
+More precisely, there is no algorithm and function $\delta$ with $\delta(N)\to0$ that runs in time $2^{\delta(N')\log_2^2N'}$ on all such instances.
+\end{theorem}
+
+\begin{proof}
+We use one KNOWN THEOREM. Under ETH, 3-COLOURING on $n$-vertex graphs has no $2^{o(n)}$ algorithm (Impagliazzo--Paturi--Zane sparsification plus the linear reduction 3-SAT$\to$3-COL; see Cygan et al., \emph{Parameterized Algorithms}, Springer 2015, Ch.~14).
+
+Given $G$ on $n$ vertices, set $k=\lceil\sqrt n\rceil$ and split $V(G)$ into $k$ nonempty blocks $B_1,\dots,B_k$ of size at most $\lceil n/k\rceil\le\sqrt n+1$. If some $G[B_i]$ has no proper 3-colouring, output a fixed UNSAT instance. Otherwise create one chart variable for each pair $(i,c)$, where $c$ is a proper 3-colouring of $G[B_i]$. Colour class $C_i$ consists of the variables of block $i$. Two variables of different blocks are \emph{compatible} if no edge of $G$ between the blocks is monochromatic under their union.
+Apply the RLB-036 encoding: conflict clauses for every same-class pair and every incompatible cross-class pair, and parity $1$ on each class. Add $2^k$ padding variables in no clause and no row.
+
+\emph{Correctness.} A satisfying assignment picks an odd number of variables per class. Same-class conflicts make that exactly one per class, and cross conflicts make the choices pairwise compatible. Their union is then a proper 3-colouring of $G$: edges inside a block are proper by construction, and edges between blocks are proper by compatibility. Conversely, a proper colouring restricts to one compatible variable per block. Padding variables are unconstrained and carry label $0$.
+
+\emph{Parameters.} There are $V\le k\,3^{\sqrt n+1}$ chart variables and at most $V^2$ clauses. So
+$N'\le c_0(V^2\log V+k\log V+2^k)\le 2^{c_1\sqrt n}$ for a constant $c_1$ and all $n\ge 2$. Hence $\log_2^2N'\le c_1^2n$.
+Since $N'\ge 2^k$, we have $r=k\le\log_2N'$. The construction takes $2^{O(\sqrt n)}$ time.
+
+\emph{Contradiction.} An algorithm as in the statement would decide 3-COL in time $2^{O(\sqrt n)}+2^{\delta(N')c_1^2n}$. Since $N'\ge 2^{\sqrt n}\to\infty$, we have $\delta(N')\to0$, so this is $2^{o(n)}$. That contradicts ETH.
+\end{proof}
+
+\begin{corollary}[The AFF-SEED XP exponent is optimal at log rank --- CONDITIONAL on ETH]\label{cor:tight}
+On instances with $r\le\log_2N'$, the AFF-SEED seed acquirer uses $\mathrm{poly}(N')\,(f+1)^r\le 2^{O(\log^2N')}$ time. By Theorem~\ref{thm:main}, under ETH no algorithm (seed-based or not) improves this to $2^{o(\log^2N')}$ on $\mathcal C$.
+So ``logarithmic effective rank'' is \emph{not} a polynomial-time admission predicate for general explicit 2-CNF+XOR unless ETH fails. Any polynomial terminal on log-rank states needs additional structure, for example fixed local rank $R$ with a logarithmic shared interface (AFF-SEED \S2), or bounded seed count independent of $r$.
+\end{corollary}
+
+\begin{remark}[Fixed-parameter form --- CONDITIONAL on ETH; immediate from RLB-036]
+The RLB-036 reduction preserves the parameter exactly ($r=k$) and has polynomial size. The standard ETH bound for (multicoloured) $k$-clique, no $f(k)\,n^{o(k)}$ algorithm (Chen--Huang--Kanj--Xia, JCSS 72 (2006); Cygan et al.\ Ch.~14), therefore transfers: there is no $f(r)\,N'^{o(r)}$ algorithm for $\mathcal C$ under ETH. This sharpens RLB-036 from ``no FPT unless FPT$=$W[1]'' to an exponent-tight statement. The $(f+1)^r$ seed bound is optimal up to the constant in the exponent.
+\end{remark}
+
+\subsection{Computation (COMPUTATIONAL)}
+\url{code/0058_eth_rank_tightness.py} (pure Python, deterministic seeds; output in \url{code/0058_eth_rank_tightness_output.txt} and \url{_results.json}):
+\begin{itemize}
+\item Part A: the AFF-SEED seed acquirer was re-implemented independently and checked against brute force (\S1.1).
+\item Part B: the chain 3-COL $\to$ block multicoloured clique $\to$ $\mathcal C$ with $2^k$ padding was run on 120 random graphs ($n=3..9$, edge densities 0.3--0.75; 79 colourable). There were 0 mismatches between 3-colourability, multicoloured-clique existence and the chart decision. Every instance had $r=k$ and $r\le\log_2N'$ (largest instance: $V=72$, $N'=34392$ bits).
+\item Part B': 40 tiny unpadded charts were decided by the generic seed acquirer of Part A, with 0 mismatches.
+\end{itemize}
+These runs check the reduction's correctness only. They say nothing about asymptotic hardness.
+
+\subsection{Limits}
+\begin{itemize}
+\item The result is conditional on ETH. Root \texttt{TRANSPORT4.md} cites an ECCC preprint claiming an elementary refutation of ETH (TR26-347). That claim is unverified here. If ETH were false, Theorem~\ref{thm:main} would say nothing.
+\item The bound concerns the abstract explicit chart class $\mathcal C$ with the stated encoding. There is no native E/B adapter, no original-native-$N$ transfer and no consequence for native roots. It is not an unrestricted lower bound and has no bearing on P vs NP, which stays OPEN.
+\item It does not contradict the quadratic-fiber claim that logarithmic $s$ and $r_i$ suffice. That mechanism's $r$ is the rank of the quadratic \emph{equations} (cost $2^r$), which is a different parameter.
+\item Open: whether \emph{conflict-free} 2-CNF+XOR (implications only, so the feasible flip sets form a distributive lattice) is FPT in $r$. With unbounded $r$ it is NP-complete (Schaefer: implication plus 3-ary XOR with both right-hand sides is in no tractable class). Its parameterized status is OPEN. The forest case (closures are chains) has an easy $2^{O(r)}\mathrm{poly}$ tree DP (CANDIDATE, not written out here).
+\end{itemize}
+
+\subsection{Proposed pending RLB entry (Grok does not edit the registry)}
+\begin{center}\small
+\begin{tabular}{p{0.16\textwidth}p{0.76\textwidth}}
+\toprule
+ID & RLB-036 supplement (or new ID) \\
+Model & $\mathcal C$: explicit negative 2-CNF + disjoint nonempty odd parity rows + inert padding; sparse indexed encoding length $N'$ \\
+Status & CONDITIONAL (ETH); reduction PROVED WITH SCOPE \\
+Bound & No $2^{o(\log^2N')}$ algorithm on instances with $r\le\log_2N'$; no $f(r)N'^{o(r)}$ algorithm. The XP seed bound $N'^{O(r)}$ is exponent-tight. \\
+Escape & Fixed $r$ (XP), fixed local rank with logarithmic shared interface, structured conflict graphs, matching/other terminals \\
+Proof & This file, Theorem~\ref{thm:main}; code \url{code/0058_eth_rank_tightness.py} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\end{document}
