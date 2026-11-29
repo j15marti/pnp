@@ -43,7 +43,7 @@ def verify(raw,cert):
   for j,k in I.combinations(nb[i],2):
    old={(u,w) for u in D[j] for w in D[k] if allows(j,u,k,w)};new=set()
    for u,w in sorted(old):
-    vis+=len(D[i])
+    vis+=len(D[i]);
     if any(allows(j,u,i,a) and allows(k,w,i,a) for a in D[i]):new.add((u,w))
    if new!=old:
     P[j,k]=new;delta.extend([[j,u,k,w] for u,w in sorted(old-new)])
