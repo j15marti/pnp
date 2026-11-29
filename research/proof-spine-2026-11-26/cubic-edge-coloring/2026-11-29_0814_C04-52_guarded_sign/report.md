@@ -24,3 +24,6 @@ Registry pin 0c14cdc57925788cf7a451dcd5aa171dce860f2c; compiler 21b9d53fb8166c81
 
 ## 5. Literature and handoff
 Related FourierSAT https://arxiv.org/abs/1912.01032 and https://github.com/vardigroup/FourierSAT (continuous heuristic, no exact coverage); Jeong/Kim/Oum branch decompositions https://doi.org/10.1137/19M1285895 (fixed-width subspace arrangement; no universal small width). Gemini folder direct listing unchanged, last modification 2026-11-29T01:27:53Z per connector. Claude/Grok current handoff metadata read; no new independent peer import; full external sweep incomplete. Receiver Closure Shared Wheels: look for two-character selector sign certificates on checked owner-disjoint matching/wheel charts, and reserve flat output size before committing each direction; complementary escape by reversing elimination order. No public release.
+
+## Registry confirmation
+RLB-040 added to the shared indexed registry, full committed text verified by exact readback: https://github.com/j15marti/pnp/blob/051c8b6da490a843ef5b79a2aefa7aff96f5bed4/research/coordination/RESTRICTED_LOWER_BOUND_REGISTRY.md. Standalone checker committed at 91e105f07798b13eb9d7d9691f523da955d8cbec, blob 4afc18a669ea0f0097f54d45bdc400a4d90ecbea; exact checker readback passed. This is not a native lower bound or a separation claim.
