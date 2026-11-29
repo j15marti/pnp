@@ -1,0 +1,13 @@
+function independent(C,cap=2000000){
+ let h=C.ids.length,W={events:0,joins:0,rows:0,xors:0,candidates:0,checks:0},tick=(n=1)=>{if(W.events+n>cap)throw Error("CAP");W.events+=n},F=[],M=new Map();
+ for(let f of C.F){let k=f.v.join(",");if(M.has(k)){let t=M.get(k);t.a=t.a.filter(w=>f.a.includes(w))}else{let t={v:f.v.slice(),a:f.a.slice()};M.set(k,t);F.push(t)}}
+ let A=F.map(f=>({v:f.v,a:f.a.slice()})),pairs=[];for(let i=0;i<A.length;i++)for(let j=i+1;j<A.length;j++){tick();let x=A[i].v.flatMap((v,k)=>A[j].v.includes(v)?[[k,A[j].v.indexOf(v)]]:[]);if(x.length)pairs.push([i,j,x])}
+ let changed=true;while(changed){changed=false;for(let [i,j,x] of pairs.slice().reverse()){let u=A[i],v=A[j];W.joins++;for(let side=0;side<2;side++){let t=side?v:u,s=side?u:v;let a=t.a.filter(w=>s.a.some(z=>x.every(k=>{tick();return (w>>k[side]&1)===(z>>k[1-side]&1)})));if(a.length!==t.a.length){changed=true;t.a=a}if(!a.length)return {status:"UNSAT",W}}}}
+ let eq=[];for(let f of A){for(let k=1;k<2**f.v.length;k++){let v=Array(h+1).fill(0),p=w=>f.v.reduce((s,_,i)=>s^((k>>i&1)&(w>>i&1)),0),b=p(f.a[0]);if(!f.a.every(w=>{tick();W.rows++;return p(w)===b}))continue;f.v.forEach((x,i)=>v[x]=k>>i&1);v[h]=b;eq.push(v)}}
+ let rr=eq.map(x=>x.slice()),piv=[],rank=0;for(let j=h-1;j>=0;j--){let i=rr.findIndex((v,i)=>i>=rank&&v[j]);if(i<0)continue;[rr[i],rr[rank]]=[rr[rank],rr[i]];for(let k=0;k<rr.length;k++)if(k!==rank&&rr[k][j]){for(let x=0;x<=h;x++){tick();W.xors++;rr[k][x]^=rr[rank][x]}}piv.push(j);rank++}
+ if(rr.some(x=>x[h]&&!x.slice(0,h).some(Boolean)))return {status:"UNSAT",rank,W};let free=Array.from({length:h},(_,i)=>i).filter(i=>!piv.includes(i)),remaining=A.reduce((s,f)=>s+f.a.length,0),z=Array(h).fill(0);
+ if(free.length>12)return {status:"UNKNOWN",rank,remaining,W};let fails=[];for(let w=0;w<2**free.length;w++){tick();W.candidates++;free.forEach((x,i)=>z[x]=w>>i&1);piv.forEach((x,i)=>{let b=rr[i][h];for(let j of free){tick();b^=rr[i][j]&z[j]}z[x]=b});let i=C.F.findIndex(f=>{tick();W.checks++;return !f.a.includes(f.v.reduce((s,x,j)=>s|(z[x]<<j),0))});if(i<0)return {status:"SAT",rank,remaining,W,assignment:z};fails.push(i)}
+ return {status:"UNSAT",rank,remaining,W,failures:fails,localEquations:eq.map(v=>[C.ids.filter((_,i)=>v[i]),v[h]]),pivots:piv,free};
+}
+function guardChart(C,pair,b,addExclusion){let ix=pair.map(v=>C.ids.indexOf(v));if(ix.some(x=>x<0))throw Error("pair");let F=C.F.map(f=>({v:f.v.slice(),a:f.a.slice(),owners:f.owners}));F.push({v:ix,a:[0,1,2,3].filter(w=>((w&1)^(w>>1))===b),owners:[]});if(addExclusion)F.push({v:ix,a:[0,1,2],owners:[]});return {...C,F}}
+module.exports={independent,guardChart};
