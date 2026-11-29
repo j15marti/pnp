@@ -1,0 +1,2 @@
+function closeFirstOrder(F) {let left=new Set(F.flatMap(f=>f.v)),order=[],done=new Set();while(left.size){let best=null;for(let x of left){let score=0;for(let f of F)if(f.v.includes(x)){let k=f.v.filter(y=>left.has(y)).length;score+=1/k**2}if(!best||score>best.score||score===best.score&&x<best.x)best={x,score}}left.delete(best.x);done.add(best.x);order.push(best.x)}return order}
+module.exports={closeFirstOrder};
