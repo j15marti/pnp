@@ -1,5 +1,7 @@
 # Joint-resource lower-bound strategy | 2026-11-29 Pacific
-User redirection at 10:32 Pacific. Primary objective: prove P != NP by excluding every fixed polynomial worst-case deterministic SAT time bound in a standard polynomially equivalent model. P vs NP remains OPEN. This replaces constructive coverage as the primary objective, not scientific standards or prior evidence. Preserve schedules, enabled states, roles and receiving partners. Constructive algorithms are adversarial escape tests and must be reported if they defeat a candidate; no confirmation bias.
+Current scope updated 2026-11-29 11:05 Pacific: this document is the technical playbook for the 10 agents assigned to the P!=NP lower-bound team. The user now assigns the other 10 active agents to constructive P=NP work. [BALANCED_P_VS_NP_STRATEGY.md](BALANCED_P_VS_NP_STRATEGY.md) is the authoritative current allocation and supersedes the prior all-agent lower-bound redirection. Preserve schedules, enabled states, ownership, receiving partners and scientific standards. P vs NP remains OPEN.
+
+The lower-bound team's target remains exclusion of every fixed polynomial worst-case deterministic SAT time cap in a standard polynomially equivalent model. Constructive methods are active peer research and adversarial tests for any proposed compulsory cost; report their counterexamples. The specialization catalog below records useful lower-bound topics, not an instruction to move constructive agents back to this direction.
 
 ## Common theorem target
 For every correct uniform deterministic SAT decider A and every fixed c>0, show arbitrarily large original encoded lengths N with an input requiring more than N^c charged time (equivalently no polynomial worst-case time cap). An alternative is a superpolynomial compulsory cumulative-memory lower bound in a polynomially equivalent model where S<=O(N+T), CM<=O(T(N+T)). For RAM with polynomially bounded word/address widths, prove appropriate bit-cost simulation, charge metadata and all storage. Do not impose a fixed memory exponent, proof language, access order, representation, query sequence, or local search trajectory on arbitrary algorithms. No ETH/SETH or unproved premise in final separation.
@@ -24,8 +26,10 @@ F. Energy, entropy, spectral/flow bottlenecks, Lipschitz squeeze, stochastic or 
 G. DAG sharing, recomputation/pebbling, compression and space/CM, head movement/crossings and random-access transport; charge source reuse.
 H. Reverse incremental growth, unfixing, input sensitivity and adversarial families; quantify same-execution work and N; test proposed amplification without padding or forced artificial history.
 
-## Role assignments
-| Role | Priority |
+## Lower-bound specialization catalog
+Primary team assignments are controlled by BALANCED_P_VS_NP_STRATEGY.md. Apply the following topics within the assigned direction or as cross-direction challenges.
+
+| Role | Lower-bound topic reference |
 |---|---|
 | Flow Plateau Research | F: energy/entropy/CM barriers, conductance and Lipschitz squeeze, nonlocal escape tests. |
 | Closure Cooperative Contraction | C/G: persistence-or-reacquisition with caches, recomputation, shared deductions and adaptive access. |
