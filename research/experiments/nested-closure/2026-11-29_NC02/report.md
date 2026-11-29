@@ -187,7 +187,7 @@ Complete final primary, inheritance and audit JSON records are saved losslessly 
 
 Research intake used the current AGENTS.md and CURRENT_HANDOFF.md. The designated Gemini folder was accessible; its one relevant document remained unchanged at revision time 2026-11-29T01:27:53.367Z. An incremental Claude Drive search and the confirmed `ccr-8d8a5ce7-xzayeh` branch path found no new relevant records after the prior 16:20 UTC checkpoint. No external mathematical claim was imported on that basis. The current pattern and restricted-diagnostic registries were read for the relevant scope. This was not a full coordinator review of all eight lanes.
 
-The [RLB-023 supplement](https://github.com/j15marti/pnp/blob/main/research/coordination/RESTRICTED_LOWER_BOUND_REGISTRY.md) records the fixed-timeout starvation and completed-UNKNOWN scheduling diagnostics with their exact restricted scope. The pattern registry receives the measured switching results and the conditional scheduling distinction. Existing IDs and peer evidence are retained.
+The [RLB-023 supplement](https://github.com/j15marti/pnp/blob/063f7260ecf95be3e9ca8627199a5ff9de9f9842/research/coordination/RESTRICTED_LOWER_BOUND_REGISTRY.md) records the fixed-timeout starvation and completed-UNKNOWN scheduling diagnostics with their exact restricted scope. The pattern registry records the measured switching results and the conditional scheduling distinction. Existing IDs and peer evidence are retained.
 
 ## References and reproduction sources
 
@@ -195,3 +195,6 @@ The [RLB-023 supplement](https://github.com/j15marti/pnp/blob/main/research/coor
 2. NC01, [Nested heterogeneous closure, immutable report and code](https://github.com/j15marti/pnp/blob/7dbe19b456eeb3294e5b7b8fb5fe48df9bd4bd08/research/experiments/nested-closure/2026-11-29_NC01/report.md). Native registry: `0c14cdc57925788cf7a451dcd5aa171dce860f2c`; compiler: `21b9d53fb8166c819b24e708656c742cd3c24f10`; companion corpus: `e315349cd6c1fe3fa696504859f28312f6aab69a`; native baseline: `395b3b40f61fd5d86cd5b4a0a2937d4594c4ab4d`.
 3. Luby M, Sinclair A, Zuckerman D. [Optimal Speedup of Las Vegas Algorithms](https://www.cs.utexas.edu/~diz/pubs/speedup.pdf). Information Processing Letters. 1993;47(4):173-180. DOI: [10.1016/0020-0190(93)90029-9](https://doi.org/10.1016/0020-0190(93)90029-9). Primary author manuscript inspected.
 4. Yun X, Epstein SL. [Learning Algorithm Portfolios for Parallel Execution](https://www.cs.hunter.cuny.edu/~epstein/papers/LearningAlgorithmPortfoliosForParallelExecution.pdf). LION 2012. Primary author manuscript inspected. Used for background on algorithm portfolios, not as proof of the new conditional statements.
+
+5. [RLB-023 NC02 restricted scheduling diagnostic, verified committed entry](https://github.com/j15marti/pnp/blob/063f7260ecf95be3e9ca8627199a5ff9de9f9842/research/coordination/RESTRICTED_LOWER_BOUND_REGISTRY.md).
+6. [NC02 pattern-mechanism coverage update, verified committed entry](https://github.com/j15marti/pnp/blob/bbb5d8e434f5ea105838083d675f4a14b4f297dd/research/coordination/PATTERN_MECHANISM_COVERAGE.md).
