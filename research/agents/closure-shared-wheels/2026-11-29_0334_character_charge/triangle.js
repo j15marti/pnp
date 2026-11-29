@@ -1,0 +1,13 @@
+// node triangle.js results.json
+const fs=require('fs');
+function improve(row){let terms=row.terms.map(([f,c])=>({f:BigInt("0x"+f),w:Math.abs(c),t:Number(c>0)})),idx=new Map(terms.map((t,i)=>[t.f,i])),m=terms.length,triples=[],degree=new Int32Array(m),pairTests=0;
+for(let i=0;i<m;i++)for(let j=i+1;j<m;j++){pairTests++;let k=idx.get(terms[i].f^terms[j].f);if(k!==undefined&&k>j&&(terms[i].t^terms[j].t^terms[k].t)===1){triples.push([i,j,k]);degree[i]++;degree[j]++;degree[k]++}}
+const orders=[triples,triples.slice().reverse(),triples.slice().sort((a,b)=>a.reduce((s,i)=>s+degree[i],0)-b.reduce((s,i)=>s+degree[i],0)),triples.slice().sort((a,b)=>Math.min(...b.map(i=>terms[i].w))-Math.min(...a.map(i=>terms[i].w)))];
+let pivot=x=>x.toString(2).length-1;
+function pack(order,reverse){let cap=terms.map(t=>t.w),cert=[],L=0,steps=0;function admit(ids){let w=Math.min(...ids.map(i=>cap[i]));if(w===0)return;for(let i of ids)cap[i]-=w;L+=w;cert.push({ids,weight:w})}
+for(let t of order)admit(t);let numTriangles=cert.length,triangleL=L,indices=terms.map((_,i)=>i);if(reverse)indices.reverse();
+while(true){let bas=new Map(),conf=0n;for(let i of indices){if(!cap[i])continue;let x=terms[i].f*2n+BigInt(terms[i].t),s=1n<<BigInt(i);while(x>1n&&bas.has(pivot(x))){let [v,p]=bas.get(pivot(x));x^=v;s^=p;steps++}if(x===1n){conf=s;break}if(x)bas.set(pivot(x),[x,s])}if(!conf)break;admit(indices.filter(i=>conf>>BigInt(i)&1n))}
+return {L,steps,numTriangles,triangleL,cert,bound:Math.max(0,Math.ceil((row.constant-row.C+2*L)/4))}}
+let runs=orders.flatMap(o=>[pack(o,false),pack(o,true)]),best=runs.reduce((a,b)=>a.L>=b.L?a:b);return {pairTests,triangles:triples.length,variants:runs.map(({cert,...r})=>({...r,cycles:cert.length})),best}}
+function verify(row,cert){let usage=Array(row.terms.length).fill(0),L=0;for(let {ids,weight} of cert){if(!Number.isSafeInteger(weight)||weight<=0||new Set(ids).size!==ids.length)throw Error("bad weight");let f=0n,rhs=0;for(let i of ids){let [hex,c]=row.terms[i];f^=BigInt("0x"+hex);rhs^=Number(c>0);usage[i]+=weight}if(f||rhs!==1)throw Error("bad contradiction");L+=weight}if(usage.some((u,i)=>u>Math.abs(row.terms[i][1])))throw Error("capacity");return {L,incidences:cert.reduce((s,c)=>s+c.ids.length,0)}}
+const results=JSON.parse(fs.readFileSync(process.argv[2]));let out=results.map(row=>({id:row.id,baselineReplay:verify(row,row.certificate),...improve(row)}));for(let x of out)x.bestReplay=verify(results.find(r=>r.id===x.id),x.best.cert);console.log(JSON.stringify(out,null,2));
