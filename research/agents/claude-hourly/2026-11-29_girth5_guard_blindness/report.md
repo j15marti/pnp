@@ -47,7 +47,7 @@ harness.js runs the pinned bridge.js (origin/main a3372afd, sha256 787207332305a
   - SAT controls stay UNKNOWN with the lift disabled. One shows guard gain up to 8.
   - So the checker is not trivially blind.
   - summary_controls.json is the record.
-- Hashes: harness 32eb1834..., gen a7e75064..., analyze e9d8048f..., instances 2f1230b8..., dpair 2585438f/b21c0773..., controls 7ddd644e/7431fda6.... Raw arm bases (268 MB) were deleted after summarising. They can be regenerated deterministically: `python3 gen.py && node harness.js <bridge.js> instances.json nolift`.
+- Hashes: harness 32eb1834..., gen a7e75064..., analyze e9d8048f..., instances 2f1230b8..., dpair 25854386/b21c0773..., controls 7ddd644e/7431fda6.... Raw arm bases (268 MB) were deleted after summarising. They can be regenerated deterministically: `python3 gen.py && node harness.js <bridge.js> instances.json nolift`.
 
 ## Consequences for the universal gap
 - The single-guard sparse-character spine needs instance structure beyond local girth, namely short Berge cycles. On girth >= 5 it earns Phi decrease 0 per guard, whatever schedule order is used. Any credit has to come from multi-guard (depth >= 2) joins or a different terminal, and it has to be charged.
