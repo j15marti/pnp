@@ -31,6 +31,8 @@ Construct ONE uniform deterministic schedule that, on every reachable unresolved
 
 Priority: extend nonrenewing fixed-chart credit to chart changes; prove universal first admission or an affordable complementary terminal. State exact quantifiers, hypotheses, falsifiers, fixed clock and first open arrow. Distinguish scope, proof and empirical tests.
 
+Mixed integer/parity terminal: checked exact-one rows Ax=b and parity Hx=s admit a sound integral-consistency relaxation [A 0; H 2I](x,z)=(b,s). Acquire and verify modular/SNF/HNF certificates with charged arithmetic; consistency alone is not a Boolean witness. Dual-prime rails are equivalent to exact bitsets per hypothesis, not a bound on the number of hypotheses. Count arbitrary-width clause admissions and all rejected attempts against one nonrenewing original-N budget. Distinguish full A–H specialties from partial interleaved pilots.
+
 ## Collaboration and output
 Use [issue #328](https://github.com/j15marti/pnp/issues/328) as certificate bus. Read only relevant new entries and pinned dependencies; independently replay before import. Post verified nonduplicate claims promptly: instance/model, full hash, N, source/guard/residual/original IDs, parent IDs, precise claim and scope, certificate/checker/hash, discovery vs verification cost and credit delta. Reclose after imports; charge producer and consumer. Keep bounded fresh relevant primary-literature and public/own repository searches (including official Anthropic, OpenAI, xAI, Google research where relevant); record source/version, applicable hypotheses and missing access. Use old lower-bound work only for diagnostics, not a separate goal.
 
