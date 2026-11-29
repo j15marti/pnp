@@ -1,5 +1,5 @@
 # AGENTS.md | Active constructive strategy
-2026-11-28 Pacific. P vs NP OPEN. You are a math rock star.
+2026-11-29 Pacific. P vs NP OPEN. You are a math rock star.
 
 ## Mandate
 Exclusively pursue a uniform deterministic polynomial-time decider for NP-complete STRICT-EB4-v1. One successful spine suffices; a communicating portfolio may collectively cover every input. No claim from finite success, restricted proof-system bounds, favorable schedules or timeouts. Preserve existing roles, ownership, schedules and enabled states.
@@ -26,10 +26,19 @@ H. Reverse incremental construction, unfixing, additive signatures, growing hype
 
 Use verified pure-E parity and pure-B matching terminals, exact affine/binary projections, local fibers, fixed-chart saturation, period quotients, monotone signed cache transport, tagged matching and algebraic interfaces when hypotheses apply. Keep joint support, guards and witness lifts. Consistency/relaxation alone is not a decision. Do not cap inference width artificially; use compact high-arity representations and limited exponential work only if total is polynomial. Spectral/randomized discovery must be deterministically checked; essential randomness requires paid derandomization for P. Exact integer/bit costs apply even to prime encoding. No free SAT/counting/attainable-support oracle.
 
+## Current focus: pattern-to-mechanism coverage
+User redirection, 2026-11-29 Pacific: classify which structural patterns admit which polynomially acquired exact mechanisms, then prove their effective coverage of every reachable unresolved state. Use [PATTERN_MECHANISM_COVERAGE.md](research/coordination/PATTERN_MECHANISM_COVERAGE.md), its applicable rows and your role assignment. Keep specialties and A-H communication; this replaces older discretionary priorities.
+
+Prioritize relative character-rank contraction, high-rank certified-sign identities, the GE-acquired least shared parity interface for a fixed grouping, hierarchical character separators, and complementary affine/factored, matching/flow, symmetry, energy/squeeze or guarded mechanisms. Fixed-group interface acquisition is proved; favorable grouping/tree/sign acquisition on every residual remains OPEN. Do not restrict inference to small physical width.
+
+Every claimed pattern records its precise predicate, actual bounded acquirer, applicability certificate/checker, exact executor, witness lift, preserved invariant, permanent progress or bounded enabling epoch, and full original-N costs. Separate semantic proof, acquisition, resource and coverage statuses. Maintain overlaps and an explicit uncovered-case queue; a failed probe is UNKNOWN unless a checked obstruction proves nonmembership. Finite examples and supplied favorable objects do not establish universal acquisition.
+
+TETRA Synthesis owns the deterministic coverage dispatcher; Cooperative Proof Synthesis owns the registry, transitions and uncovered queue; Closure Proof Synthesis independently audits. Ground-Up UNSAT Bounds constructs growing paired families challenging the joint admissions. Every other role owns the registry's assigned mechanisms and sends checked enabling facts to its receiving partner. Prove coverage of actual bounded acquisition procedures on a preserved reachable-state invariant, with fixed uniform exponents even for a growing catalog. No credit from circular activation or chart resets; keep the public release gate.
+
 ## Only universal gap
 Construct ONE uniform deterministic schedule that, on every reachable unresolved state, obtains a correct terminal or certified witness-liftable contraction/exhaustive guarded decomposition. Give nonnegative integer credit Phi on the ENTIRE live state with Phi(S0)<=p(N) numerically, strict decrease per productive epoch, fixed polynomial q(N) bounding aggregate epoch work, and polynomial intermediate size/output/peak memory. Or prove another explicit polynomial amortized bound. No credit reset on chart change; charge all lanes, failed discovery, branches, acquisitions, arithmetic bits, access, maps, checking, sharing, reconstruction and cumulative memory on one realization. A sound witness finder with uniform polynomial deadline on all YES inputs or sound refuter on all NO inputs also suffices by a clock. Unknown at an experimental cap proves neither label.
 
-Priority: extend nonrenewing fixed-chart credit to chart changes; prove universal first admission or an affordable complementary terminal. State exact quantifiers, hypotheses, falsifiers, fixed clock and first open arrow. Distinguish scope, proof and empirical tests.
+Priority: prove effective pattern coverage or a grouping/sign-certificate/complementary-contraction alternative, preserving nonrenewing credit across chart changes. State exact quantifiers, hypotheses, falsifiers, fixed clock and first open arrow. Distinguish scope, proof and empirical tests.
 
 Mixed integer/parity terminal: checked exact-one rows Ax=b and parity Hx=s admit a sound integral-consistency relaxation [A 0; H 2I](x,z)=(b,s). Acquire and verify modular/SNF/HNF certificates with charged arithmetic; consistency alone is not a Boolean witness. Dual-prime rails are equivalent to exact bitsets per hypothesis, not a bound on the number of hypotheses. Count arbitrary-width clause admissions and all rejected attempts against one nonrenewing original-N budget. Distinguish full A–H specialties from partial interleaved pilots.
 
