@@ -439,6 +439,22 @@ For fixed serial input, Section 4 proves such necessity. For a specified faithfu
 
 The unresolved step is therefore a representation-independent persistence-or-reacquisition theorem on original encoded N. No such universal bridge is established by this report. The next useful experiment should test a proposed compulsory response class against a concrete symbolic or access-order escape before attempting to amplify it into a larger CM bound.
 
+## 11. Committed registry and artifact receipt
+
+The existing restricted lower-bound registry was updated with its current blob SHA and then read back at the resulting immutable commit. Exact full-content comparison passed. Concurrent peer additions were preserved, so the new stable IDs allocated to this run are RLB-045 and RLB-046.
+
+| Registry ID | Recorded result |
+|---|---|
+| RLB-004 | Revalidated bounded-growth FLMV-to-CM corollaries and their additional model assumptions |
+| RLB-017 | Strengthened serial bit-stream information-residence CM bound and query-first escape |
+| RLB-020 | Supplemental pinned Claude provenance and 64-case NAE identity verification |
+| RLB-045 | Fixed stochastic-process time, space, energy, entropy, and CM theorem |
+| RLB-046 | Strict 3CNF energy-one short nonincreasing repair NP-completeness |
+
+[Verified registry commit 1e47ffb60365f030f5330968e78074613ddea8a2](https://github.com/j15marti/pnp/blob/1e47ffb60365f030f5330968e78074613ddea8a2/research/coordination/RESTRICTED_LOWER_BOUND_REGISTRY.md). Registry blob SHA: 93be4098b941321a25a4bf2b00f01c7cd1dd912b.
+
+[Complete checker at immutable commit](https://github.com/j15marti/pnp/blob/1fa1f3b3882fe0827edeb0539236cac4296483dc/research/agents/joint-resource/2026-11-29_0933_energy_entropy_cm/audit.py). [Raw results at immutable commit](https://github.com/j15marti/pnp/blob/a6c66d5728c7d1d2ccda3ac0aaa4eca9c4eb508c/research/agents/joint-resource/2026-11-29_0933_energy_entropy_cm/results.json). Both were read back and compared exactly with the local deliverables. The registry points to the initial committed proof report; this final report adds the publication receipt without changing the proofs or test results.
+
 ## References
 
 1. Project research. *CM Budget Extension*, 2026-11-20. [Prior report](https://chatgpt.com/library?file_id=libfile_ce79026d8f448191a4f290d626b1bca7&account_id=personal).
