@@ -54,12 +54,12 @@ function forest(f){
  for(let i=0;i<m;i++)if(parent[i]===-2){parent[i]=-1;roots.push(i);let q=[i];for(let k=0;k<q.length;k++){let a=q[k];order.push(a);for(let b of adj[a])if(parent[b]===-2){parent[b]=a;q.push(b)}}}
  function compatible(i,u,j,v){comparisons++;return f[i].v.every((x,k)=>{let l=f[j].v.indexOf(x);return l<0||((u>>k)&1)===((v>>l)&1)})}
  let trace=[];
- for(let k=order.length-1;k>=0;k--){let i=order[k],j=parent[i];if(j>=0){let before=survive[j].length;survive[j]=survive[j].filter(w=>survive[i].some(v=>compatible(j,w,i,v)));trace.push([i,j,before,survive[j].length])}}
+ for(let k=order.length-1;k>=0;k--){let i=order[k],j=parent[i];if(j>=0){let before=survive[j].length;survive[j]=survive[j].filter(w=>survive[i].some(v=>compatible(j,w,i,v)));trace.push([i,j,before,survive[j].length,survive[j].slice()])}}
  let status=roots.some(i=>!survive[i].length)?"UNSAT":"SAT",witness={};
  if(status==="SAT"){let pick=[];for(let i of order){let j=parent[i];pick[i]=j<0?survive[i][0]:survive[i].find(w=>compatible(i,w,j,pick[j]));if(pick[i]===undefined)throw Error("lift");for(let k=0;k<f[i].v.length;k++){let x=f[i].v[k],b=(pick[i]>>k)&1;if(x in witness&&witness[x]!==b)throw Error("agreement");witness[x]=b}}for(let t of f)if(!t.rows.includes(t.v.reduce((a,x,j)=>a+(witness[x]<<j),0)))throw Error("witness")}
  // independent certificate replay: set-of-projected-signatures instead of nested row comparisons
  let independent=f.map(t=>t.rows.slice()),replay=0;
- for(let [i,j,before,after] of trace){let s=f[i].v.filter(x=>f[j].v.includes(x));let sig=(t,w)=>s.map(x=>(w>>t.v.indexOf(x))&1).join("");let tags=new Set(independent[i].map(w=>{replay++;return sig(f[i],w)}));independent[j]=independent[j].filter(w=>{replay++;return tags.has(sig(f[j],w))});if(independent[j].length!==after||independent[j].some((w,k)=>w!==survive[j][k]&&false))throw Error("replay count")}
+ for(let [i,j,before,after,expected] of trace){let s=f[i].v.filter(x=>f[j].v.includes(x));let sig=(t,w)=>s.map(x=>(w>>t.v.indexOf(x))&1).join("");let tags=new Set(independent[i].map(w=>{replay++;return sig(f[i],w)}));independent[j]=independent[j].filter(w=>{replay++;return tags.has(sig(f[j],w))});if(independent[j].length!==after||independent[j].some((w,k)=>w!==expected[k]))throw Error("replay count")}
  if((roots.some(i=>!independent[i].length)?"UNSAT":"SAT")!==status)throw Error("replay decision");
  return {status,weight,target,defects,pairTests,checks,edges:edges.length,comparisons,replay,chosen,trace,witness};
 }
@@ -72,16 +72,24 @@ function nativeLift(g,a,b,witness){
  for(let i=0;i<g.network.types.length;i++){let p=ports.slice(4*i,4*i+4);if(g.network.types[i]==="E"?!p.every(x=>x===p[0]):p.reduce((a,b)=>a+b,0)!==2)throw Error("vertex lift")}
  return ports.length;
 }
+
+function qDiagnostic(f){
+ let selfDual=0,nonMajority=0,tests=0,example=null;
+ for(let t of f){let R=new Set(t.rows),mask=(1<<t.v.length)-1;if(!t.rows.every(w=>R.has(w^mask)))continue;selfDual++;
+ let fail=false;outer:for(let i=0;i<t.rows.length;i++)for(let j=i;j<t.rows.length;j++)for(let k=j;k<t.rows.length;k++){tests++;let [a,b,c]=[t.rows[i],t.rows[j],t.rows[k]],w=(a&b)|(b&c)|(a&c);if(!R.has(w)){fail=true;if(!example)example={v:t.v,owners:t.owners,rows:t.rows,triple:[a,b,c],majority:w};break outer}}if(fail)nonMajority++;
+ }return {factors:f.length,selfDual,nonMajority,tests,example};
+}
+
 function run(compile,corpus,reg){
  if(sha256("abc")!=="ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad")throw Error("sha");
  let native=[];
  for(let id of ["JOINT-24","RANDOM-3CNF-40"]){
  let c=corpus.instances.find(x=>x.id===id),r=reg.instances.find(x=>x.alias==="EB-"+id),g=compile(c),bytes=JSON.stringify(g.network)+"\n";
  if(sha256(bytes)!==r.sha256||8*bytes.length!==r.N_bits||sha256(c.dimacs)!==r.source_cnf.sha256||sha256(JSON.stringify(g.source_map)+"\n")!==r.source_map_sha256)throw Error("auth");
- let a=normalized(g.network),f=a.factors.map(t=>({...t,rows:t.rows.slice()}));if(a.bad)throw Error("dsu");let before=forest(f),cl=close(f,a.n),b=buckets(f,a.n,6),after=forest(b.f);
+ let a=normalized(g.network),f=a.factors.map(t=>({...t,rows:t.rows.slice()}));if(a.bad)throw Error("dsu");let cl=close(f,a.n),before=forest(f),b=buckets(f,a.n,6),after=forest(b.f);
  let companion=forest(c.dimacs.trim().split("\n").slice(1).map(line=>{let lits=line.trim().split(/\s+/).map(Number).slice(0,-1),v=[...new Set(lits.map(Math.abs))].sort((a,b)=>a-b),rows=Array.from({length:2**v.length},(_,w)=>w).filter(w=>lits.some(l=>((w>>v.indexOf(Math.abs(l)))&1)===(l>0?1:0)));return {v,rows}}));
  const compact=t=>{let {chosen,trace,witness,...s}=t;return s};
- native.push({id:r.instance_id,N:r.N_bits,guard:"EMPTY",source:"ROOT",normalized:a.n,factors:f.length,occupancyChecks:a.checks,initial:compact(before),forced:cl.domains.filter(x=>x!==3).length,closureVisits:cl.visits,removed:cl.removed,eliminations:b.trace.length,projectionTests:b.tests,replayTests:b.verify,residualFactors:b.f.length,chartHash:sha256(JSON.stringify(b.f)+"\n"),traceHash:sha256(JSON.stringify(b.trace)+"\n"),after:compact(after),companion:compact(companion)})
+ native.push({id:r.instance_id,N:r.N_bits,guard:"EMPTY",source:"ROOT",normalized:a.n,factors:f.length,occupancyChecks:a.checks,initial:compact(before),forced:cl.domains.filter(x=>x!==3).length,closureVisits:cl.visits,removed:cl.removed,eliminations:b.trace.length,projectionTests:b.tests,replayTests:b.verify,residualFactors:b.f.length,chartHash:sha256(JSON.stringify(b.f)+"\n"),traceHash:sha256(JSON.stringify(b.trace)+"\n"),after:compact(after),qHornRoot:qDiagnostic(f),qHornResidual:qDiagnostic(b.f),companion:compact(companion)})
  }
  let growth=[];
  for(let m of [4,16,64,256])for(let kind of ["independent","two-shared"]){for(let unsat of [false,true]){let f=[];for(let i=0;i<m;i++)f.push(exactOne(kind==="independent"?[3*i,3*i+1,3*i+2]:[0,1,i+2]));if(unsat){for(let x of f[0].v)f.push({v:[x],rows:[0]})}let z=forest(f);if(z.status!==(unsat?"UNSAT":"SAT"))throw Error("growth");growth.push({m,kind,unsat,rows:f.reduce((a,t)=>a+t.rows.length,0),pairTests:z.pairTests,comparisons:z.comparisons,replay:z.replay,weight:z.weight,target:z.target,status:z.status})}}
