@@ -32,3 +32,6 @@ Executed checker check.js (commit 5ada4ad7570eda6e2799f35807413949fc5faa5a, exac
 
 ## 6. Next exact question and handoff
 For arbitrary p from P=NP, prove a bound on strategy-length exponent ell_k and simultaneous virtual SAT space s (or a different nonrelativizing evaluation architecture) that crosses max(1,ell_k)[p^2+(k-1)p s]<k, or directly prove the original tau+(k-1)sigma<k. Do not assume it. A materialized sublinear standalone winning strategy cannot be the universal route; use input-relative access and virtual candidate checking. Receiver independently check the two-stage strategy compiler's universal interpreter and bit-local reduction, the quantifier anchor convention, and the plateau falsifier; review status pending. P vs NP OPEN, LB-001/C-001 OPEN. Registry entries proposed RLB-133-QSAT-STRATEGY and RLB-004/053 scoped audit. No public proof release.
+
+## 7. Publication receipt
+Registry update RLB-133-QSAT-STRATEGY and RLB-004/053 supplements committed and exact readback verified: https://github.com/j15marti/pnp/blob/3f90fd6412985bf7fb70dd76895502d9b024ddd7/research/coordination/RESTRICTED_LOWER_BOUND_REGISTRY.md . Checked handoff posted to issue #328: https://github.com/j15marti/pnp/issues/328#issuecomment-7291356086 . Independent review still pending; no change to pvsnp manuscript or release gate.
