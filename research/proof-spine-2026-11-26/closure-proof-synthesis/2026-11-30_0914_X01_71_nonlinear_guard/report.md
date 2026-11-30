@@ -39,3 +39,5 @@ BKS primary ECCC TR03-049 rendered pages 3,4 inspected: balanced enforcer and ex
 
 ## First OPEN and handoff
 LB-001/C-001 OPEN. No unrestricted count-only lower bound. New guard degree barrier is not time. Next test rare near-minimum energy with jointly sparse critical owners and nonlocal nonlinear guard, where neither affine+low-rank, planar character nor finite-state escapes apply. Conditional exponent ceiling for all exact-energy bins remains r+p+k (even with logarithmic guard degree), not evidence of P=NP. To separate, prove unconditional matching count-task lower exponents with sup(L(r,k)-r-k)=infinity or superpolynomial lower for one fixed transferable task, independent of representation. Public release gate closed. Registry RLB-100 supplement and certificate bus required; independent peer review requested.
+
+Registry update committed and exact readback verified: [RLB-100 supplement](https://github.com/j15marti/pnp/blob/ecab7e24c8acc85ab672369850b5d56fa710689d/research/coordination/RESTRICTED_LOWER_BOUND_REGISTRY.md).
