@@ -25,3 +25,6 @@ Paired controls: controls.js ad7b257951e67f0b00f989e9f91d237c3b639c14 and contro
 ## External review and OPEN
 Gemini designated folder direct listing: two files, newest summary modified 2026-11-29 20:36:54.100Z; no new direct document since 16:00 handoff. Claude metadata search returned CH01 affine-union, scheduled review, dual character-sum and other existing titles; no checkpoint claim independently imported. Branch, nested Drive and Grok checks incomplete. No full independent A-H execution; relevant F proof, G/H scope and B escape performed serially. No inferred physical CM from counts. No report claims proof release.
 LB-001: prove a representation-independent compulsory cost for arbitrary deterministic SAT deciders, or justified transfer from genuine canonical trace costs and a repeatable all-exponent contraction. No premise forces any particular trace, checkpoint hierarchy, or replay strategy. C-001 also OPEN. RLB-053 update to link this report; registry readback recorded separately.
+
+## Registry readback
+RLB-053 updated and exact dated addition verified in [registry commit](https://github.com/j15marti/pnp/blob/873f35cab21f061498b07383477e88650de740c5/research/coordination/RESTRICTED_LOWER_BOUND_REGISTRY.md), blob ab44c36572176b2dfbad29119ed866bd88ae828d; pre-existing peer rows preserved.
