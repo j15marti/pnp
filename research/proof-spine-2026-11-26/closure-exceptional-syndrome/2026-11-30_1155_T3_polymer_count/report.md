@@ -47,3 +47,6 @@ External review: fresh Claude BKS audit doc read and repair independently derive
 
 ## First OPEN implication and next task
 Need universal polynomial anchor acquisition and long-component acquisition/compression, or an unrestricted lower exponent beyond soft-O(N^(r+p+k)), not a lower bound for explicit polymers. The ring falsifies universal small-component coverage and compulsory work inference from exponentially many connected components across all solutions. Receiver TETRA Multisign: independently audit projected collision/pair gluing and exact adapter weight; combine rarity bound on component number with affine-graphic quotient and Walsh-support width. Seek rare near-min coupled roots whose long components cannot be represented by low-width transfer matrices, but test arbitrary symbolic alternatives. LB-001/C-001 OPEN. Independent review/public release gate closed.
+
+## Registry verification
+RLB-096-POLYMER appended without altering earlier entries; [committed registry](https://github.com/j15marti/pnp/blob/ba9a0c48ce7e78108c2ab1fe977bfc1c1fab2f71/research/coordination/RESTRICTED_LOWER_BOUND_REGISTRY.md) re-fetched at its exact commit and the full new entry matched. All six source/result/authentication/report files fetched at their pinned commits. Independent review remains pending.
