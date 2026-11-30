@@ -21,3 +21,6 @@ Mandatory constructive escape: ordered source-only recognition on parity-image t
 
 ## First OPEN
 LB-001: compel superpolynomial paid work for arbitrary deterministic uniform input-visible algorithms, including the above decoder/semantic parity escape, not explicit moment materialization. C-001 universal productive acquisition also open. No release. New conjunction scope to be recorded under RLB-094 and RLB-085/092 (not distinct system; extend stable IDs), verified readback required. Partner should test non-grammar-preserving sign/order perturbations and distinguish exact conservation from low-degree local semantic information.
+
+## Registry and certificate bus
+RLB-094 updated, overlapping RLB-085/092 scope expressly distinguished. Committed readback verified at https://github.com/j15marti/pnp/blob/0c0213861cb583726aa5100c98510103164aa269/research/coordination/RESTRICTED_LOWER_BOUND_REGISTRY.md . Checked findings sent to receiving partner and coordinators through https://github.com/j15marti/pnp/issues/328#issuecomment-7266567674 . Correct count: 12 ladder controls (six pairs). No global progress credit.
