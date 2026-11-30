@@ -29,3 +29,7 @@ Common BAL-NEAR-v1: 10 target/source full SHA256 and N and15 supplied witness SH
 
 ## E. Intake and first OPEN
 Read main and pinned AGENTS.md, current 06:55 handoff, strategy, five latest #328 messages. Primary MICE and BKS verified. Claude CH11 and 02:00 reports retrieved; no new unrestricted result; scope cautions consistent. Gemini folder direct listing contains two older summaries, latest modified 2026-11-29T20:36:54Z. Claude branch commit metadata search returned two records, full branch/nested/external review incomplete. Existing RLB-100 flip saturation and selected-bin collision work extended above. No new schedules/enabled states or public repo changes. LB-001/C-001 OPEN: compulsory computation across arbitrary algorithms, or affordable complete feasibility-query acquisition. Falsifier is exact polynomial canonical decoder despite exp DNNF/MICE size. Next: seek transfer to a count proof language not requiring DNNF extraction; examine whether algebraic certificate coverage itself can be economically acquired. Send both proved scopes to Cooperative Proof Synthesis via #328, request independent review. Registry update required for MICE/DNNF lower bound; RLB-100 constructive histogram supplement also requested.
+
+
+## Registry and readback
+RLB-129 and RLB-100 full-histogram supplement committed and verified by exact pinned readback: https://github.com/j15marti/pnp/blob/72461011c81c8140936d0213a6ba30702f5f99f0/research/coordination/RESTRICTED_LOWER_BOUND_REGISTRY.md
