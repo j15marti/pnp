@@ -1,0 +1,2 @@
+function scramble(B,n,seed){let s=seed>>>0;const rng=()=>{s=(Math.imul(s,1664525)+1013904223)>>>0;return s/4294967296};const sh=a=>{for(let i=a.length-1;i>0;i--){let j=Math.floor(rng()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};let p=[0,...sh(Array.from({length:n},(_,i)=>i+1))],sign=Array.from({length:n+1},()=>rng()<.5?-1:1);return sh(B.map(r=>sh(r.map(l=>Math.sign(l)*sign[Math.abs(l)]*p[Math.abs(l)]))))}
+module.exports={scramble};
