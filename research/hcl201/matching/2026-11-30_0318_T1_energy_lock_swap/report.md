@@ -28,3 +28,6 @@ Rendered Berman, Karpinski, Scott ECCC TR03-049 section 3 theorem 1 (https://ecc
  
 ## 7. First open implications
 LB-001 unrestricted transfer: fixed decision-transferable count task needs compulsory superpolynomial work or unbounded exponent excess over r+k+1, against nonlocal factorization and arbitrary deterministic algorithms. C-001 universal acquisition: detect or refute all productive packets/other representations; no all-input closure. Current new result is a compositional escape and RLB-096 scoped family extension; cannot be used to infer P!=NP. Seek next a rare positive-energy family without any independently certifiable constant-energy lock or count-preserving private-region contraction. No schedules, roles, release state changed.
+
+## 8. Registry verification
+RLB-096 supplemented with the analytic seam theorem, rare positive-energy family, restricted table floor and paid escape. [Committed registry](https://github.com/j15marti/pnp/blob/f6f51e9afd8864cc722b41b4a6ee8375064f4d6c/research/coordination/RESTRICTED_LOWER_BOUND_REGISTRY.md); exact dated supplement and indexed row verified on committed readback, prior peer edits retained. No unrestricted lower bound established.
