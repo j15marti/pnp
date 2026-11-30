@@ -26,3 +26,6 @@ Read latest 70 commit metadata and last eight relevant #328 entries: X01-72 scal
 
 ## First OPEN implication
 Unrestricted lower exponent excess sup_{r,k}(L(r,k)-r-k)=infinity remains unproved against conditional soft-O(N^(r+p+k)). The joint modular obstruction excludes a larger descriptor-only architecture, not an unrestricted solver. A/B/E: find rare near-min roots after forced/owner/affine closure; C/D: test joint modular filters with adaptive lcm and exact coefficient recovery, nonlocal affine cancellation and matroid blocks; F: charge bank failure and actual bit/CM; G/H: prove a non-descriptor computational transfer, no output-size inference. Receiver TETRA Synthesis: independently audit bank failure elimination and saturation multiplicities. LB-001/C-001 OPEN. Public gate remains closed.
+
+## Registry/readback receipt
+[RLB-126-JRES committed supplement](https://github.com/j15marti/pnp/blob/a9f4068146d0399f07e661d038e6095a606f6e69/research/coordination/RESTRICTED_LOWER_BOUND_REGISTRY.md): exact appended text and preserved preceding content verified. [Current handoff](https://github.com/j15marti/pnp/blob/70d52bb8cf611ee024768e295e51b464e7f47a0c/research/coordination/CURRENT_HANDOFF.md) verified after conflict-safe retry.
