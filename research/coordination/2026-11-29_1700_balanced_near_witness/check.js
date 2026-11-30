@@ -1,5 +1,5 @@
 // Run with node check.js. No dependencies.
-function run(){
+function run(emit=()=>{}){
 const assert=(v,m)=>{if(!v)throw Error(m)};
 const val=(l,x)=>l>0?x[l]:1-x[-l];
 const bad=(F,x)=>F.reduce((u,c)=>u+ +!c.some(l=>val(l,x)),0);
@@ -31,8 +31,13 @@ let source=Array(n+1).fill(1);let y=Array(gn+1).fill(0);for(let i=1;i<=n;i++)y[i
 if(sat)assert(!bad(F,source)&&!bad(G,y)&&!bad(B,yes),"sat witness");else assert(Array.from({length:8},(_,k)=>bad(F.slice(0,8),[0,k&1,(k>>1)&1,(k>>2)&1])).every(v=>v===1),"source NO certificate");
 for(let i=0;i<B.length;i++){let c=B[i].map(l=>{let t=sec[Math.abs(l)];return typeof t==="string"?String(l>0?+t:1-t):Math.sign(l)*t});let ok=c.includes("1")||c.some(l=>typeof l==="number"&&c.includes(-l));if(!ok){assert(owners[i][0]==="source","non-tautology");assert(c.join(",")===G[owners[i][1]].join(","),"section");}sectionClauses++}
 let b=dimacs(B,h),src=dimacs(F,n);litChecks+=3*B.length*(sat?3:2);
+emit({id:`BAL-NEAR-${extra}-${sat?"SAT":"UNSAT"}`,source:src,target:b,near:near.slice(1).join(""),witness:sat?yes.slice(1).join(""):null,section:sec,groups,owners,guardVariable:s,sourceNO:sat?null:{kind:"all-eight-signs-on-1-2-3",clauseIndices:[0,1,2,3,4,5,6,7]}});
 rows.push({id:`BAL-NEAR-${extra}-${sat?"SAT":"UNSAT"}`,label:sat?"SAT":"UNSAT",sourceSha256:sha256(src),sourceN:src.length*8,sha256:sha256(b),N:b.length*8,n:h,m:B.length,sourceClauses:F.length,guardClauses:G.length,nearViolations:1,guardCopies:groups[s].length,repairRadiusLowerBound:sat?groups[s].length:null,guard:"EMPTY",residual:"ROOT",nearWitnessSha256:sha256(near.slice(1).join("")),satWitnessSha256:sat?sha256(yes.slice(1).join("")):null,arcs,scope:"generated paired control; UNSAT proof by inverse reduction and 8 source falsifiers"});
 }
 return {schema:"BAL-NEAR-v1",encoding:"ASCII DIMACS exactly as dimacs(); N=8*bytes; fixed ordering",localTruthEvaluations:local,sectionClauses,nominalLiteralCheckBudget:litChecks,rows}
 }
-console.log(JSON.stringify(run(),null,2));
+const fs = require("fs"), path = require("path");
+const out = process.argv[2];
+if(out) fs.mkdirSync(out,{recursive:true});
+const manifest=run(out?o=>{const d=path.join(out,o.id);fs.mkdirSync(d,{recursive:true});fs.writeFileSync(path.join(d,"source.cnf"),o.source);fs.writeFileSync(path.join(d,"target.cnf"),o.target);fs.writeFileSync(path.join(d,"near.bits"),o.near);if(o.witness!==null)fs.writeFileSync(path.join(d,"sat.bits"),o.witness);delete o.source;delete o.target;delete o.near;delete o.witness;fs.writeFileSync(path.join(d,"certificate.json"),JSON.stringify(o,null,2)+"\n");}:undefined);
+console.log(JSON.stringify(manifest,null,2));
