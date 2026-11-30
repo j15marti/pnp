@@ -1,0 +1,5 @@
+function random(n){for(let t=0;t<100000;t++){let a=sh(Array.from({length:n},(_,i)=>[i+1,i+1,-i-1,-i-1]).flat()),r=[];for(let j=0;j<a.length;j+=3)r.push(a.slice(j,j+3));if(r.some(c=>new Set(c.map(Math.abs)).size!==3))continue;if(new Set(r.map(c=>c.slice().sort((x,y)=>x-y).join(","))).size!==r.length)continue;return r}throw Error("generator failed")}
+function brute(F,n){let c=0;for(let w=0;w<2**n;w++)if(F.every(r=>r.some(l=>((w>>(Math.abs(l)-1))&1)!==Number(l<0))))c++;return c}
+function rng(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
+function sh(a){for(let i=a.length-1;i>0;i--){let j=Math.floor(rng()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+let seed=11262026;const {solve}=require('./source-only-scc.js');for(let n of [3,6,9,12,15])for(let i=0;i<20;i++){let F=random(n),want=brute(F,n),got=solve(F,n);if(got.count!==String(want))throw Error('Mismatch');console.log(JSON.stringify({n,count:want,width:got.width,blocks:got.blocks,preForced:got.preForced,scc:got.sccMerged}));}
