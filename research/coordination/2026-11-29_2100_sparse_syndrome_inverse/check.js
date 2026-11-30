@@ -40,7 +40,22 @@ function equal(a,b){assert(a.size===b.size,'size '+a.size+' '+b.size);for(const 
 let small=[],base=null;for(const n of [6,9,12])for(let i=0;i<4;i++){let P=prep(randomF(n),n);for(const g of [[],[[0,0]],[[0,1],[1,0]]]){let a=count(P,3,g);equal(a.ans,brute(P,3,g));small.push({n,d:a.d,degree:a.degree,sets:a.sets,guard:g,nonzero:a.ans.size})}if(n===6&&!P.free.length&&!base){let used=P.B.reduce((a,b)=>a|b,0n),j=ids(P.mask&~used)[0];if(j!==undefined)base={P,j}}}
 assert(base,'no full rank seed');
 let wide=[];for(const g of [2,4,8,16,32]){let {P,j}=base;let F=[];for(let k=0;k<g;k++)for(let q=0;q<P.m;q++){F.push(P.F[q].map((l,a)=>Math.sign(l)*(Math.abs(l)+6*(q===j&&a===0?(k+1)%g:k))))}let Q=prep(F,6*g),a=count(Q,2,[]);if(g===2)equal(a.ans,brute(Q,2,[]));wide.push({n:Q.n,m:Q.m,d:a.d,degree:a.degree,rowWidth:a.rowWidth,reuse:a.reuse,sets:a.sets,localR:Math.max(...Q.localR.filter(x=>x!==null)),fallback:Q.fallback,counts:[...a.ans].map(([k,v])=>[k,v.toString()])})}
-return {small,base:base.P.F,swappedRow:base.j,wide,ledger}}
+
+// Independent parity-zero sign assignment on the same unsigned base.
+let F0=base.P.F.map(c=>c.map(Math.abs)), occ=Array.from({length:7},()=>[]);F0.forEach((c,j)=>c.forEach((v,i)=>occ[v].push([j,i])));
+let odd=null;
+function signSearch(v){if(v===7){if(F0.every(c=>c.filter(l=>l<0).length%2===1)){odd=F0.map(c=>c.slice());return true}return false}
+let a=occ[v];for(let p=0;p<4;p++)for(let q=p+1;q<4;q++){a.forEach(([j,i],k)=>F0[j][i]=(k===p||k===q)?-v:v);if(signSearch(v+1))return true}return false}
+assert(signSearch(1),'odd base');
+const S=(l,a,b,c)=>[[l[0],-a,b],[l[1],-b,c],[l[2],a,-c],[a,b,c],[-a,-b,-c]];
+let U=[...S([1,2,2],4,5,6),...S([1,-2,-2],7,8,9),...S([-1,3,3],10,11,12),...S([-1,-3,-3],13,14,15)],PU=prep(U,15), hist=Array(21).fill(0), near=null;
+for(let x=0;x<32768;x++){let e=energy(U,BigInt(x));hist[e]++;if(e===1&&near===null)near=BigInt(x)}assert(hist[0]===0&&hist[1]===3072,'U');
+let fail=U.findIndex(c=>energy([c],near)===1),H=null;
+outer:for(let a=0;a<3;a++){let l=U[fail][a];for(let j=0;j<U.length;j++)if(j!==fail&&U[j].includes(-l)){let C=U.map(c=>c.slice());C[fail][a]=-l;C[j][C[j].indexOf(-l)]=l;if(energy(C,near)===0){H=C;break outer}}}
+assert(H,'neighbor');let PH=prep(H,15);for(const P of [PU,PH]){let a=count(P,3,[]);equal(a.ans,brute(P,3,[]))}
+let paired=[];for(const g of [2,4,8,16,32]){let F=[];for(let k=0;k<g;k++)for(let q=0;q<8;q++)F.push(odd[q].map((l,a)=>Math.sign(l)*(Math.abs(l)+6*(q===base.j&&a===0?(k+1)%g:k))));assert(energy(F,0n)===0,'odd lift');for(const [label,V] of [['SAT',H],['UNSAT',U]]){let C=F.concat(V.map(c=>c.map(l=>Math.sign(l)*(Math.abs(l)+6*g)))),Q=prep(C,6*g+15),a=count(Q,2,[]);let N=8*('p cnf '+Q.n+' '+C.length+'\n'+C.map(c=>c.join(' ')+' 0\n').join('')).length;
+paired.push({g,label,n:Q.n,N,d:a.d,degree:a.degree,rowWidth:a.rowWidth,reuse:a.reuse,fallback:Q.fallback,counts:[...a.ans].map(([k,v])=>[k,v.toString()])})}}
+return {small,base:base.P.F,oddBase:odd,swappedRow:base.j,wide,paired,Uhist:hist,ledger}}
 if(typeof module!=='undefined')module.exports=run;
 
 if(require.main===module)console.log(JSON.stringify(run(),null,2));
