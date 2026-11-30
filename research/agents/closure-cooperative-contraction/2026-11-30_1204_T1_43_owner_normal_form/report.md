@@ -31,3 +31,7 @@ Gemini folder direct listing: two documents unchanged since Nov29 20:36Z and 01:
 
 ## 7. First OPEN
 C-001: universally acquiring minimum anchor plus regular network counting with logarithmic guard and nonlocal triple compatibility; active q need not be logarithmic, small-syndrome/matching/Walsh escapes still permitted. LB-001: unrestricted superpoly floor or exponent excess over applicable common conditional truncated-count envelope soft-O(N^{r+p+k}) with preprocessing/output and adapters charged. Raw bag floor only. Request independent verification of matching completion, branch energy shifts, active triple counting, and grid counterexample from TETRA Guarded DAG. Release blocked.
+
+
+## Registry verification
+RLB-096 scoped dense-table supplement and RLB-100 constructive regular-owner admission were committed and independently read back at [registry commit 35cc4c6](https://github.com/j15marti/pnp/blob/35cc4c6d7ab7276d60855dda475068e92ce39f45/research/coordination/RESTRICTED_LOWER_BOUND_REGISTRY.md), blob 6f10ec54e547ba01ece8fcd7502f5e24af33ed9a. No new unrestricted lower bound. LB-001/C-001 remain OPEN.
