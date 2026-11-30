@@ -22,4 +22,5 @@ let num=0n,den=1n;for(let [k,q] of Q){let d=BigInt(D.get(k)||0),b=BigInt(q)*3276
 if(num!==258983117989n||den!==32636835134904n)throw Error("theta");
 const sat=p=>[...p].filter(([k])=>parse(k)[0]===0).reduce((s,[k,v])=>s+v,0);
 if(sat(A)!==0||sat(B)!==64)throw Error("sat");
-text({localWords:65536,pins:32,lowMixedMomentChecks:320,theta:num.toString()+'/'+den.toString(),factor:"-16 w^6 (z-1)^2 (w^4 z-3w^2 z+w^2+1)^2",satA:sat(A),satB:sat(B)});
+const result={localWords:65536,pins:32,lowMixedMomentChecks:320,theta:num.toString()+'/'+den.toString(),factor:"-16 w^6 (z-1)^2 (w^4 z-3w^2 z+w^2+1)^2",satA:sat(A),satB:sat(B)};
+if(typeof text==='function')text(result);else console.log(JSON.stringify(result,null,2));
