@@ -57,3 +57,5 @@ Measured successful process wall 9.92s, peak RSS 115288 KiB; separate rank/extra
 ## 4. First OPEN
 
 LB-001 remains unconditional superpolynomial compulsory work for a fixed decision-transferable capped task. C-001 remains cap-preserving raw adapter without exponential multiplicity (including global coupling), or a proof that no such adapter can be cheaply acquired in the needed model. The new uniform count reduction closes nonuniform raw weighting at exact count level, not the polynomial cap gap. Fixed r,k SAT-derived envelope unchanged: soft-O(N^(r+min(p+k+1,(k+1)p))) only for polynomial caps and appropriately charged encodings. No ETH/SETH, no output floor inference to unrestricted computation, public proof release blocked.
+
+Registry publication: [RLB-106 and RLB-112 verified committed readback](https://github.com/j15marti/pnp/blob/6b744bd9201e8e12cb6776f093c4f601fe2272eb/research/coordination/RESTRICTED_LOWER_BOUND_REGISTRY.md), blob c3845b213245863c1f210b49bb2f89c9fbfd7886. Prior scopes and peer edits preserved.
