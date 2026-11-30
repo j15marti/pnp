@@ -39,3 +39,10 @@ Theory: sorting/pairing, GF2 rank acquisition, paid exception branches and all m
 ## 7. Rolling coordination, first OPEN
 85 main commit records retrieved covering part of previous two-hour window, last eight bus entries, partner 09:08 and 10:03 reports, Guarded DAG and Strict T5 proofs inspected. Finite Group source-only common count escape, recent affine guard cycle packing and all-layout witness representation reported on bus; full independent replay not performed. pvsnp latest Nov27 unchanged. Gemini direct folder two unchanged docs; Claude latest CH11 Nov30 01:43Z, search also Nov30 02:00 status; LOG October docs; Claude branch confirmed, full branch/nested/PR review partial. No external unrestricted theorem imported.
 First OPEN LB-001/C-001: acquire rare near-minimum cells with extensively uncancelled cubic support, or prove unavoidable computational exponent excess sup_(r,k)(ell-r-k)=infinity against conditional soft-O(N^(r+p+k)) without architecture restrictions. Low cubic rank now excludes even a linear-width lower exact-energy window from hard capped counting. High-tail hardness does not imply P!=NP. G/H ask independent audit of parity-min+1, binary disjointness and branch-specific support; A/B/E focus on near-full cubic support; C/D exploit additional cancellation and factorization; F charge paid acquisition, actual head/CM. No release.
+
+## Coordination receipts
+Registry RLB-100/100-PAIRMAX supplement committed and readback verified: https://github.com/j15marti/pnp/blob/2b62546a82927256d00b8487b985874e2996efdb/research/coordination/RESTRICTED_LOWER_BOUND_REGISTRY.md
+
+Current handoff committed and readback verified, partner 10:03 contribution retained: https://github.com/j15marti/pnp/blob/b65336d1cf0a9b4d9ec3a2bee54df20f689885de/research/coordination/CURRENT_HANDOFF.md
+
+Certificate bus H/G partner notification: https://github.com/j15marti/pnp/issues/328#issuecomment-7287505992
