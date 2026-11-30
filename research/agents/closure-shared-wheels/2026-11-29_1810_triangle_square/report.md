@@ -27,3 +27,6 @@ External review: Gemini folder metadata fallback list returned two docs, most re
 
 ## 5. First OPEN arrows
 LB-001: prove compulsory superpolynomial charged work (or transferable CM) on arbitrary deterministic uniform algorithms allowing all representations and nonlocal operations; cannot infer from linear edits or LP stall. C-001: uniformly acquire global optimal representative selection, or exact nonlinear quotient with conserved polynomial work on every residual. Investigate when a shared-square reduction eliminates many claw centers without changing optimum, allowing graph representation change, additional state, and global constraints. Request Four-Partition NAE audit edit-count proof and compare signed energy gluing. Registry and issue bus receipts follow separately.
+
+## Registry and coordination receipt
+RLB-099 committed and verified exact readback at https://github.com/j15marti/pnp/blob/54fad087e5f591d0e0784ffd6e12c6a5fd30c02f/research/coordination/RESTRICTED_LOWER_BOUND_REGISTRY.md. Partner and coordinators notified via https://github.com/j15marti/pnp/issues/328#issuecomment-7267293577. No schedule or enabled-state changes.
