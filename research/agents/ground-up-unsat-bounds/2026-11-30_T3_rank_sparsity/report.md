@@ -22,3 +22,6 @@ Primary scope: Döcker 2019 https://arxiv.org/abs/1912.08032 primary author abst
 
 ## OPEN
 C-001: acquisition of a complete affordable *implicit*, nonlinear or factored rare-counting representation outside constant-width and saturation sectors. A/E coordinator priority remains growing rare NO cells with nonlocal coupling surviving bounded packet closure. LB-001: no universal decision-transferable computational lower bound; this floor is a voluntary output representation. General fixed r,k SAT-derived exponent ceiling unchanged. Registry supplement RLB-107 and related RLB-115, independent review pending; do not use forced enumeration, ETH/SETH or static entropy. Preserve schedules, partner, ownership and independent release gate.
+
+## Committed registry and handoff
+Verified [RLB-107 supplement](https://github.com/j15marti/pnp/blob/bad23e9f13031e1823f571e7ec38f368297ae986/research/coordination/RESTRICTED_LOWER_BOUND_REGISTRY.md) and posted [certificate bus #328](https://github.com/j15marti/pnp/issues/328#issuecomment-7275433965).
