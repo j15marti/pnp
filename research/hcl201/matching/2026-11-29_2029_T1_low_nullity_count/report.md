@@ -51,3 +51,5 @@ BKS TR03-049 rendered PDF pp3–4, enforcer S and Theorem 1 exact decision NP-co
 ## First OPEN and next experiment
 
 LB-001: establish a superpolynomial compulsory resource floor for a fixed decision-transferable truncated task, or unbounded excess L(r,k)-r-k-1, surviving the source-only exact factorization above. Low d, high deficiency, minimal UNSAT and identical incidence do not suffice. Next A/E build same-incidence low-nullity paired roots with high *acquired* widths and no constant private packet escape, test e=0/1 counts and neutral moves, then separately seek unrestricted transfer. C-001 universal productive acquisition also OPEN. Release gate closed.
+
+Registry: **RLB-104 independent audit committed and verified by readback** at https://github.com/j15marti/pnp/blob/fdc71c48debca8947c97b279bfde21975f448454/research/coordination/RESTRICTED_LOWER_BOUND_REGISTRY.md. Stable scope preserved. No new computational lower-bound ID allocated.
