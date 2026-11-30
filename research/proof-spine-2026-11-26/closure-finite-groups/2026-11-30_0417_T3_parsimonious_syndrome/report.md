@@ -37,3 +37,5 @@ BKS primary https://eccc.weizmann.ac.il/report/2003/049/download/ Sec3 Theorem1 
 
 ## 7. First OPEN
 LB-001 remains unrestricted superpolynomial work for a fixed decision-transferable capped counting task, or an unbounded exponent excess over the common SAT-derived envelope. C-001 prior raw polynomial cap transfer for this fixed-fraction syndrome task is now PROVED WITH SCOPE (not yet independently reviewed) using ordinary strict balanced target and global consistency networks; NOT a polynomial-time counter, not a proof of P=NP or P!=NP. New practical goal reduce constant blowup and extend count preservation away from optimum while proving any necessary work without enforcing particular representations. No schedule/state/role/release change.
+
+Registry publication verified: [RLB-106 and RLB-112 supplements](https://github.com/j15marti/pnp/blob/39c5bfbd657d90fe3f3859575ef6e928f934593e/research/coordination/RESTRICTED_LOWER_BOUND_REGISTRY.md), blob 55200dd66dca554c60b73df9dbfe6505d4725cec; full committed readback matched the intended update.
