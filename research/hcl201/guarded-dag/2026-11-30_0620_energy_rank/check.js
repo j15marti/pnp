@@ -1,5 +1,5 @@
 /* Deterministic exact checker; node check.js */
-function check(){
+function check(external){
  const assert=(x,m)=>{if(!x)throw Error(m)};
  let seed=740231, rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
  let literalTests=0,wordTests=0,localWords=0;
@@ -33,13 +33,15 @@ function check(){
   for(const f of chosen){let a=f.J.reduce((s,j,k)=>s+(x[j]<<k),0),d=f.table[a];lo[f.i]=+(d<0);hi[f.i]=+(d>0);span+=Math.abs(d);if(d)levels++}
   let low=E(F,lo),high=E(F,hi);
   assert(high-low===span,"span");assert(span*256>=totals[best],"expectation");assert(span*36>=v,"v bound");
+  let r=Object.keys(pins).length;assert(span*144>=F.length-288*r,"guard root span");let nonzero=levels-1,twos=span-nonzero,ones=nonzero-twos,step=ones>=twos?1:2,h=Math.max(ones,twos);assert(h*576>=F.length-288*r,"homogeneous flip bound");
   if(!Object.keys(pins).length){assert(totals.reduce((a,b)=>a+b,0)*16>=F.length*256,"root expected influence");assert(span*144>=F.length,"root range")}
-  return {v,low,high,span,levels,weight256:totals.reduce((a,b)=>a+b,0),colors:totals.filter(Boolean).length};
+  return {v,low,high,span,levels,h,step,weight256:totals.reduce((a,b)=>a+b,0),colors:totals.filter(Boolean).length};
  }
+ if(external){strict(external.F,external.n);return cert(external.F,external.n,external.pins||{})}
  let cases=[], sat=0,unsat=0;
  function small(F,n,id){strict(F,n);let root=hist(F,n),q=root.filter(Boolean).length,R=root.findLastIndex(Boolean)-root.findIndex(Boolean);assert(R*108>=n,"root R");assert((q-1)*216>=n,"root q");assert(R<=2*(q-1),"level gaps");if(root[0])sat++;else unsat++;
  let c=cert(F,n),d=cert(F,n,{1:0,2:1}),h=hist(F,n,{1:0,2:1}),rq=h.filter(Boolean).length,rr=h.findLastIndex(Boolean)-h.findIndex(Boolean);
- assert(rr*36>=d.v&&rr<=2*(rq-1)&&rr>=R-8,"guard bound");assert(d.span<=rr&&c.span<=R,"cert");assert(root.reduce((s,z,e)=>s+z*e,0)===2**n*F.length/8,"mean");
+ assert(rr*36>=d.v&&rr<=2*(rq-1)&&rr>=R-8,"guard bound");assert(d.span<=rr&&c.span<=R,"cert");for(const [C,H] of [[c,root],[d,h]]){let choose=1;for(let j=0;j<=C.h;j++){assert(H[C.low+C.step*j]>=choose,"binomial progression");choose=choose*(C.h-j)/(j+1)}}assert(root.reduce((s,z,e)=>s+z*e,0)===2**n*F.length/8,"mean");
  let v64=64*root.reduce((s,z,e)=>s+z*e*e,0)/2**n-F.length**2;assert(v64>=F.length,"variance");
  cases.push({id,n,count:root[0],q,R,variance64:v64,cert:c,guard:{q:rq,R:rr,cert:d}});
  }
@@ -58,4 +60,5 @@ function check(){
  const en=[...S([1,2,2],3,4,5),...S([1,-2,-2],6,7,8)];for(let a=0;a<2;a++)for(let w=0;w<128;w++){let x=[0,a,...Array.from({length:7},(_,i)=>(w>>i)&1)];enf[a]+=+(E(en,x)===0)}assert(enf[0]===0&&enf[1]===24,"enforcer");
  return {cases,sat,unsat,growing,wordTests,literalTests,localWords,gateChecks,gateAccepted,enf,switched};
 }
-console.log(JSON.stringify(check(),null,2));
+if(typeof module!=='undefined')module.exports=check;
+if(typeof require!=='undefined'&&require.main===module)console.log(JSON.stringify(check(),null,2));
