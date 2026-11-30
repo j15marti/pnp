@@ -1,0 +1,26 @@
+"use strict";
+function run(){
+ const assert=(a,m)=>{if(!a)throw Error(m)}; let seed=917347,checks=0,words=0,lit=0,local=0,smallCells=0,oddCases=0,constantCases=0,subsetChecks=0;
+ function rng(n){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return Math.floor(seed/4294967296*n)}
+ function shuffle(a){for(let i=a.length-1;i>0;i--){let j=rng(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
+ function validate(F,n){let c=Array.from({length:n},()=>[0,0]),s=new Set;for(const C of F){assert(C.length===3&&new Set(C.map(Math.abs)).size===3,"proper");let key=C.slice().sort((a,b)=>a-b).join(",");assert(!s.has(key),"duplicate");s.add(key);for(let v of C)c[Math.abs(v)-1][+(v<0)]++}assert(F.length*3===4*n&&c.every(x=>x[0]===2&&x[1]===2),"balance")}
+ function sat(C,x){for(let v of C){lit++;if(x[Math.abs(v)-1]===+(v>0))return true}return false}
+ function energy(F,x){let e=0;for(let C of F)e+=!sat(C,x);return e}
+ function graph(F,n){const inc=Array.from({length:n},()=>[]),adj=Array.from({length:n},()=>new Set);F.forEach((C,j)=>{for(let a of C){let v=Math.abs(a)-1;inc[v].push(j);for(let b of C){let w=Math.abs(b)-1;if(v!==w)adj[v].add(w)}}});assert(adj.every(a=>a.size<=8),"degree");return {inc,adj}}
+ function flip(x,V){let y=x.slice();for(let v of V)y[v]^=1;return y}
+ function delta(F,G,x,V){let a=new Set;for(let v of V)for(let j of G.inc[v])a.add(j);let y=flip(x,V),d=0;for(let j of a){local++;d+=(+!sat(F[j],y))-(+!sat(F[j],x))}return d}
+ function bridge(F,G,x,pins){for(let C of F){let v=C.map(z=>Math.abs(z)-1).filter(z=>!(z in pins));for(let mask=1;mask<(1<<v.length);mask++){let S=v.filter((_,i)=>mask>>i&1),d=delta(F,G,x,S);if(d%2!==0)return {S,d}}}return null}
+ function pack(F,G,x,pins){let bad=new Set(Object.keys(pins).map(Number));for(let C of F){let t=C.reduce((a,v)=>a+(x[Math.abs(v)-1]===+(v>0)),0);if(t===1||t===2)for(let v of C)bad.add(Math.abs(v)-1)}let q=[];for(let v=0;v<x.length;v++)if(!bad.has(v)){q.push(v);bad.add(v);for(let w of G.adj[v])bad.add(w);assert(delta(F,G,x,[v])===-2,"pure derivative")}let e=energy(F,x),t=F.length/2-e;assert(q.length>=Math.max(0,Math.ceil((x.length-Object.keys(pins).length-9*t)/9)),"packing bound");return q}
+ function choose(n,k){if(k<0||k>n)return 0n;let z=1n;for(let i=1;i<=k;i++)z=z*BigInt(n-i+1)/BigInt(i);return z}
+ function randomFormula(n){for(let attempt=0;attempt<10000;attempt++){let a=[];for(let v=1;v<=n;v++)a.push(v,v,-v,-v);shuffle(a);let F=[];for(let i=0;i<a.length;i+=3)F.push(a.slice(i,i+3));if(F.every(C=>new Set(C.map(Math.abs)).size===3)&&new Set(F.map(C=>C.slice().sort((a,b)=>a-b).join(","))).size===F.length)return F}throw Error("generation")}
+ function ring(n){let F=[];for(let j=0;j<n;j+=3)for(let off of [0,1]){let C=[0,1,2].map(i=>(j+off+i)%n+1);F.push(C,C.map(v=>-v))}return F}
+ function S(l,a,b,c){return [[l[0],-a,b],[l[1],-b,c],[l[2],a,-c],[a,b,c],[-a,-b,-c]]}
+ function unsat(){let F=[];for(let [i,l] of [[0,[1,2,2]],[1,[1,-2,-2]],[2,[-1,3,3]],[3,[-1,-3,-3]]])F.push(...S(l,4+3*i,5+3*i,6+3*i));return F}
+ function hist(F,n,pins){let h=Array(F.length+1).fill(0n),xmax=null,e0=-1;for(let b=0;b<2**n;b++){let x=Array.from({length:n},(_,i)=>(b>>i)&1);if(Object.entries(pins).some(([i,v])=>x[+i]!==v))continue;words++;let e=energy(F,x);h[e]++;if(e>e0){e0=e;xmax=x}}return {h,xmax,e0}}
+ function checkSmall(F,n,pins){validate(F,n);let G=graph(F,n),{h,xmax,e0}=hist(F,n,pins);let B=bridge(F,G,xmax,pins),q=pack(F,G,xmax,pins);smallCells++;assert(e0<=F.length/2,"upper");if(B){oddCases++;assert([-1,-3,-5].includes(B.d),"max bridge");let y=flip(xmax,B.S),q1=pack(F,G,y,pins);for(let a=0;a<=q1.length;a++){let e=e0+B.d-2*a;assert(e>=0&&h[e]>=choose(q1.length,a),"odd multiplicity");checks++}}else{constantCases++;assert(h.every((z,i)=>i%2===e0%2||z===0n),"parity const")}
+ for(let a=0;a<=q.length;a++){let e=e0-2*a;assert(e>=0&&h[e]>=choose(q.length,a),"even multiplicity");checks++}}
+ const U=unsat();validate(U,15);let u=hist(U,15,{});assert(u.h[0]===0n,"UNSAT seed");for(let n of [6,9,12]){for(let j=0;j<8;j++){let F=randomFormula(n);for(let r=0;r<4;r++){let p={};for(let v=0;v<r;v++)p[v]=rng(2);checkSmall(F,n,p)}}for(let r=0;r<4;r++){let p={};for(let v=0;v<r;v++)p[v]=0;checkSmall(ring(n),n,p)}}checkSmall(U,15,{});
+ let rows=[];for(let n of [120,480,1920,7680])for(let no of [false,true]){let F=ring(n),x=Array(n).fill(0);if(no){F.push(...U.map(C=>C.map(v=>Math.sign(v)*(Math.abs(v)+n))));x.push(...u.xmax)}let nn=x.length;validate(F,nn);let G=graph(F,nn),pins={0:0,1:0,2:0},e0=energy(F,x),B=bridge(F,G,x,pins),q=pack(F,G,x,pins);assert(B&&B.d<0,"large odd bridge");let y=flip(x,B.S),q1=pack(F,G,y,pins);let K=BigInt(nn)**2n;let saturated=[];for(let D=0;D<=20;D++){let h=D%2?(D+B.d)/2:D/2,Q=D%2?q1:q,base=D%2?y:x;if(Number.isInteger(h)&&h>=0&&h<=Q.length){let count=choose(Q.length,h);if(count>=K)saturated.push(D);for(let j=0;j<3;j++){let idx=new Set;while(idx.size<h)idx.add(rng(Q.length));let z=flip(base,[...idx].map(i=>Q[i]));assert(energy(F,z)===e0-D,"subset check");subsetChecks++}}}rows.push({n:nn,m:F.length,label:no?"UNSAT disjoint seed":"SAT ring",eMax:e0,t:F.length/2-e0,bridgeLoss:-B.d,q:q.length,qOdd:q1.length,cap:K.toString(),saturatedDeficits:saturated})}
+ return {smallCells,words,checks,oddCases,constantCases,subsetChecks,lit,local,rows,seedUnsatHistogram:u.h.map(String)}
+}
+console.log(JSON.stringify(run(),null,2));
