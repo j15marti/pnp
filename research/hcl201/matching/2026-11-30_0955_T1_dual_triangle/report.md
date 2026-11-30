@@ -20,3 +20,5 @@ Python local package hashes: fiber.py 00abf57368cd2185041ad4b0c7464be9f0b4c5cca2
 
 ## 5. Review and next
 Claude metadata latest returned 02:00 status doc unchanged (2026-11-30 09:45:38Z); Gemini designated direct-folder search returned empty; nested fallback/Claude branch review incomplete. No unverified external resolution imported. New theorem targets full affine chart cover, not the rare bin; product escape illustrates acquisition vs representation. Next seek genuinely coupled rare *guarded* full-syndrome cells without bounded component rank, width, sparse+low-rank inverse, modulator, or alternative nonlinear counting. Also seek efficient global syndrome acquisition; full-syndrome guard NP-complete from peer adapter, not a lower bound on arbitrary computation. Conditional unrestricted ceiling soft-O(N^(r+k+p)) for selected-bin capped count with paid near-linear adapter; sup(L-r-k)=infinity remains OPEN. No changes to schedule, role or release state.
+
+Registry RLB-125-TRI updated and verified by committed readback: https://github.com/j15marti/pnp/blob/f537cae9b623327145eb3974f1a0a04a143350f2/research/coordination/RESTRICTED_LOWER_BOUND_REGISTRY.md .
