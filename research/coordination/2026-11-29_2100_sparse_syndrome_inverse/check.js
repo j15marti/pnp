@@ -8,8 +8,12 @@ let m=F.length,A=F.map(c=>c.reduce((s,l)=>s^bit(Math.abs(l)-1),0n)),b=F.reduce((
 function insert(v,q){for(let i=0;i<n;i++)if(v&bit(i)){if(!basis[i]){basis[i]=[v,q];return true}[v,q]=[v^basis[i][0],q^basis[i][1]]}return false}
 A.forEach((v,j)=>insert(v,bit(j)));for(let i=0;i<n;i++)if(insert(bit(i),bit(m+free.length)))free.push(i);
 let B=[];for(let i=0;i<n;i++){let v=bit(i),q=0n;for(let j=0;j<n;j++)if(v&bit(j)){assert(basis[j],'basis');v^=basis[j][0];q^=basis[j][1]}assert(v===0n,'inverse');B.push(q)}
+// Source-only local acquisition: grow variable-neighborhood rows and solve the unit equation.
+let rows=A.concat(free.map(i=>bit(i))), localR=[], fallback=0;
+for(let i=0;i<n;i++){let reach=bit(i), found=false;for(let radius=0;radius<=3;radius++){let bb=new Map(),R=0n;for(let j=0;j<rows.length;j++)if(rows[j]&reach){R|=rows[j];let v=rows[j],q=bit(j);while(v){let k=ids(v)[0];if(!bb.has(k)){bb.set(k,[v,q]);break}v^=bb.get(k)[0];q^=bb.get(k)[1]}}
+let v=bit(i),q=0n;while(v){let k=ids(v)[0];if(!bb.has(k))break;v^=bb.get(k)[0];q^=bb.get(k)[1]}if(v===0n){B[i]=q;localR.push(radius);found=true;break}reach|=R}if(!found){fallback++;localR.push(null)}}
 for(let i=0;i<n;i++){let v=0n;for(const j of ids(B[i]))v^=j<m?A[j]:bit(free[j-m]);assert(v===bit(i),'left inverse')}
-return {F,n,m,A,b,B,free,mask:bit(m)-1n}}
+return {F,n,m,A,b,B,free,mask:bit(m)-1n,localR,fallback}}
 function energy(F,x){let e=0;for(const c of F){e+=+c.every(l=>Number(!!(x&bit(Math.abs(l)-1)))===+(l<0));ledger.factorEvaluations++}return e}
 function syndrome(P,x){return P.A.reduce((s,a,j)=>s|(parity(a&x)?bit(j):0n),0n)^P.b}
 const key=(e,p)=>e+','+p,decode=k=>k.split(',').map(Number);
@@ -35,7 +39,7 @@ function brute(P,h,g){let a=new Map();for(let j=0;j<2**P.n;j++){ledger.bruteWord
 function equal(a,b){assert(a.size===b.size,'size '+a.size+' '+b.size);for(const [k,v] of a)assert(v===b.get(k),'coefficient '+k)}
 let small=[],base=null;for(const n of [6,9,12])for(let i=0;i<4;i++){let P=prep(randomF(n),n);for(const g of [[],[[0,0]],[[0,1],[1,0]]]){let a=count(P,3,g);equal(a.ans,brute(P,3,g));small.push({n,d:a.d,degree:a.degree,sets:a.sets,guard:g,nonzero:a.ans.size})}if(n===6&&!P.free.length&&!base){let used=P.B.reduce((a,b)=>a|b,0n),j=ids(P.mask&~used)[0];if(j!==undefined)base={P,j}}}
 assert(base,'no full rank seed');
-let wide=[];for(const g of [2,4,8,16,32]){let {P,j}=base;let F=[];for(let k=0;k<g;k++)for(let q=0;q<P.m;q++){F.push(P.F[q].map((l,a)=>Math.sign(l)*(Math.abs(l)+6*(q===j&&a===0?(k+1)%g:k))))}let Q=prep(F,6*g),a=count(Q,2,[]);if(g===2)equal(a.ans,brute(Q,2,[]));wide.push({n:Q.n,m:Q.m,d:a.d,degree:a.degree,rowWidth:a.rowWidth,reuse:a.reuse,sets:a.sets,counts:[...a.ans].map(([k,v])=>[k,v.toString()])})}
+let wide=[];for(const g of [2,4,8,16,32]){let {P,j}=base;let F=[];for(let k=0;k<g;k++)for(let q=0;q<P.m;q++){F.push(P.F[q].map((l,a)=>Math.sign(l)*(Math.abs(l)+6*(q===j&&a===0?(k+1)%g:k))))}let Q=prep(F,6*g),a=count(Q,2,[]);if(g===2)equal(a.ans,brute(Q,2,[]));wide.push({n:Q.n,m:Q.m,d:a.d,degree:a.degree,rowWidth:a.rowWidth,reuse:a.reuse,sets:a.sets,localR:Math.max(...Q.localR.filter(x=>x!==null)),fallback:Q.fallback,counts:[...a.ans].map(([k,v])=>[k,v.toString()])})}
 return {small,base:base.P.F,swappedRow:base.j,wide,ledger}}
 if(typeof module!=='undefined')module.exports=run;
 
