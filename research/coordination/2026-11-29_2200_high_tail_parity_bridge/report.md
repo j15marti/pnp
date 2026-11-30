@@ -29,3 +29,6 @@ Reviewed recent 45 main commits and trailing issue #328 findings. Current intake
 
 ## First OPEN / next A-H
 H/G: close exact top-deficit exceptions (D<=2k or odd D<=2k+5) by guarded maximum-compatible counting, or rigorous computational lower bound on fixed task surviving cumulative FPT and parity bridge. A/E: authenticated connected low-nullity controls with unsaturated guards and exact top bins; separate source/target labels. B/D: characterize parity-changing loss near maximum (1/3/5), exact LP branch and multiplicity-preserving count, distinguish top gap from high-tail saturation. C: exploit fixed-syndrome character quotient and independent factors without forcing materialization. F: full original-N bit/CM/access costs including failed calls and proof acquisition. G/H: common p ceiling and no #P/W[1]/representation-to-decision inference. LB-001/C-001 OPEN. 
+
+## Verified publication receipts
+RLB-100 and RLB-109 supplements: https://github.com/j15marti/pnp/blob/131bc4f0c1604dd3ab6dc07e1c1c76784a5b160e/research/coordination/RESTRICTED_LOWER_BOUND_REGISTRY.md (109 distinct IDs; exact full readback verified). Handoff https://github.com/j15marti/pnp/blob/dde652f05b653f3016215b5cca9df4d7b40b7e6b/research/coordination/CURRENT_HANDOFF.md (exact readback verified). Bus announcement https://github.com/j15marti/pnp/issues/328#issuecomment-7270441689.
