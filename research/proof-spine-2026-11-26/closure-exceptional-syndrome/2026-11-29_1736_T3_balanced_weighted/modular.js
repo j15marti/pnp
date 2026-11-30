@@ -1,6 +1,6 @@
 // Usage: node modular.js; count.js sibling exported by extracting countTarget function.
 const fs=require('fs'),path=require('path');const code=fs.readFileSync(path.join(__dirname,'count.js'),'utf8');const countTarget=new Function(code.slice(code.indexOf('function countTarget'),code.indexOf('function assisted'))+'return countTarget;')();
-function modularTest(countTarget){
+function modularTest(countTarget,sha256){
  const S=(l,a,b,c)=>[[l[0],-a,b],[l[1],-b,c],[l[2],a,-c],[a,b,c],[-a,-b,-c]];
  const P=(l,a,b,c)=>[[l[0],a,-b],[l[1],b,c],[l[2],-a,c],[a,-b,-c],[-a,b,-c]];
  const truth=(l,k)=>((k>>(Math.abs(l)-1))&1)^(l<0?1:0);
@@ -19,7 +19,7 @@ function modularTest(countTarget){
  let rows=[];
  for(let [idx,{n,F}] of cases.entries()){let z=0;let weights=[];for(let w=0;w<1<<n;w++){let prod=1n;for(let q of F){let t=q.map(l=>truth(l,w));if(!t.some(Boolean)){prod=0n;break;}prod*=BigInt(pw(...t.map(x=>1-x)));}if(prod){z++;weights.push(prod);}}
   for(let p of [7,11,13]){let k=p-1, b=lift(F,n,k);let expected=24n**BigInt(b.arcs)*2n**BigInt(b.arcs/3)*weights.reduce((s,w)=>s+w**BigInt(k),0n);
-   let out=countTarget(b.dimacs);assert(out.count!=="UNKNOWN","unexpected cap");assert(BigInt(out.count)===expected,"weighted exact");assert(expected%BigInt(p)===BigInt(z%p),"modular residue");rows.push({case:idx,sourceN:n,sourceM:F.length,sourceCount:z,prime:p,repeats:k,n:b.n,m:b.m,N:b.dimacs.length*8,expectedResidue:z%p,targetCount:out.count,stats:out.stats});}}
+   let out=countTarget(b.dimacs);assert(out.count!=="UNKNOWN","unexpected cap");assert(BigInt(out.count)===expected,"weighted exact");assert(expected%BigInt(p)===BigInt(z%p),"modular residue");rows.push({case:idx,sourceVariables:n,sourceN:(`p cnf ${n} ${F.length}\n`+F.map(q=>q.join(' ')+' 0\n').join('')).length*8,sourceSha256:sha256(`p cnf ${n} ${F.length}\n`+F.map(q=>q.join(' ')+' 0\n').join('')),targetSha256:sha256(b.dimacs),sourceM:F.length,sourceCount:z,prime:p,repeats:k,n:b.n,m:b.m,N:b.dimacs.length*8,expectedResidue:z%p,targetCount:out.count,stats:out.stats});}}
  return {localTruthTests:local,rows};
 }
-console.log(JSON.stringify(modularTest(countTarget),null,2));
+console.log(JSON.stringify(modularTest(countTarget,s=>require('crypto').createHash('sha256').update(s,'ascii').digest('hex')),null,2));
