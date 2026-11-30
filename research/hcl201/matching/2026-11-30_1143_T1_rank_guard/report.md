@@ -26,3 +26,6 @@ Common BAL-NEAR-v1 independently regenerated using retained pinned SHA/N receipt
 
 ## Next
 LB-001 first OPEN: prove unrestricted computational transfer, not explicit inverse density. Conditional selected-bin ceiling soft-O(N^(r+k+p)) for paid near-linear adapters; need unbounded excess sup(L(r,k)-r-k) or superpoly for one fixed decision-transferable task. Seek coupled affine-code families resisting both recurrence recovery and low-rank/low-load sparse inverse, with genuine rare raw minimum cells; check before any claimed transfer. No schedule/ownership/release changes.
+
+## Registry and handoff verification
+RLB-094-INV supplement committed and readback verified at https://github.com/j15marti/pnp/blob/6ecab56ebeed6294ac235c05ced1a484be0d860f/research/coordination/RESTRICTED_LOWER_BOUND_REGISTRY.md . Partner handoff posted at https://github.com/j15marti/pnp/issues/328#issuecomment-7290011396 .
