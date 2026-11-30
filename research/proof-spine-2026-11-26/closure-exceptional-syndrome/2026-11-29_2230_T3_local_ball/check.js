@@ -26,7 +26,28 @@ function audit(runGenerator,manifest){
  let growth=[];for(let p of [3,6,12,24,48,96]){let n=3*p,F=paired(p),x=Array(n).fill(0),free=x.map((_,i)=>i),a=ball(F,n,x,free,2);assert(energy(F,x)===F.length/2,"top");let yes=free.map(v=>+(v%3===0));assert(energy(F,yes)===0,"SAT control");assert(F[0].every(l=>x[l-1]===0),"guarded NO");assert(a.Z[1].get(-2)===BigInt(n),"pure one flips");if(n<=18)compare(a.Z,brute(F,x,free,2));growth.push({n,L:2,connected:a.visited,top:energy(F,x),coefficients:a.Z.map(M=>[...M].map(([d,v])=>[d,String(v)]))})}
  let common=[];let got=runGenerator(o=>{let lines=o.target.trim().split("\n"),n=+lines[0].split(" ")[2],F=lines.slice(1).map(l=>l.trim().split(/\s+/).slice(0,-1).map(Number)),P=prep(F,n),x=o.near.split("").map(Number),free=x.map((_,i)=>i).slice(3),a=ball(F,n,x,free,1,P);assert(energy(F,x)===1,"near");let src=o.source.trim().split("\n").slice(1).map(l=>l.trim().split(/\s+/).slice(0,-1).map(Number));let no=o.witness===null;if(no)for(let j=0;j<8;j++)assert(src.slice(0,8).some(C=>bad(C,[j&1,(j>>1)&1,(j>>2)&1],null)),"source NO");else assert(energy(F,o.witness.split("").map(Number))===0,"target SAT");common.push({id:o.id,n,N:o.target.length*8,guard:"first 3 bits of supplied near word",anchor:1,coefficients:a.Z.map(M=>[...M].sort((a,b)=>a[0]-b[0]).map(([d,v])=>[d,String(v)]))})});
  for(let r of got.rows){let t=manifest.rows.find(x=>x.id===r.id);for(let k of ["N","n","m","sha256","sourceSha256","nearWitnessSha256","satWitnessSha256","guard","residual"])assert(t[k]===r[k],"auth "+k)}
- return {small,growth,common,ledger,authentication:got.rows.map(({id,N,sha256,sourceSha256,nearWitnessSha256,satWitnessSha256})=>({id,N,sha256,sourceSha256,nearWitnessSha256,satWitnessSha256}))}
+
+ let multi=[],multiIntersections=0,intersectionBallCalls=0,unionBrute=0;
+ function union(F,n,centers,radii,pins){
+ let result=new Map(),P=prep(F,n),p=centers.length;
+ for(let mask=1;mask<2**p;mask++){
+ let I=Array.from({length:p},(_,i)=>i).filter(i=>(mask>>i)&1);
+ let ok=I.every(i=>I.every(j=>centers[i].reduce((s,b,v)=>s+ +(b!==centers[j][v]),0)<=radii[i]+radii[j]));
+ if(!ok)continue;
+ multiIntersections++;
+ let D=Array.from({length:n},(_,i)=>i).filter(v=>I.some(i=>centers[i][v]!==centers[I[0]][v]));
+ let free=D.filter(v=>!pins.has(v));let fixed=new Set([...D,...pins.keys()]);
+ for(let z=0;z<2**free.length;z++){let x=centers[I[0]].slice();for(let [v,b] of pins)x[v]=b;for(let j=0;j<free.length;j++)x[free[j]]=(z>>j)&1;
+ let radius=Math.min(...I.map(i=>radii[i]-[...fixed].reduce((s,v)=>s+ +(x[v]!==centers[i][v]),0)));if(radius<0)continue;
+ let remaining=Array.from({length:n},(_,i)=>i).filter(v=>!fixed.has(v)),b=ball(F,n,x,remaining,radius,P),e=energy(F,x),sign=I.length%2?1n:-1n;intersectionBallCalls++;
+ for(let M of b.Z)for(let [d,c] of M)put(result,e+d,sign*c);
+ }}
+ assert([...result.values()].every(v=>v>=0n),"union positivity");return result;
+ }
+ for(let n of [6,9,12])for(let k=0;k<6;k++){let F=randomF(n),centers=Array.from({length:3},()=>Array.from({length:n},()=>rnd()>>>31)),radii=[2,3,2],pins=new Map([[0,k%2],[n-1,(k>>1)%2]]),got=union(F,n,centers,radii,pins),want=new Map();let cover=0;for(let mask=0;mask<2**n;mask++){let x=Array.from({length:n},(_,i)=>(mask>>i)&1);if([...pins].some(([v,b])=>x[v]!==b))continue;let q=centers.filter((a,i)=>a.reduce((s,b,v)=>s+ +(b!==x[v]),0)<=radii[i]).length;if(q){put(want,energy(F,x),1n);cover+=q;unionBrute++}}
+ for(let d of new Set([...got.keys(),...want.keys()])){assert((got.get(d)||0n)===(want.get(d)||0n),"union histogram");ledger.coefficients++}
+ multi.push({n,centers:3,pins:2,unionCount:String([...got.values()].reduce((a,b)=>a+b,0n)),naiveSum:cover,energyCounts:[...got].sort((a,b)=>a[0]-b[0]).map(([e,c])=>[e,String(c)])})}
+  return {small,growth,common,ledger,multi,multiIntersections,intersectionBallCalls,unionBrute,authentication:got.rows.map(({id,N,sha256,sourceSha256,nearWitnessSha256,satWitnessSha256})=>({id,N,sha256,sourceSha256,nearWitnessSha256,satWitnessSha256}))}
 }
 
 const fs=require("fs");const gen=fs.readFileSync(process.argv[2],"utf8").split('const fs = require("fs")')[0];const manifest=JSON.parse(fs.readFileSync(process.argv[3],"utf8"));console.log(JSON.stringify(audit(new Function(gen+"\nreturn run;")(),manifest),null,2));
