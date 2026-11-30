@@ -16,7 +16,7 @@ function escape(F,n){
  }
  F.forEach((c,i)=>{if(!removed.has(i))out.push(c)});let x=Array(n+1).fill(-1);
  function simplify(cs,x,pure=false){for(;;){let q=[],u=[],p=new Map();for(let c of cs){cnt.clauseVisits++;if(c.some(l=>x[ab(l)]>=0&&val(l,x)))continue;let d=c.filter(l=>x[ab(l)]<0);if(!d.length)return null;if(d.length===1)u.push(d[0]);q.push(d);if(pure)for(let l of d)p.set(ab(l),(p.get(ab(l))||0)|(l>0?1:2))}
- if(!u.length&&pure)for(let [v,b] of p)if(b!==3)u.push(b===1?v:-v);if(!u.length)return q;
+ if(!u.length){let pairs=new Map();for(let c of q)if(c.length===2)for(let [a,b] of [[c[0],c[1]],[c[1],c[0]]]){if(!pairs.has(a))pairs.set(a,new Set());let z=pairs.get(a);if(z.has(-b))u.push(a);z.add(b)}}if(!u.length&&pure)for(let [v,b] of p)if(b!==3)u.push(b===1?v:-v);if(!u.length)return q;
  for(let l of u){let v=ab(l),b=+(l>0);if(x[v]>=0&&x[v]!==b)return null;if(x[v]<0){x[v]=b;cnt.unitPins++}}cs=q}}
  let cs=simplify(out,x),stage={projected:out.length};if(cs===null)return {status:"UNSAT",cnt,stage};
  let nodes=[...new Set(cs.flat().map(ab))].flatMap(v=>[v,-v]),adj=new Map(nodes.map(v=>[v,[]])),rev=new Map(nodes.map(v=>[v,[]]));
