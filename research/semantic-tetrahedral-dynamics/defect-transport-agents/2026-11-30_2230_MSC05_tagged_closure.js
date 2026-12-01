@@ -117,7 +117,8 @@ function run(){
   if(F.h<=14){let R=new Set();let refL=kernel(C,n);for(let y=0n;y<bit(F.h);y++){let x=refL.reduce((a,l,i)=>a|(BigInt(1^parity(l&y))<<BigInt(i)),0n);if(exact(C,x)){let a=0;for(let i=0;i<k;i++)a|=Number(!!(x&bit(F.L.indexOf(F.B[i]))))<<i;R.add(a)}}check(S.size===R.size&&[...R].every(a=>S.has(a)),'native independent reference')}
   stats.native.push({n,h:F.h,k,delta:G.delta,status:'OK',kind,support:S.size,reference:F.h<=14?'full parity':'witness and forest certificate'});
  }
- let C=[[0,1,11],[0,1,7],[3,4,10],[2,3,4],[2,3,10],[7,8,9],[5,6,7],[2,6,8],[4,6,10],[5,8,9],[1,9,11],[0,5,11]];
+ // ERT04 B is VARIABLE-indexed; transpose before passing to clause-indexed solver.
+ let V=[[0,1,11],[0,1,7],[3,4,10],[2,3,4],[2,3,10],[7,8,9],[5,6,7],[2,6,8],[4,6,10],[5,8,9],[1,9,11],[0,5,11]],C=Array.from({length:12},()=>[]);V.forEach((cs,i)=>cs.forEach(c=>C[c].push(i)));
  check(chart(C,12).status==='UNSAT'&&Array.from({length:4096},(_,i)=>!exact(C,BigInt(i))).every(Boolean),'native unsat control');stats.native.push({n:12,status:'UNSAT',reference:'4096 original words'});
  return stats;
 }
