@@ -43,3 +43,16 @@ For explicit hub alphabets q_e, frontier capacity B(F)=sum_{e in F} log2(q_e). E
 
 Track actual time, peak live bits S, cumulative memory CM=sum_t S_t, probes, transfer and normalized charged energy. Count acquisition, failed probes, guards, identities, arithmetic, representation sizes, table generation and reconstruction in the original encoded N. A free nonuniform compiler may be discussed only in its own circuit lower-bound lane, with one representation covering all inputs of a length; it cannot supply per-input answers free of charge. Uniform hierarchy lower bounds require charged acquisition and a model-preserving reduction.
 
+## 1.6 Vector-valued syndrome charges (Round 3)
+
+**PROVED WITH SCOPE / analytical extension, 2026-11-30 Pacific.** In addition to the scalar occupancy, mod-three and parity charges, attach binary vector labels a_{v,i} in F2^m to the Boolean ports. A port transports a_{v,i} x_{v,i}; its local boundary syndrome is Sigma_v = XOR_i a_{v,i} x_{v,i}. The syndrome dimension m and label encodings are charged, not treated as constant. A general global condition Ax=b is represented by tagging each original logical coordinate exactly once with its column of A, or by an explicitly verified equivalent distribution of labels and offsets. Do not double-count the copies of an original coordinate.
+
+For equally labeled seam copies with x_A XOR x_B=s_e, their combined contribution is s_e a_e. Hence contraction of a region cancels equal seams and adds a fixed correction for complemented seams:
+
+    Sigma_boundary = XOR_v Sigma_v XOR XOR_internal_seams (s_e a_e).
+
+This identity concerns boundary flux. For an additional prescribed global syndrome of internal choices, retain a separate accumulated syndrome label: internal contributions cannot simply be discarded. An exact region signature is a relation on (boundary word, accumulated syndrome), with witness lifts. Pinning shifts the syndrome target by the pinned contribution; existential elimination projects only variables whose contributions have been retained or correctly absorbed.
+
+Semantic syndrome types: source (fixed target/offset), transport (specified linear or affine map), splitter (sum of channel contributions), annihilator (equal vectors cancel over F2), and obstruction (a target excluded by an exact support or a necessary affine hull). These are algebraic operations, not assumed physical forces. Arbitrary selectable transport maps remain nonlinear.
+
+See [ROUND3_SYNDROME_CHARGES.md](ROUND3_SYNDROME_CHARGES.md) for exact flow-cycle extraction, distributed syndrome gluing, resource accounting and the proposed stress tests. The ordinary guard-flow terminal of Round 2 does not automatically solve arbitrary syndrome-constrained flow. No universal constructive closure is claimed.
