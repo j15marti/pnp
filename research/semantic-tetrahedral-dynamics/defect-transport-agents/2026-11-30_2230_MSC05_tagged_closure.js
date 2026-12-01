@@ -125,8 +125,9 @@ function auditWidth(){
    const original=F.B.map(b=>F.L.indexOf(b));check(original.every(i=>i>=0),'tag lift');
    const originalTag=x=>original.reduce((z,i,j)=>x&bit(i)?z^L[j]:z,0);
    for(const [z,s] of A.S){let x=F.lift(s);check(exact(C,x)&&originalTag(x)===z,'native tagged witness')}
+   if(mode===0){for(let z=0;z<2**k;z++){let s=BigInt(z),ok=exact(C,F.lift(s));check(ok===A.S.has(z),'direct unit target reference');if(!ok){let j=F.bad.findIndex(([u,v])=>(s&bit(u))&&(s&bit(v)));check(j>=0,'missing target certificate');let [u,v]=F.bad[j],labs=C[j].map(i=>F.L[i]);check(labs.includes(F.B[u])&&labs.includes(F.B[v]),'source clause certificate')}}}
    if(F.h<=14){let S=new Set();for(let y=0n;y<bit(F.h);y++){let x=F.L.reduce((a,l,i)=>a|(BigInt(1^parity(l&y))<<BigInt(i)),0n);if(exact(C,x))S.add(originalTag(x))}check(S.size===A.S.size&&[...S].every(z=>A.S.has(z)),'native support')}
-   result.native.push({n,h:F.h,k,mode,width:A.width,support:A.S.size,rows:A.rows,joins:A.joins,status:'OK',reference:F.h<=14?'full parity':(A.S.size===2**k?'all ambient tags independently witnessed':'exact elimination certificate')});
+   result.native.push({n,h:F.h,k,mode,width:A.width,support:A.S.size,rows:A.rows,joins:A.joins,status:'OK',reference:F.h<=14?'full parity':(A.S.size===2**k?'all ambient tags independently witnessed':'direct source-clause obstruction and witness for each unit tag')});
   }
  }return result;
 }
