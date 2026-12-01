@@ -89,6 +89,48 @@ function grid(k){
  return C;
 }
 const exact=(C,x)=>C.every(c=>c.reduce((s,i)=>s+Number(!!(x&bit(i))),0)===1);
+
+/* General interaction-width terminal: tagged atom scopes are cliques.
+   A factor table maps local choice assignments to exact syndrome->witness
+   maps. Greedy min-fill ordering is charged; cap failure is DECLINE. */
+function elimination(G,cap=12){
+ const n=G.C.length,A=G.A.map(x=>new Set(x)),live=new Set(A.map((_,i)=>i)),order=[];let width=0,rows=0,joins=0;
+ while(live.size){let v=-1,best=Infinity,bdeg=Infinity;for(const i of live){let a=[...A[i]],cost=0;for(let p=0;p<a.length;p++)for(let q=p+1;q<a.length;q++)if(!A[a[p]].has(a[q]))cost++;if(cost<best||(cost===best&&a.length<bdeg)){v=i;best=cost;bdeg=a.length}}
+  let a=[...A[v]];width=Math.max(width,a.length);if(width>cap)return null;order.push(v);for(const i of a){A[i].delete(v);for(const j of a)if(i!==j)A[i].add(j)}live.delete(v);
+ }
+ let F=[];function make(scope,fn){let table=Array.from({length:2**scope.length},(_,i)=>fn(i));rows+=table.length;return {scope,table}}
+ for(let i=0;i<n;i++)F.push(make([i],b=>new Map([[0,b?G.C[i]:0n]])));
+ for(const key of G.forbid){let ij=key.split(',').map(Number);F.push(make(ij,b=>b===3?new Map():new Map([[0,0n]])))}
+ for(let j=0;j<G.L.length;j++)if(G.L[j]){
+  let scope=G.C.flatMap((s,i)=>s&bit(j)?[i]:[]);if(scope.length)F.push(make(scope,b=>new Map([[b?G.L[j]:0,0n]])));
+ }
+ const conv=(D,B)=>{let E=new Map();for(const [a,x] of D)for(const [b,y] of B){joins++;if(!E.has(a^b))E.set(a^b,x|y)}return E};
+ for(const v of order){
+  let take=F.filter(f=>f.scope.includes(v));F=F.filter(f=>!f.scope.includes(v));let scope=[...new Set(take.flatMap(f=>f.scope))].filter(i=>i!==v).sort((a,b)=>a-b);
+  const pos=take.map(f=>f.scope.map(i=>i===v?-1:scope.indexOf(i)));
+  F.push(make(scope,b=>{let out=new Map();for(let s=0;s<2;s++){let D=new Map([[0,0n]]);for(let j=0;j<take.length&&D.size;j++){let a=0;pos[j].forEach((i,q)=>{if(i===-1?s:(b>>i)&1)a|=1<<q});D=conv(D,take[j].table[a])}addAll(out,D)}return out}));
+ }
+ let S=new Map([[0,0n]]);for(const f of F){check(f.scope.length===0,'scope');S=conv(S,f.table[0])}return {S,width,rows,joins};
+}
+function auditWidth(){
+ let result={random:0,referenceWords:0,joins:0,rows:0,native:[]};
+ state=230511;
+ for(let t=0;t<240;t++){let n=3+t%7,k=1+t%4,arcs=[],bad=[],L=Array.from({length:n},()=>rnd(2**k));for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){if(rnd(7)===0)arcs.push(rnd(2)?[i,j]:[j,i]);if(rnd(6)===0)bad.push([i,j])}let G=acquire(n,arcs,bad,L),A=elimination(G);check(A,'small decline');verify(A.S,brute(n,arcs,bad,L),G);result.random++;result.referenceWords+=2**n;result.joins+=A.joins;result.rows+=A.rows}
+ for(let a=1;a<=5;a++){let C=grid(a),n=C.length,F=chart(C,n);check(F.status==='OK','chart');let k=Math.min(F.h,8);
+  for(let mode=0;mode<2;mode++){
+   let L=Array.from({length:F.h},(_,i)=>i<k?1<<i:(mode?rnd(2**k):0)),G=acquire(F.h,[],F.bad,L),A=elimination(G);
+   if(!A){result.native.push({n,k,mode,status:'DECLINE'});continue}
+   // Each coordinate corresponds to an actual original variable. The tag
+   // is XOR of its selected bit with the specified column L[i].
+   const original=F.B.map(b=>F.L.indexOf(b));check(original.every(i=>i>=0),'tag lift');
+   const originalTag=x=>original.reduce((z,i,j)=>x&bit(i)?z^L[j]:z,0);
+   for(const [z,s] of A.S){let x=F.lift(s);check(exact(C,x)&&originalTag(x)===z,'native tagged witness')}
+   if(F.h<=14){let S=new Set();for(let y=0n;y<bit(F.h);y++){let x=F.L.reduce((a,l,i)=>a|(BigInt(1^parity(l&y))<<BigInt(i)),0n);if(exact(C,x))S.add(originalTag(x))}check(S.size===A.S.size&&[...S].every(z=>A.S.has(z)),'native support')}
+   result.native.push({n,h:F.h,k,mode,width:A.width,support:A.S.size,rows:A.rows,joins:A.joins,status:'OK',reference:F.h<=14?'full parity':(A.S.size===2**k?'all ambient tags independently witnessed':'exact elimination certificate')});
+  }
+ }return result;
+}
+
 function run(){
  let stats={random:0,referenceWords:0,tagTargets:0,redTrials:0,forest:0,forestTargets:0,fieldChecks:0,fieldColors:0,fieldSolver:[],native:[],stress:[]};
  for(let t=0;t<360;t++){let n=3+t%7,k=1+t%4,arcs=[],bad=[],L=Array.from({length:n},()=>rnd(2**k));
@@ -120,7 +162,7 @@ function run(){
  // ERT04 B is VARIABLE-indexed; transpose before passing to clause-indexed solver.
  let V=[[0,1,11],[0,1,7],[3,4,10],[2,3,4],[2,3,10],[7,8,9],[5,6,7],[2,6,8],[4,6,10],[5,8,9],[1,9,11],[0,5,11]],C=Array.from({length:12},()=>[]);V.forEach((cs,i)=>cs.forEach(c=>C[c].push(i)));
  check(chart(C,12).status==='UNSAT'&&Array.from({length:4096},(_,i)=>!exact(C,BigInt(i))).every(Boolean),'native unsat control');stats.native.push({n:12,status:'UNSAT',reference:'4096 original words'});
- return stats;
+ stats.width=auditWidth();return stats;
 }
-if(typeof module!=='undefined')module.exports={run,grid,chart,acquire,forest,separation};
+if(typeof module!=='undefined')module.exports={run,grid,chart,acquire,forest,separation,elimination};
 if(typeof require!=='undefined'&&typeof module!=='undefined'&&require.main===module)console.log(JSON.stringify(run(),null,2));
