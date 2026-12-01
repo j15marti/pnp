@@ -1,5 +1,5 @@
 const audit = function audit(){
- let seed=20261201;const rnd=n=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed%n};
+ let seed=20261201;const rnd=n=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return Math.floor(seed/4294967296*n)};
  const parity=x=>{let p=0;while(x){p^=1;x&=x-1}return p};
  // row encoded with rhs in bit 0, variable j in bit j+1
  function normal(rows,n){let a=rows.slice(),r=0;for(let k=n;k>=1;k--){let i=a.findIndex((v,i)=>i>=r&&((v>>k)&1));if(i<0)continue;[a[i],a[r]]=[a[r],a[i]];for(let j=0;j<a.length;j++)if(j!==r&&((a[j]>>k)&1))a[j]^=a[r];r++}return a.includes(1)?null:a.slice(0,r)}
