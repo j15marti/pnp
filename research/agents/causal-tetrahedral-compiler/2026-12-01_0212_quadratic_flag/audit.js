@@ -74,6 +74,27 @@ function audit(){
    if(n===4)assert(bits.slice(1).every(b=>b===bits[0])===(s===0||s===4),"E equality");
    stats.initial_native_assignment_checks++;
  }
+
+ // Native CTCC12 replay, arbitrary relabeling/prefix, original exact occupancy reference.
+ const clauses=[[0,6,11],[0,1,7],[1,2,8],[2,3,9],[3,4,10],[5,9,11],[0,6,7],[1,5,7],[2,4,8],[3,9,10],[4,8,10],[5,6,11]];
+ stats.native_games=0;stats.native_pointwise_occupancy_checks=0;
+ for(let i=0;i<48;i++){
+   const p=Array.from({length:12},(_,j)=>j);
+   for(let j=11;j>0;j--){const k=rand()%(j+1);[p[j],p[k]]=[p[k],p[j]]}
+   const masks=clauses.map(C=>C.reduce((m,v)=>m|(1<<p[v]),0));
+   const A=gauss(masks.map(m=>[m,1]));
+   const B=gauss([...A,[1<<p[9],1]]);
+   const C=gauss([...B,[1<<p[10],0],[1<<p[11],0]]);
+   const F={A:[[],A,B,C],c:[0,1,0],q:[0]};
+   let sat=0,chart=0;
+   for(let x=0;x<4096;x++){
+     const exact=masks.every(m=>{const t=m&x;return t!==0&&(t&(t-1))===0});
+     assert(value(F,x)===Number(exact),"native flag mismatch");
+     sat+=Number(exact);chart+=Number(inside(A,x));stats.native_pointwise_occupancy_checks++;
+   }
+   assert(sat===5&&chart===8,"native chart count");
+   run(12,F,Array.from({length:12},()=>rand()>>>31));stats.native_games++;
+ }
  return stats;
 }
 console.log(JSON.stringify(audit(),null,2));
