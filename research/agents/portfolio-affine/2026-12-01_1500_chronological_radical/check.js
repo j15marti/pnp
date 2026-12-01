@@ -1,0 +1,29 @@
+"use strict";
+function check(corpus){
+ const bit=i=>1n<<BigInt(i), parity=x=>{let p=0;while(x){x&=x-1n;p^=1}return p}, top=x=>x.toString(2).length-1;
+ class Basis{constructor(){this.b=new Map()} reduce(x,t=0n){while(x){const a=this.b.get(top(x));if(!a)break;x^=a[0];t^=a[1]}return [x,t]} add(x,t=0n){let [v,w]=this.reduce(x,t);if(!v)return false;this.b.set(top(v),[v,w]);return true} solve(x){let [v,w]=this.reduce(x);return v?null:w}}
+ const val=(qs,x)=>qs.reduce((v,q,i)=>v|(BigInt(q.reduce((p,t)=>p^Number((t&x)===t),0))<<BigInt(i)),0n);
+ function polar(qs,d){const b=new Basis();for(const q of qs){const rows=Array(d).fill(0n);for(const t of q)if(parity(t)===0&&t!==0n){const a=top(t),c=top(t^bit(a));rows[a]^=bit(c);rows[c]^=bit(a)}for(const row of rows)b.add(row)}return [...b.b.values()].map(x=>x[0])}
+ const pack=(rows,x)=>rows.reduce((v,r,i)=>v|(BigInt(parity(r&x))<<BigInt(i)),0n);
+ function solve(qs,owners,cap=15){const d=owners.length, L=polar(qs,d),h=L.length;if(h>cap)return {h,declined:true};const b=new Basis(),piv=[];for(let j=0;j<d;j++)if(b.add(pack(L,bit(j)),bit(j)))piv.push(j);
+ const moves=owners.map((_,j)=>{const l=pack(L,bit(j)),w=b.solve(l);if(w===null)throw Error("no complement");return l|((val(qs,bit(j))^val(qs,w))<<BigInt(h))});
+ const mb=new Basis(),active=[];for(let j=d-1;j>=0;j--)if(mb.add(moves[j],bit(j)))active.push(j);
+ let set=new Set();for(let i=0;i<2**h;i++){let w=0n;for(let j=0;j<h;j++)if(i&(1<<j))w^=bit(piv[j]);const target=pack(L,w)|(val(qs,w)<<BigInt(h));const a=mb.solve(target);if(a!==null)set.add(a)}
+ const initial=set.size, us=active.filter(j=>owners[j]==="A").length;let max=set.size;for(const j of active){const c=new Map(), mask=bit(j);for(const v of set){const k=v&~mask;c.set(k,(c.get(k)??0)+1)}set=new Set([...c].filter(([,n])=>owners[j]==="E"||n===2).map(([v])=>v));max=Math.max(max,set.size)}
+ return {h,rank:active.length,us,initial,max,result:set.has(0n),active}
+ }
+ function brute(qs,owners,i=0,x=0n){if(i===owners.length)return val(qs,x)===0n;let a=brute(qs,owners,i+1,x),b=brute(qs,owners,i+1,x|bit(i));return owners[i]==="E"?a||b:a&&b}
+ let state=1729;const rnd=n=>{state=(Math.imul(state,1664525)+1013904223)>>>0;return (state>>>8)%n};
+ let tests=0,truth=0,univReject=0,lowRank=0;for(let k=0;k<1800;k++){const d=1+rnd(9),m=1+rnd(5),qs=[];for(let i=0;i<m;i++){const q=[];if(rnd(2))q.push(0n);for(let a=0;a<d;a++){if(rnd(3)===0)q.push(bit(a));for(let b=a+1;b<d;b++)if(rnd(5)===0)q.push(bit(a)|bit(b))}qs.push(q)}
+ const owners=Array.from({length:d},()=>rnd(2)?"E":"A");const got=solve(qs,owners),want=brute(qs,owners);if(got.result!==want||got.us>got.h&&got.result||got.initial>2**got.h)throw Error("random mismatch "+k);tests++;truth+=+want;univReject+=+(got.us>got.h);lowRank+=+(got.h<=2)}
+ const dense=[];for(const d of [8,16,32,64,128,256]){const q=[];for(let a=0;a<d;a+=2)for(let b=1;b<d;b+=2)q.push(bit(a)|bit(b));const allE=solve([q],Array(d).fill("E")),allA=solve([q],Array(d).fill("A"));if(!allE.result||allA.result||allE.h!==2||allE.rank!==2||allE.initial!==3)throw Error("dense");dense.push({d,terms:q.length,h:allE.h,effective:allE.rank,accepting:allE.initial})}
+ const pcm=[];for(const d of [4,6,8,10,12,24,48,96]){const qs=[];for(let i=0;i<d;i++){let a=bit(i),b=bit((i+1)%d),c=bit((i+2)%d);qs.push([0n,a,b,c],[a|b,a|c,b|c])}const raw=polar(qs,d).length;let count=0;for(let k=0;k<4;k++){let x=BigInt(k);for(let i=2;i<d;i++)if(1^Number((x>>BigInt(i-1))&1n)^Number((x>>BigInt(i-2))&1n))x|=bit(i);if(val(qs,x)===0n)count++}if(d<=12){let b=0;for(let x=0;x<2**d;x++)b+=+(val(qs,BigInt(x))===0n);if(b!==count)throw Error("PCM count")}pcm.push({d,rawRank:raw,count})}
+ // sharp universal-rank example; all universal inputs before response variables
+ const sharp=[];for(let g=1;g<=5;g++){let q=Array.from({length:g},(_,i)=>[bit(2*i)|bit(2*i+1),bit(2*g+i)]);let a=solve(q,[...Array(2*g).fill("A"),...Array(g).fill("E")]);if(!a.result||a.us!==2*g||a.h!==2*g)throw Error("sharp");sharp.push({g,h:a.h,us:a.us,result:a.result})}
+ let random40=null;if(corpus){const r=corpus.instances.find(x=>x.id==="RANDOM-3CNF-40");const lines=r.dimacs.trim().split("\n").filter(x=>!x.startsWith("p")&&!x.startsWith("c"));const clauses=lines.map(l=>l.trim().split(/\s+/).map(Number).filter(Boolean));let fnv=2166136261;for(const c of r.dimacs)fnv=Math.imul(fnv^c.charCodeAt(0),16777619)>>>0;if(fnv.toString(16)!==r.checksum_fnv1a32||r.dimacs.length*8!==r.encoded_bits_ascii)throw Error("corpus");
+ let calls=0;function dpll(cs){calls++;while(true){if(cs.some(c=>!c.length))return false;if(!cs.length)return true;let u=cs.find(c=>c.length===1);if(!u)break;cs=assign(cs,u[0])}let l=cs.reduce((a,b)=>a.length<=b.length?a:b)[0];return dpll(assign(cs,l))||dpll(assign(cs,-l))}function assign(cs,l){return cs.filter(c=>!c.includes(l)).map(c=>c.filter(v=>v!==-l))}
+ const adapter=clauses.map((cl,i)=>{let a=bit(Math.abs(cl[0])-1),b=bit(Math.abs(cl[1])-1),c=bit(Math.abs(cl[2])-1),t=bit(r.nvars+i);const q=[a|b,t|c];if(cl[0]>0&&cl[1]>0)q.push(0n);if(cl[1]>0)q.push(a);if(cl[0]>0)q.push(b);if(cl[2]<0)q.push(t);return q});let cmp=0;for(let i=0;i<clauses.length;i++){const cl=clauses[i];for(let j=0;j<8;j++){let x=0n;for(let k=0;k<3;k++)if(j&(1<<k))x|=bit(Math.abs(cl[k])-1);const f=cl.some(l=>Boolean(x&bit(Math.abs(l)-1))===(l>0));const a=val([adapter[i]],x)===0n||val([adapter[i]],x|bit(r.nvars+i))===0n;if(a!==f)throw Error("adapter");cmp++}}
+ random40={N:r.encoded_bits_ascii,fnv:fnv.toString(16),vars:r.nvars,clauses:clauses.length,rank:polar(adapter,r.nvars+clauses.length).length,dimension:r.nvars+clauses.length,sat:dpll(clauses),calls,adapterComparisons:cmp}}
+ return {tests,truth,univReject,lowRank,dense,pcm,sharp,random40}
+}
+const fs=require("fs"); const corpus=process.argv[2]?JSON.parse(fs.readFileSync(process.argv[2],"utf8")):null; console.log(JSON.stringify(check(corpus),null,2));
