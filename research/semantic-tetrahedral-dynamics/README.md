@@ -38,3 +38,7 @@ A native planar graph need not realize every abstract mask. Exhaustive four-edge
 
 This folder is a research addition, not a public proof release. It does not change agent schedules, roles, main proof claims, or previous source files.
 
+## Subsequent rounds
+
+- [Round 2: affine guard-flow](ROUND2_AFFINE_GUARD_FLOW.md): local matroid splitting, native tests and adaptive separator stress cases.
+- [Round 3: syndrome charges](ROUND3_SYNDROME_CHARGES.md): vector conservation, exact flow-cycle affine hull, tagged compatibility and distributed syndrome interfaces. Analytical results; new syndrome-aware tests pending.
