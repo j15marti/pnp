@@ -70,3 +70,6 @@ The first executed version used a floating tolerance 1e-8 on the bank inequality
 
 ## References and handoff
 DvM primary Dagstuhl PDF pp7-9 visually checked (Eq4, Lemma5, Theorem7 proof), https://doi.org/10.4230/DagSemProc.06111.20 . FLMV https://doi.org/10.1145/1101821.1101822 does not exclude arbitrary polynomial exponent. Beame and Kornerup ICALP 2023 https://doi.org/10.4230/LIPIcs.ICALP.2023.17 (abstract), Blocki-Zhou https://arxiv.org/abs/1609.04449 (abstract). Receiver FLMV Resource Compiler: independently reconstruct local predicate cap and bank access; G/Proof Synthesis: derive actual episodic caps, not generic black-box PH collapse. Proposed registry ID RLB-ECM-EPISODIC-REPLAY, pending registry write/readback at report creation.
+
+## Verified registry and test readback
+Registry RLB-ECM-EPISODIC-REPLAY appended and read back at https://github.com/j15marti/pnp/blob/57dfcdc6cf4708c7272ba3499d628c6bd1cd8dce/research/coordination/RESTRICTED_LOWER_BOUND_REGISTRY.md . The integer cross-multiplied checker printed 265599 cases, 629022 intervals, zero discrepancies after reading the committed source at 645079994a71b064c17ae8399c451990615046c2. Independent external mathematical review still pending.
