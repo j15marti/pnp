@@ -1,6 +1,6 @@
 // MBV-1 finite regression. node <this file>. No dependencies.
 let seed=20261202;
-function rnd(n){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed%n;}
+function rnd(n){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return Math.floor(seed/4294967296*n);}
 function qtruth(mask,k,prefix=0,depth=0){
  if(depth===k)return (mask>>>prefix)&1;
  const a=qtruth(mask,k,prefix,depth+1),b=qtruth(mask,k,prefix|(1<<depth),depth+1);
