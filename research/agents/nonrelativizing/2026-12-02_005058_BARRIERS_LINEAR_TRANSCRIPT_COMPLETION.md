@@ -45,3 +45,33 @@ console.log({hist,maxBias,trees,completions,maxTV});
 
 ## 6. Handoff
 Delta records actual information channels, Sigma guesses witnesses (all bits charged), Theta shares representations, Pi checks soundness against transcript completions, G must exploit ordinary source semantics not only linear measurements, CLOCK tracks answer bits separately from total resources. First OPEN: derive ordinary source-dependent h-independent acquisition/evaluation or compatible sublinear-space QSAT bounds from fixed p without assuming them. No general circuit lower bound, no proof closure, no public release. Proposed registry RLB-BLC-LINEAR-HARDNESS-TEST. Independent review pending.
+
+## 7. New mixed-characteristic strengthening after registry deduplication (main new result)
+Registry search found that sections 1–2 replicate the earlier RLB-CRA-ALGEBRAIC-TRANSCRIPT-1 (890b86293fb811c0bf70b4bdfe56bbc799c24cb7) and RLB-RLS-RANDOMIZED-LINEAR-SKETCH (642fd567e3425835fc34c14ec24709ae8491c439). Treat those sections as independent finite replay and the conditional MCSP audit, not new asymptotic claims. The following exact mixed-characteristic result extends the prior scopes, which explicitly excluded mixed characteristics.
+
+Theorem C (unconditional): an adaptive exact linear transcript containing a binary field coordinates and b ternary field coordinates, including extension evaluations over GF(2^r) and GF(3^r) expanded in fixed bases, admits a Boolean completion supported within the original table's support and having weight at most
+    min(M,D(G)-1), G=C_2^a x C_3^b,
+where D(G) is the Davenport constant. In particular, for a,b>=1,
+    weight <= 6(1+ln(2^a 3^b/6))-1 = O(a+b).
+For pure fields the exact bounds are a and 2b, respectively (classical p-group Davenport identity); for a=b=0 the completion is zero. The classical upper bound D(G)<=exp(G)(1+ln(|G|/exp(G))) is the van Emde Boas–Kruyswijk / Meshulam / Alford–Granville–Pomerance bound, stated for example as Eq. (8) in https://www.cambridge.org/core/journals/proceedings-of-the-edinburgh-mathematical-society/article/product-of-polynomial-values-being-large-power/B9C0A76138A688E3842DC6DA9564BB9B . We use this published result, not an unproved conjecture about exact mixed-group Davenport constants.
+
+Proof: fix a realizable transcript and all local random or existential choices. Stack each measurement coefficient at address i into the group column g_i in G; target y is the stacked response. A valid table t satisfies sum_{i:t_i=1} g_i=y. Choose a minimal sub-support J of its original support with the same sum. If |J|>=D(G), the defining zero-sum property supplies a nonempty subsequence with sum zero, which could be deleted, contradicting minimality. Thus |J|<=D(G)-1. The new Boolean table 1_J reproduces every fixed measurement and, by induction, the entire adaptive path, including any SAT query derived only from observed responses. No field-domain relaxation. Its ordinary circuit has <=1+3m|J| gates using equality tests at hardwired addresses. This is a nonuniform existence proof; computing J from the hidden table is not free. All query choices and extension coordinates count; a GF(2^r) answer carries r binary bits, GF(3^r) r trits or 2r bits in coordinate encoding. Let B=a+2b be the charged answer bits. Sound deterministic or existential acceptance of even one table while rejecting all <=s-gate tables requires s<1+3m(D(G)-1)<=1+18m(1+B ln 3). Thus B=Omega(s/m) when s/m grows. For zero-false-positive randomized tests, a finite accepting coin path would contradict soundness on the completion. No assertion for two-sided randomized mixed-characteristic access (section 2 only covers characteristic two).
+
+Sharpness of the support parameter: write c=min(a,b). G is isomorphic to C_6^c x C_2^(a-c) x C_3^(b-c). Take each cyclic basis generator repeated order-1 times; this sequence has length a+2b+2c and no nonempty zero-sum subsequence, as each coordinate is below its order. Target the sum of the whole sequence, padding any other table columns by zero. Every completion needs all these nonzero columns. More generally for M>=D(G)-1, an extremal zero-sum-free sequence of length D(G)-1 realizes equality in the support bound; existence by definition, not efficient discovery. In particular a=b=1, five copies of (1,1), target (1,2), require five Boolean ones, not the independent-field sum a+2b=3. This is a direct falsifier of additive pure-field defect accounting in the mixed GF(2)/GF(3) network.
+
+Executed exhaustive finite checks on every multiset of group columns up to lengths 6,7,8 for (a,b)=(1,1),(2,1),(1,2). Counts 924, 50,388, 1,562,275 respectively; maxima of minimum support 5,6,7, matching the sharp lower construction, with no violation of the published bound. The tested groups have rank<=2; no claim that the lower construction always attains D(G)-1 in higher rank. Reproducer:
+```js
+function check(a,b,lim){
+ let G=2**a*3**b,B=2**a;
+ const add=(x,y)=>{let z=(x%B)^(y%B),u=Math.floor(x/B),v=Math.floor(y/B),p=B;for(let j=0;j<b;j++){z+=p*((u%3+v%3)%3);u=Math.floor(u/3);v=Math.floor(v/3);p*=3}return z};
+ let cases=0,maxMin=0,maxByLen=[];
+ function visit(len,left,start,tot,dp){
+  if(left===0){cases++;maxByLen[len]=Math.max(maxByLen[len]||0,dp[tot]);maxMin=Math.max(maxMin,dp[tot]);return}
+  for(let x=start;x<G;x++){let next=dp.slice();for(let y=0;y<G;y++)if(dp[y]<999){let z=add(x,y);next[z]=Math.min(next[z],dp[y]+1)}visit(len,left-1,x,add(tot,x),next)}
+ }
+ for(let n=0;n<=lim;n++){let dp=Array(G).fill(999);dp[0]=0;visit(n,n,0,0,dp)}
+ return {a,b,lim,cases,maxMin,maxByLen}
+}
+console.log([check(1,1,6),check(2,1,7),check(1,2,8)]);
+```
+Original full table length N=M=2^m: bound B=Omega(s/log N) for deterministic/existential sound hardness testing, and hence a response/time floor only on an interface where at least one bit is charged per answer. For a padded active slice M=N^(h+1+o(1)), m=(h+1+o(1))log2 N, a test useful at s=N^h needs B=Omega_h(N^h/log N), distinct from original input encoding and not a general evaluation lower bound. If table given explicitly, an unconditionally exact exhaustive query of all M bits and exhaustive circuit enumeration can escape; under marked fixed-p assumption section 3 gives paid polynomial-in-M exact test. No claim on peak memory, CM, general circuit complexity of original input or actual full-QSAT exclusion. Nonlinear global queries, actual ordinary solver gate inspection, and two-sided mixed-field indistinguishability are outside the theorem. Main new registry ID RLB-BLC-MIXED-DAVENPORT-TRANSCRIPT; sections 1–2 are overlap, not new registry IDs. First OPEN: prove a source-aware contraction from actual ordinary solver, not solely aggregate mixed-field measurements. No proof closure.
