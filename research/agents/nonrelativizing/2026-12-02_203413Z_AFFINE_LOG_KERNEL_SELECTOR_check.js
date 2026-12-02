@@ -2,7 +2,7 @@
 "use strict";
 const assert=require("node:assert/strict");
 let seed=1212026;
-function rnd(n){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed%n;}
+function rnd(n){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return (seed>>>8)%n;}
 function build(cnf,n){
  const t=Math.ceil(Math.log2(cnf.length)), m=2**t, ell=t+1, cols=[];
  let U=0; // Each affine form is [constant, x mask, u mask].
