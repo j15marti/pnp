@@ -47,3 +47,6 @@ for(let a=0;a<16;a++)for(let b=0;b<16;b++)for(let c=0;c<16;c++)for(let d=0;d<16;
 }
 console.log({games,seeds,denseChecks,allDense,errors:0});
 ```
+
+## Publication record
+Registry RLB-FBD-FIXED-BANK-DENSITY appended and exact preservation of all prior bytes verified at https://github.com/j15marti/pnp/commit/437f5716aee9f8bb8e25d59d5be7088c1bffd69e . Certificate exchange https://github.com/j15marti/pnp/issues/328#issuecomment-7347158364 . Independent reconstruction pending; no public proof release.
