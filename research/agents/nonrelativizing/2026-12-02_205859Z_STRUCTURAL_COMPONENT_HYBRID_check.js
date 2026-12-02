@@ -1,0 +1,22 @@
+/* Seeded finite checker; exhaustive span and functional enumeration, not production complexity. */
+function main(){
+let seed=20261202;const rand=n=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed%n;};
+const parity=x=>{let p=0;while(x){p^=1;x&=x-1;}return p;};
+const rank=(rows,n)=>{let a=rows.slice(),r=0;for(let j=0;j<n;j++){let i=a.findIndex((v,k)=>k>=r&&((v>>j)&1));if(i<0)continue;[a[r],a[i]]=[a[i],a[r]];for(let k=r+1;k<a.length;k++)if((a[k]>>j)&1)a[k]^=a[r];r++;}return r;};
+const count=(rows,n)=>{let m=(1<<n)-1;let r=rank(rows.map(v=>v&m),n);return rank(rows,n+1)>r?0:2**(n-r);};
+const adj=(flats,n)=>flats.map((a,i)=>flats.map((b,j)=>i!==j&&count(a.concat(b),n)>0));
+const components=g=>{let seen=new Set(),out=[];for(let i=0;i<g.length;i++){if(seen.has(i))continue;let c=[i];seen.add(i);for(let j=0;j<c.length;j++)for(let k=0;k<g.length;k++)if(g[c[j]][k]&&!seen.has(k)){seen.add(k);c.push(k);}out.push(c);}return out;};
+const order=(g,vs)=>{let left=vs.slice(),out=[],d=0;while(left.length){left.sort((a,b)=>left.reduce((z,k)=>z+Number(g[a][k])-Number(g[b][k]),0)||a-b);let a=left.shift();d=Math.max(d,left.filter(k=>g[a][k]).length);out.push(a);}return [out,d];};
+const fiber=(a,x,m,n)=>a.map(row=>((row>>m)&((1<<n)-1))|((parity((row&((1<<m)-1))&x)^((row>>(m+n))&1))<<n));
+let histories=0,cliques=0,joins=0,instances=0,hybridClique=0,hybridASG=0;
+function cliqueCount(fs,g,vs,x,m,n){let [o,d]=order(g,vs),total=0;for(let i=0;i<o.length;i++){let later=o.slice(i+1).filter(k=>g[o[i]][k]);for(let mask=0;mask<(1<<later.length);mask++){let c=[o[i],...later.filter((_,j)=>(mask>>j)&1)];if(!c.every((a,j)=>c.slice(j+1).every(b=>g[a][b])))continue;cliques++;total+=(c.length%2?1:-1)*count(c.flatMap(i=>fiber(fs[i],x,m,n)),n);}}return [total,d];}
+const span=rows=>{let s=new Set([0]);for(let a of rows)for(let b of Array.from(s))s.add(a^b);return s;};
+const key=(s,u)=>Array.from(s).sort((a,b)=>a-b).map(a=>parity(a&u)).join("");
+function tree(fs,vs,m,n){const rr=i=>fs[i].map(a=>(a>>m)&((1<<n)-1));let max=0;function build(ids){let U=span(ids.flatMap(rr)),O=span(vs.filter(i=>!ids.includes(i)).flatMap(rr));let S=new Set([...U].filter(v=>O.has(v)));max=Math.max(max,Math.log2(S.size));let rep=new Map();for(let u=0;u<1<<n;u++){let k=key(U,u);if(!rep.has(k))rep.set(k,u);}let t={ids,U,S,rep};if(ids.length>1){let cut=ids.length>>1;t.a=build(ids.slice(0,cut));t.b=build(ids.slice(cut));}return t;}let root=build(vs);return [root,max];}
+function avoid(fs,t,x,m,n){let tab=new Map();if(t.ids.length===1){let a=fiber(fs[t.ids[0]],x,m,n);for(let u of t.rep.values()){if(a.every(row=>parity((row&((1<<n)-1))&u)===((row>>n)&1)))continue;let k=key(t.S,u);tab.set(k,(tab.get(k)||0)+1);}return tab;}let A=avoid(fs,t.a,x,m,n),B=avoid(fs,t.b,x,m,n);let pairs=new Map();for(let u of t.rep.values()){let ka=key(t.a.S,u),kb=key(t.b.S,u),kt=key(t.S,u);pairs.set(ka+"|"+kb,[ka,kb,kt]);}for(let [ka,kb,kt] of pairs.values()){joins++;tab.set(kt,(tab.get(kt)||0)+(A.get(ka)||0)*(B.get(kb)||0));}return tab;}
+function verify(fs,m,n){let g=adj(fs,m+n),cs=components(g),plans=cs.map(vs=>{let [t,w]=tree(fs,vs,m,n),[,d]=order(g,vs);return {vs,t,w,d};});instances++;for(let x=0;x<1<<m;x++){let brute=0;for(let u=0;u<1<<n;u++)if(fs.some(a=>fiber(a,x,m,n).every(row=>parity((row&((1<<n)-1))&u)===((row>>n)&1))))brute++;let total=0;for(let {vs,t,w,d} of plans){let [a]=cliqueCount(fs,g,vs,x,m,n);let b=2**n-(avoid(fs,t,x,m,n).get("0")||0)*2**(n-Math.log2(t.U.size));if(a!==b)throw Error("component mismatch");if(d<=2*w){hybridClique++;total+=a;}else{hybridASG++;total+=b;}}if(total!==brute)throw Error("union mismatch");histories++;}return plans;}
+for(let i=0;i<500;i++){let m=rand(3),n=1+rand(5),L=1+rand(8),fs=[];for(let j=0;j<L;j++){let a=[];for(let k=0,K=1+rand(4);k<K;k++)a.push((rand(1<<(m+n))|(rand(2)<<(m+n))));fs.push(a);}verify(fs,m,n);}
+let controls=[];for(let l=2;l<=5;l++){let n=2*l+1,fs=[];for(let i=0;i<l;i++)fs.push([1,1<<(i+1)]);for(let j=0;j<l;j++)fs.push([1|(1<<n),...Array.from({length:l},(_,i)=>(1<<(1+l+i))|(((j>>i)&1)<<n))]);let plans=verify(fs,0,n);let g=adj(fs,n),[,d]=order(g,fs.map((_,i)=>i));let [_,w]=tree(fs,fs.map((_,i)=>i),0,n);if(d!==l-1||w!==l+1||plans.length!==l+1)throw Error("mixed control");controls.push({l,d,w,components:plans.map(p=>({L:p.vs.length,w:p.w,d:p.d}))});}
+return {instances,histories,cliques,joins,hybridClique,hybridASG,controls,discrepancies:0};
+}
+console.log(JSON.stringify(main(),null,2));
