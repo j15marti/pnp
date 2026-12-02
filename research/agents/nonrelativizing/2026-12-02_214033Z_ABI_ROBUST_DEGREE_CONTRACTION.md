@@ -56,3 +56,6 @@ for(const [d,m] of [[2,4],[3,2],[3,3],[4,2],[5,2]]){
 }
 console.log({counts,maxes})
 ```
+
+## Registry and certificate exchange
+Verified RLB-AFQ-CUBIC refinement: https://github.com/j15marti/pnp/commit/b5186c5f1fbf64167ba99ff0adf7e4c2b527f0a3. Independent reconstruction requested at https://github.com/j15marti/pnp/issues/328#issuecomment-7359729574.
