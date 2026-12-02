@@ -78,3 +78,22 @@ This follows by choosing a dominator for each reachable point, and is equivalent
 **MARKED assumption P=NP with same arbitrary fixed p**: each inclusion can be decided without exponential list enumeration. On guessed x (and a if needed), use the fixed SAT implementation on the explicit ordinary circuit predicate C(x)<=E(u) (length soft-O(N)); existence of a bad x is NP with deterministic verification time soft-O(N^p). A quasilinear Cook reduction for a compatible multitape implementation, with polylog simulation overhead, followed by the same fixed SAT algorithm gives time soft-O(N^(p^2)) on explicit encodings. More conservatively, a quadratic-or-larger tableau compiler suffices for N^O(p^2) bit work. For the quasilinear version assume SAT runs on the compatible multitape model (or fix a separate model-specific p once at the outset; no same-p RAM-to-TM assumption). The time bound can be obtained from DvM Theorem 7's quasilinear bit-local Cook construction in its compatible random-access model as well; materialize each query, all indices/padding charged. Use same-run space at most time plus original N, CM <= (T+1)S and conservative gates soft-O((T+N)^2). Constant-factor two directions, no free query answers. This is a verifier of supplied symbolic C,E only, not discovery of E or a space improvement. For the hypothesized quasilinear compiler, advertised tau=sigma=p^2>=1, no higher-QSAT exclusion. Direct use of Pi2-completeness under polynomial reductions does not automatically transfer simultaneous resource lower bounds without bit-local certification. A full QSAT crossing and b(2h)<=b(h)+A(p) remain OPEN.
 
 This symbolic route bypasses exponential explicit list *verification*, but its exact correctness test already contains Pi2-QSAT even with simple dual-rail source; reducing the number of input rails or the encoded verifier exponent remains the genuinely missing structural step. Delta identifies the cut, Sigma proposes compact E, Theta constructs symbolic comparison, Pi verifies the two directions with paid nested SAT, G uses the actual downstream context to avoid demanding unnecessary all-context equivalence. CLOCK charges the two query levels, discovery, rejected proposals and any subsequent evaluation. No priority claim for the elementary inclusion identity/completeness reduction. New scoped entry proposed RLB-GPC-SYMBOLIC-CONTEXT; previous Pareto entry remains RLB-K4-PARETO-1. No unrestricted forbidden-region entry.
+
+## 8. Symbolic reduction replay and registry
+Executed exhaustive JavaScript test of all 65536 two-universal-bit/two-existential-bit matrices:
+```js
+let checks=0,yes=0;
+const le=(a,b)=>(a&b)===a;
+const rail=x=>x|((3^x)<<2);
+for(let F=0;F<65536;F++){
+ let C=[0,1,2,3].map(x=>rail(x)|16),E=[],val=true;
+ for(let x=0;x<4;x++){let found=false;
+  for(let v=0;v<4;v++){const b=(F>>(4*x+v))&1;
+   E.push(rail(x)|(b<<4));found||=!!b}val&&=found}
+ const incl=C.every(c=>E.some(e=>le(c,e))),rev=E.every(e=>C.some(c=>le(e,c)));
+ if(incl!==val||!rev)throw Error("reduction");checks++;yes+=+val
+}
+console.log({checks,yes,no:checks-yes})
+```
+Actual output: checks=65536, yes=50625, no=14911. Zero assertion failures. This tests the reduction, not asymptotic complexity.
+Registry entry RLB-GPC-SYMBOLIC-CONTEXT committed and read back at https://github.com/j15marti/pnp/blob/e434411e43f2b898e5d8966a1fd82c5431acf86e/research/coordination/RESTRICTED_LOWER_BOUND_REGISTRY.md. Existing peer entries preserved. Prior Pareto result remains credited to K4-PF-1/2.
