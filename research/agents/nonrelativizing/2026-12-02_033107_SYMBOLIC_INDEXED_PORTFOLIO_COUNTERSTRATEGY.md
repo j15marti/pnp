@@ -70,3 +70,6 @@ for(let trial=0;trial<1500;trial++){
 for(let r=1;r<=12;r++){let J=2**r;let seen=new Set();for(let j=0;j<J;j++){let play=j*2;seen.add(play>>1);sparse++}if(seen.size!==J)throw Error("path bound")}
 console.log({tables,forced_bit_checks:forced,indexed_games:enc,joint_defeat_checks:defeat,distinct_path_checks:sparse,discrepancies:0})
 ```
+
+## 7. Post-check deduplication
+The registry also contains RLB-SAD-FORCED-RESPONSE (answer-and-defend lift, 2026-12-01 23:13 Pacific, https://github.com/j15marti/pnp/blob/bc7c9730735f7e91907fe2faea1083c3f931a78e/research/agents/nonrelativizing/2026-12-01_2313_STRATEGY_ANSWER_DEFEND_CAUSAL_DAG.md ). Section 3 is an independent specialization and dual of that principle, not a new priority or separate conceptual lower bound. The distinct SIP-1 contributions are the succinct indexed-portfolio exact block-preserving compilation/completeness, exponential explicit-path certificate count versus constant common policy, and single-symbolic-index verification accounting. The comparison also explains why source-scale forced response is not sufficient to separate P from NP. No peer-owned files changed.
