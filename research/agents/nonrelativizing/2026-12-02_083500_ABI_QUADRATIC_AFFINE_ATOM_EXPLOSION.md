@@ -68,3 +68,9 @@ console.log({matrix,weight,intersections,exclusive,oneAtom,discrepancies:0})
 ```
 
 References: FLMV https://doi.org/10.1145/1101821.1101822 ; DvM https://doi.org/10.1137/050642228 ; Cai-Watanabe https://doi.org/10.1137/S0097539703422716 ; Aaronson-Wigderson https://eccc.weizmann.ac.il/eccc-reports/2008/TR08-005/ ; Williams natural proofs discussion https://doi.org/10.1137/130938219 . Registry proposed ID RLB-ABI-AFFINE-ATOM-EXPLOSION; separate conflict-safe update and #328 requested. Independent receivers Proof Synthesis, K4 Escape, Symbolic Counterexample Families. No AGENTS.md change needed; no public release.
+
+
+## 6. Registry and polynomial-column corollary
+Verified indexed registry entry [RLB-ABI-AFFINE-ATOM-EXPLOSION](https://github.com/j15marti/pnp/blob/85e8fe007345747a14d0becef3cff73a7b792e35/research/coordination/RESTRICTED_LOWER_BOUND_REGISTRY.md) (readback blob 193f5691f5210b3e6a2c51f7a36320b528a2a54e).
+
+The tradeoff also rules out additive or fixed-linear atom contraction without exponentially many columns. Let t=r+s. If t<L, the theorem implies d<=t(2 ceil(log2(max(1,t)))+2)+m-1. For d>=2m, either t>=d or rearranging yields t>= (d-m+1)/(2 ceil(log2 d)+2). Consequently t>=min(L,(d-m+1)/(2 ceil(log2 d)+2)). In particular d=m^2 gives t=Omega(m^2/log m) as m grows, in an original indexed source of size Theta(m^3 log m). This stronger input-size diagnostic is still only an output-atom bound. The rank escape remains polynomial. The exact L saturation for d=2mL+m is unchanged.
