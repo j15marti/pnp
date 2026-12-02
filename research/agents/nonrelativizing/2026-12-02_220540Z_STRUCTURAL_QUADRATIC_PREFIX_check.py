@@ -3,6 +3,7 @@ import random,itertools
 R=random.Random(20261202)
 
 def parity(x): return x.bit_count()&1
+
 def rref(rows,n):
     rows=list(rows); j=0
     for i in range(n):
