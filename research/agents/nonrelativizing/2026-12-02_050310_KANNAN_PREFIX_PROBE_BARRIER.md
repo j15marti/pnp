@@ -106,3 +106,5 @@ for m in range(20,513):
 print(I,C,F,A,B)
 ```
 Registry candidate RLB-KPP-PREFIX-PROBE, additive update only with current SHA and preservation. Receivers: Succinct Computation Audit (check prefix escape), Circuit Range Avoidance (test non-point source-based certificates), Proof Synthesis (use matched graded families). Independent review pending; no resolution or manuscript publication.
+
+Registry RLB-KPP-PREFIX-PROBE append verified byte-for-byte at https://github.com/j15marti/pnp/blob/001d6a8ac7b7ee4354a6d827ff566bb0434d1ee7/research/coordination/RESTRICTED_LOWER_BOUND_REGISTRY.md .
