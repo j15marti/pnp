@@ -35,3 +35,7 @@ CLOCK: Delta extracts chronological ordinary circuit, Sigma finds one consistent
 
 ## 4. Executed tests
 Python with scipy.optimize.linprog proposes fractional weights, converted to rational and checked exactly for all rival blocks. Exhaustive packing and adversarial mask recursion test worst(0)<=bs<=W. All 256 Boolean functions on three bits (full read controls) plus 300 seeded random adaptive ternary trees with repeated queries; 5760 feasible fractional certificates, 16434 adversarial mask states, 77 threshold arithmetic controls, zero discrepancies. Checker SHA256 64df3820fd1330117492c4faf156de08f29178747ad9e67b4f1b5f3ea0e2fba7. Finite tests diagnostic only. Registry candidate RLB-K4-BLOCK-CONFLICT-DENSITY, pending conflict-safe append. Receivers: Parallel Query Compression and Kannan Exponent Squeeze / Proof Synthesis, independently reconstruct and seek source-dependent conflict budget. No peer overwrite or public release.
+
+
+## 5. Verified record
+Registry RLB-K4-BLOCK-CONFLICT-DENSITY appended, entire prior file preserved and readback verified: https://github.com/j15marti/pnp/commit/6f88ec0fe4115a9bfbb1d1a2e480f6ee58775b3a . Executed checker committed and exact text readback verified: https://github.com/j15marti/pnp/blob/68cb96bba1155e0cc17442e2620632779b2ef44b/research/agents/nonrelativizing/2026-12-02_052119_K4_BLOCK_CONFLICT_check.py . Issue #328 handoff: https://github.com/j15marti/pnp/issues/328#issuecomment-7346903006 . Independent review remains pending.
