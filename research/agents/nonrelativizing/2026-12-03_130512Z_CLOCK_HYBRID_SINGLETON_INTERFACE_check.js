@@ -64,3 +64,33 @@ function check(){
   return {fixtures,assignments,localChecks,flagChecks,accepted,hardChecks,discrepancies:0};
 }
 console.log(JSON.stringify(check()));
+
+function checkDirectional(){
+ let seed=0x1375aa;const rand=n=>{seed^=seed<<13;seed^=seed>>>17;seed^=seed<<5;return(seed>>>0)%n};
+ const bit=(x,i)=>(x>>>i)&1, lit=(x,l)=>bit(x,Math.abs(l)-1)===(l>0?1:0);
+ const specs=[{v:[0,1,2],port:[],type:"B"},{v:[0,1,3],port:[0,1]},{v:[2,4],port:[2]}];
+ const tuple=(x,vs)=>vs.reduce((a,v,j)=>a|(bit(x,v)<<j),0);
+ const holds=(c,x)=>c.type==="A"?c.xs.reduce((a,v)=>a^bit(x,v),0)===c.r:c.ls.some(l=>lit(x,l));
+ let fixtures=0,assignments=0,flagChecks=0;
+ for(let t=0;t<240;t++){
+   const modules=specs.map(s=>{const type=s.type||(rand(2)?"A":"B"),cs=Array.from({length:rand(6)},()=>{let g=Array.from({length:rand(3)},()=> (rand(2)?1:-1)*(1+rand(3)));return type==="A"?{type,g,xs:s.v.filter(()=>rand(2)),r:rand(2)}:{type,g,ls:Array.from({length:rand(3)},()=> (rand(2)?1:-1)*(1+s.v[rand(s.v.length)]))}});return {...s,type,cs}});
+   for(let u=0;u<8;u++){
+      const a=modules.map(m=>m.cs.filter(c=>!c.g.some(l=>lit(u,l))));
+      const glob=Array.from({length:32},(_,x)=>x).some(x=>a.every(cs=>cs.every(c=>holds(c,x))));
+      const bad=modules.slice(1).map((m,i)=>Array.from({length:1<<m.port.length},(_,j)=>!Array.from({length:32},(_,x)=>x).some(x=>tuple(x,m.port)===j&&a[i+1].every(c=>holds(c,x)))));
+      let certified=false;
+      for(let f=0;f<64;f++){
+        let okay=true;
+        for(let j=0;j<4;j++)if(bit(f,j)&&!bad[0][j])okay=false;
+        for(let j=0;j<2;j++)if(bit(f,4+j)&&!bad[1][j])okay=false;
+        let rootBad=!Array.from({length:32},(_,x)=>x).some(x=>a[0].every(c=>holds(c,x))&&!bit(f,tuple(x,[0,1]))&&!bit(f,4+bit(x,2)));
+        if(okay&&rootBad){if(glob)throw Error("unsound");certified=true}
+        flagChecks++;
+      }
+      if(certified===glob)throw Error("incomplete");
+      assignments++;
+   }fixtures++;
+ }
+ return {fixtures,assignments,flagChecks,discrepancies:0};
+}
+console.log(JSON.stringify(checkDirectional()));
