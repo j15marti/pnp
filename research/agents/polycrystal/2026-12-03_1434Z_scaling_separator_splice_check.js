@@ -1,0 +1,12 @@
+function check(){
+let seed=6120314;const rnd=n=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return (seed>>>8)%n}; const assert=(x,m)=>{if(!x)throw Error(m)};
+let binary=0,graphs=0,pairs=0,maxd=0,convex=0,convexpairs=0;
+for(let a=-2;a<=2;a++)for(let b=-2;b<=2;b++)for(let c=-2;c<=2;c++)for(let d=-2;d<=2;d++){let orig=[a,b,c,d],A=a,B=b,C=c,D=d,delta=A-B-C+D,flip=delta<0;if(flip){[A,B,C,D]=[B,A,D,C];delta=-delta}for(let x=0;x<2;x++)for(let y=0;y<2;y++){let z=y^Number(flip);assert(A+(C-A)*x+(B-A)*z+delta*x*z===orig[2*x+y],"binary");binary++}}
+const pop=x=>{let c=0;while(x){x&=x-1;c++}return c};
+function audit(P){let v=[...P],p=0;for(let i=0;i<v.length;i++)for(let j=i+1;j<v.length;j++){let D=v[i]^v[j],d=pop(D),S=new Set(v.filter(z=>(z&~D)===(v[i]&~D)).map(z=>z&D));assert(S.size>=2**Math.ceil(d/2),"splice");p++;maxd=Math.max(maxd,d)}return p}
+for(let trial=0;trial<500;trial++){let n=2+rnd(7),E=Array.from({length:n},()=>[]),mandatory=0;for(let i=0;i<n;i++){if(rnd(5)===0)mandatory|=1<<i;for(let j=0;j<i;j++)if(rnd(3)){let w=rnd(5)-2;E[i].push([j,w]);E[j].push([i,w])}}let best=Infinity,P=new Set();function rec(left,covered,cost){if(!left){if(cost<best){best=cost;P.clear()}if(cost===best)P.add(covered&~mandatory);return}let u=31-Math.clz32(left&-left),r=left^(1<<u);if(!(mandatory>>u&1))rec(r,covered,cost);for(let [v,w] of E[u])if(r>>v&1)rec(r^(1<<v),covered|(1<<u)|(1<<v),cost+w)}rec((1<<n)-1,0,0);if(P.size){graphs++;pairs+=audit(P)}}
+for(let trial=0;trial<300;trial++){let b=3+rnd(4),n=b+2,avail=Array.from({length:n},(_,v)=>v).concat([b,b+1]),F=[];while(avail.length){let c=[],d=1+rnd(Math.min(4,new Set(avail).size));while(c.length<d){let v=avail[rnd(avail.length)];if(c.some(t=>t[0]===v))continue;c.push([v,rnd(2)]);avail.splice(avail.indexOf(v),1)}let inc=c.map(()=>rnd(5)-2).sort((a,b)=>a-b),f=[0];for(let x of inc)f.push(f.at(-1)+x);F.push([c,f])}let best=Infinity,P=new Set();for(let x=0;x<(1<<n);x++){let e=F.reduce((s,[c,f])=>s+f[c.reduce((k,[v,q])=>k+((x>>v&1)^q),0)],0);if(e<best){best=e;P.clear()}if(e===best)P.add(x&((1<<b)-1))}convex++;convexpairs+=audit(P)}
+for(let d=1;d<=12;d++){let P=new Set();for(let x=0;x<1<<d;x++){let ok=true;for(let i=0;i+1<d;i+=2)if((x>>i&1)!==(x>>(i+1)&1))ok=false;if(ok)P.add(x)}assert(P.size===2**Math.ceil(d/2),"sharpness")}
+return {seed:6120314,binary,graphs,pairs,convex,convexpairs,maxd,sharpness_cases:12}
+}
+console.log(JSON.stringify(check(),null,2));
