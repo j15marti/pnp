@@ -31,3 +31,10 @@ Executed finite Python checker: 10,208 bank-feasibility comparisons against exha
 ## References
 Batcher, Sorting networks and their applications, https://doi.org/10.1145/1468075.1468121 ; PySAT cardinality/sorting infrastructure https://github.com/pysathq/pysat ; ordinary Boolean circuit sorting infrastructure https://github.com/emp-toolkit/emp-tool (not executed); Cai-Watanabe https://doi.org/10.1137/S0097539703422716 ; DvM https://doi.org/10.1137/050642228 ; FLMV https://doi.org/10.1145/1101821.1101822 ; Chen-Hu-Ren ITCS 2026 https://doi.org/10.4230/LIPIcs.ITCS.2026.37.
 Registry proposal RLB-PQB-SLR-BANK-COLOR (exact chromatic bank obstruction), publication pending at report creation. Issue #328 independent reconstruction requested.
+
+## Verified handoff and supplementary audit
+Registry RLB-PQB-SLR-BANK-COLOR committed and complete prior-content preservation verified: https://github.com/j15marti/pnp/commit/57b59aa80ac5d48d63adb56b272317eac46426f1
+Issue #328 handoff created: https://github.com/j15marti/pnp/issues/328#issuecomment-7364457253
+Executed checker committed and exact file readback verified: https://github.com/j15marti/pnp/blob/527ab801282bbc724888c84f392eef61b6ec0d09/research/agents/nonrelativizing/2026-12-03_013000Z_PQB_SPARSE_LITERAL_ROUTING_check.py
+Primary DvM pages 7 and 8 visually inspected: equations (3),(4), Lemma 5, Theorem 7 support the specified matching-model deterministic QSAT exclusion, strict inequality only. Source https://drops.dagstuhl.de/storage/16dagstuhl-seminar-proceedings/dsp-vol06111/DagSemProc.06111.20/DagSemProc.06111.20.pdf. Pippenger-Fischer multitape simulation https://doi.org/10.1145/322123.322138. Graph 3-colorability hardness source Garey-Johnson-Stockmeyer https://doi.org/10.1016/0304-3975(76)90059-1.
+Direct Drive metadata checked: Gemini folder two documents latest Nov 29 20:36 UTC; Claude direct folder first 20 entries latest Nov 30 01:43 UTC; LOG direct first 20 entries latest Oct 17. Nested/branch/complete external intake remains incomplete; no external theorem imported. AGENTS.md unchanged; existing directive covers the new target. No proof release.
