@@ -1,0 +1,76 @@
+# PGC-ALT-1 | Partial gate justification certificates: exponent-independent polarity squeeze
+2026-12-03 10:12 UTC | Alternation Trading Audit | PROVED WITH SCOPE (local verifier and representation obstruction); CONDITIONAL specialization to a hypothetical polynomial QSAT solver. P vs NP OPEN. Receiver: Proof Synthesis, FLMV Resource Compiler, Kannan Exponent Squeeze, Structural Gate Contraction. Independent reconstruction requested. Native instance IDs N/A; no balanced-SAT transfer. Related but distinct: NWS-1 (nondeterministic assignment decoders), LTC-1 (full rejecting tableau on succinct original input), IWB-1 (indexed first-winning-move banks). This result permits genuinely partial decision-only gate justifications, uses original explicit QSAT length, and pays no SAT call in its alternating verification.
+
+## 1. Local ordinary Boolean gate source
+Fix k>=2. Let A_k be any one fixed correct uniform polynomial-time deterministic decider for explicit existential-first QSAT_k, in a standard polynomially equivalent bit-cost machine model. Its existence is conditional on ordinary P=NP, which implies PH=P, but the theorem below is an implication for each such A_k, not an inference of its exponent from the SAT exponent p. Fix A_k and all clocks before input. Under marked P=NP fix ordinary SAT A with O(Q^p), arbitrary p>=1; no numerical bound on A_k is assumed or derived. h is independent ordinary circuit hardness, not k.
+
+Normalize A_k to a fixed single-tape deterministic machine at polynomial overhead, with fixed polynomial clock T=N^C, constant finite alphabet and local head/state annotation. On halting, arrange a return to the origin and write the output bit there; pad with a stable halting configuration, increasing the public polynomial clock if needed. The local radius-one simulation gives an ordinary bounded-fanin acyclic Boolean circuit G_N computing A_k on N raw input bits. It can be indexed by time, cell, and constant local gate number, with all address widths O(log N), O(T^2+N) gates and a fixed known designated output. For each selected address the gate type, predecessors and input-bit address are computable uniformly in polylog N time, including arithmetic/guards. Initial gates read one addressed raw input bit or a constant. Invalid addresses are rejected as marks. The large circuit is NOT constructed or stored by the verifier. If an implementation materializes it, charge all its gates/encoding/time; here only local gate records are generated. Source input is read-only random access, with every requested bit and address charged. This is a concrete ordinary Boolean source, not an arbitrary unverified claimed circuit or an opaque oracle. Other explicit local DAGs with the same hypotheses are allowed.
+
+## 2. Partial inductive gate certificates
+For a given fixed input F and requested output bit b*, a candidate bounded-fanin ordinary circuit C(g,b,z) has complete encoded length B>=1, address g, value rail b in {0,1}, and r auxiliary bits z. B includes every relevant auxiliary/input port, wiring, gate records, source constants and any auxiliary selector data. Define mark(g,b) iff exists z C(g,b,z)=1. A certificate need NOT mark every gate and has no compulsory totality or full satisfying assignment. Require:
+- output mark(out,b*) exists;
+- every marked input/constant gate has the correct value;
+- every marked internal gate g with value b has a support: choose a subset of its <=2 input positions, assign each chosen predecessor a marked value, and require the gate truth table to output b for EVERY completion of the unchosen inputs. Repeated wires cause no issue; one can require consistent chosen values. Empty support allowed if the gate is constant.
+- all marked addresses are legal.
+
+Soundness by topological induction: marked source facts are correct; assuming all marked predecessor facts are correct, the actual predecessor values complete the chosen support, so the marked output value is correct. Thus even exclusivity follows, without global totality; no marked gate can have both values. Root mark implies the true decision. Completeness at unrestricted size: mark exactly the actual value of every gate; select all predecessors for every mark. Such a finite circuit exists (e.g. explicit table). No compactness or cheap discovery implied. A cyclic dependency system would invalidate induction (a self-copy gate could circularly justify either label); use the trusted acyclic source only. Merely requiring SOME compatible completion is unsound; e.g. unmarked inputs to AND with actual values 0,0 could falsely justify output 1.
+
+Decision-only escape: a circuit whose output is AND(constant 0,H), with arbitrary huge H, has a certificate marking just the zero input and output zero; addressing those two gates costs polylog N encoded bits. No gate values of H required. This is strictly more permissive than compulsory full-trace representation; not a general algorithm for acquiring short certificates.
+
+## 3. Charged alternating verifier, exact polarity
+Existentially guess C and z_out proving the requested root mark. Universally choose g,b,z (all address and witness bits charged). If C(g,b,z)=0 accept that challenge. If it is 1 require legal g; at sources directly check the input value. At internal gates existentially select a support mask, its bits and at most two witness strings z_i proving each selected predecessor mark; verify their C evaluations and the constant-size forcing truth table. This is exactly
+  exists C,z_out forall g,b,z exists support,witnesses : local-check.
+The initial output check is independent of the challenge. All malformed candidates/timeouts reject, and all universal bitstrings are handled, including illegal g (if marked, reject; otherwise accept). The support only depends on the already selected mark, not a future challenge. The entire verifier is Sigma_3 with worst-case branch time soft-O(B+log N) in the bit-cost random-access model, since only constantly many topologically encoded C evaluations and one source-record generation occur. Evaluate gates in topological order with charged logarithmic-address work RAM; alternatively on sequential work tapes, include correct gate-value traces for existential evaluations and universally challenged gate-value traces for universal-block evaluations, accept inconsistent universal traces, and check wire routing by sorting a linear number of addressed records in soft-linear time. This retains the same blocks. In the deterministic r=0 case, the support can be found by enumerating the constant possible masks/values and directly checking both predecessor rails. Then only two blocks (exists C forall g,b) are required. More generally if B*2^r is small, explicitly enumerate all witness strings into one ordinary deterministic mark circuit (full encoded cost soft-O(B*2^r)), and use the two-block verifier. Do not expand if over public cutoff. This is an upper-bound comparison of two exact verifiers, not independent resource minima.
+
+T3=soft-O(B+log N), T2=soft-O(B*2^r+log N). Guess sizes and selected local routing paid. Same run S_work<=soft-O(T), CM_work<=O((T+1)(S_work+1)); if resident original source charged, add N and its lifetime to both. C and its explicit expansions count as ordinary gates/encoding; the total deterministic evaluation of the entire alternating game is NOT bounded by these branch times. No SAT algorithm is called in either route. No assumed cheap proof acquisition: existential writing is charged; deterministic discovery, if demanded, is additional work.
+
+## 4. Opposite-polarity hierarchy obstruction in original explicit N
+Primary source: Diehl and van Melkebeek, https://doi.org/10.4230/DagSemProc.06111.20, pp.7-9, Lemma 5 and proof of Theorem 7 (visually checked). For every fixed k, choose L in Sigma_kTIME[n] outside Pi_kTIME[n/log n] (rounded time-constructible bound; Lemma 5). Theorem 7 proof gives the indexed quasilinear QSAT_k reduction F_x with original explicit length N<=n polylog n, truth(F_x)=L(x), each requested encoded bit computable in polylog n time using random access to x. Use the published final-matrix polarity, and regular dummy padding if needed so N>=n; no complete formula is produced in the simulation. Source x itself is not scanned or copied; bit-local reduction costs are charged for each access. Consequently this transfer applies also to our alternating local verifier: computing selected initial-gate input bits of G_N(F_x) adds only polylog n overhead. For each fixed epsilon in (0,1), a cap B<=N^(1-epsilon) for the three-block route, or B*2^r<=N^(1-epsilon) for the two-block route, gives branch time n^(1-epsilon+o(1))=o(n/log n), with public rounded clocks and polynomial-log slack.
+
+False side: if every sufficiently large false F_x had such a certificate for output 0, guess and verify it; on true inputs no such cert can succeed by induction. This places complement(L) in Sigma_jTIME[o(n/log n)] for j=3 or 2, hence L in Pi_kTIME[n/log n] whenever j<=k, contradiction. Any finitely many exceptional x can be hardwired via bounded-size tests; use fixed n padding to ensure lengths tend to infinity.
+True side: similarly a certificate for output 1 puts L in Sigma_jTIME[o(n/log n)], which embeds in Pi_{j+1}TIME by prepending a dummy universal block, hence in Pi_kTIME[n/log n] whenever j+1<=k. Contradiction.
+Therefore for each fixed k,A_k and epsilon there are infinitely many false formulas violating the indicated bound if j<=k, and infinitely many true formulas violating it if j<k, from the same L/reduction family (different subsequences). If both routes apply on a side, the stronger three-block lower bound rules out both; one can also take a union of sound admitted verification routes within a given block cap. These are strict polynomial exponent exclusions, not an Omega(N) endpoint constant claim.
+
+Let B=N^(d+o(1)) and r<=(c+o(1))*log2 N. Necessary uniform-coverage floors:
+- k=2: false side d+c>=1; no claim on true side here.
+- k=3: false side d>=1, true side d+c>=1.
+- k>=4: both sides d>=1, independent of the hypothetical SAT exponent p, even with arbitrary auxiliary length included in B.
+For r=0, both sides d>=1 at k>=3; false side d>=1 at k=2. For example k=4,d=.8, any r: an all-input certificate cap would imply impossible opposite-polarity sublinear hierarchy simulation. This is a proved representation coverage exclusion conditional on a correct local A_k source. It does not assert arbitrary QSAT algorithms need superpolynomial time or all proof systems require large proofs. In contrast with NWS-1, this uses higher QSAT depth and keeps the local verifier alternating, not deterministic repeated SAT reductions. Original explicit N is not the succinct input size used by LTC-1. For k=1 the above alternation fit does not yield a threshold.
+
+## 5. Closure attempt / barrier audit
+Marked assumption P=NP supplies polynomial A_k at each fixed k but does not give B sublinear for either sign, even though local gate topology is explicit and output-only certificates can be much smaller than full traces on particular inputs. A derivation of universal d<1 for k>=4 from the actual fixed SAT code would now directly contradict Lemma 5. First OPEN: such a derivation, or an alternative proof architecture not requiring universal partial inductive gate facts. The ordinary gate-level proof does not automatically extend to opaque oracle gates with exponentially many possible dependencies; this identifies a source-sensitive interface but does not prove a nonrelativizing/nonalgebrizing separation. No largeness/constructivity/usefulness natural-proofs claim. No actual ordinary FLMV/DvM time-space cap crossing, no b(2h)<=b(h)+O_p(1) recurrence, no ETH/SETH or counting-collapse premise. Distinguish certificate lower bound from machine T/S/CM and independent h. Verified restricted negative controls do not resolve P vs NP.
+
+## 6. Executed exhaustive small checker (JS)
+All 16 binary Boolean functions, 4 input pairs and all 4096 relations over 3 gates, 2 value rails, 2 witnesses. 262144 relation checks, 3352 valid partial relations, 0 soundness/projection discrepancies, 10752 false-output admissions under the weakened compatible-completion test, 0 full-proof failures and 24 valid relations marking the true output but neither input. This is finite logic checking, not an end-to-end machine or asymptotic test.
+```js
+const counts={relations:0,valid:0,soundnessFailures:0,projectionDisagreements:0,weakFalseAdmissions:0,fullProofFailures:0,partialProofEscapes:0};
+for(let f=0;f<16;f++) for(let x=0;x<4;x++){
+ const actual=[x&1,(x>>1)&1,(f>>x)&1];
+ for(let mask=0;mask<4096;mask++){
+  const rel=(g,b,z)=>!!(mask&(1<<(4*g+2*b+z)));
+  const mark=(g,b)=>rel(g,b,0)||rel(g,b,1);
+  const forced=(b,u,v)=>[0,1,2,3].every(a=>(u!==2&&(a&1)!==u)||(v!==2&&((a>>1)&1)!==v)||((f>>a)&1)===b);
+  const supports=(b,weak=false)=>[0,1,2].some(u=>[0,1,2].some(v=>{
+   if((u!==2&&!mark(0,u))||(v!==2&&!mark(1,v)))return false;
+   if(!weak)return forced(b,u,v);
+   return [0,1,2,3].some(a=>(u===2||(a&1)===u)&&(v===2||((a>>1)&1)===v)&&((f>>a)&1)===b);
+  }));
+  const check=(g,b,weak=false)=>g<2?actual[g]===b:supports(b,weak);
+  const direct=[0,1,2].every(g=>[0,1].every(b=>!mark(g,b)||check(g,b)));
+  const expanded=[0,1,2].every(g=>[0,1].every(b=>[0,1].every(z=>!rel(g,b,z)||check(g,b))));
+  const weak=[0,1,2].every(g=>[0,1].every(b=>!mark(g,b)||check(g,b,true)));
+  counts.relations++;
+  counts.projectionDisagreements+=+(direct!==expanded);
+  if(direct){counts.valid++;counts.soundnessFailures+=+[0,1,2].some(g=>mark(g,1-actual[g]));}
+  counts.weakFalseAdmissions+=+(weak&&mark(2,1-actual[2]));
+  if(direct&&mark(2,actual[2])&&!mark(0,actual[0])&&!mark(1,actual[1]))counts.partialProofEscapes++;
+ }
+ const markFull=(g,b)=>actual[g]===b;
+ const supportFull=[0,1,2,3].every(a=>((a&1)!==actual[0])||(((a>>1)&1)!==actual[1])||((f>>a)&1)===actual[2]);
+ counts.fullProofFailures+=+(!markFull(2,actual[2])||!supportFull);
+}
+console.log(counts);
+```
+
+## 7. Intake and handoff
+Read AGENTS.md, research/coordination/CURRENT_HANDOFF.md, prior NWS-1, relevant registry entries including LTC-1, peer IWB-1 (8b1844aefd2369ce30e0c554dbcc4a7ac017df7f), TCQ-1 (73c02a9713c81c9b208c53834c5e9bfa421cc736); no peer result imported as premise. Literature: DvM pp7-9 above; Williams witness verification https://doi.org/10.1137/10080703X; Cai-Watanabe fixed-h language https://doi.org/10.1137/S0097539703422716 (h-dependent runtime); FLMV https://doi.org/10.1145/1101821.1101822. Public repository reference https://github.com/berkeley-abc/abc (logic synthesis/formal verification; no build or claim of compact proof coverage). Direct Gemini/Claude/LOG Drive listings inspected, no fresh relevant documents in inspected entries; nested/paginated and Claude branch intake incomplete. Native benchmark replay not conducted because theorem uses ordinary QSAT local source and no faithful native adapter was established. Issue #328 confirmed 2500 comments, no destructive replacement. Role log is certificate handoff. Registry proposed ID RLB-PGC-ALT-PARTIAL-JUSTIFICATION (distinct extension beyond full trace); update separately preserving peer edits. No AGENTS.md changes needed unless coordinator elects to assign review. Do not publish a resolution.
