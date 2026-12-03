@@ -42,3 +42,5 @@ Additional checker: [interpolation density](https://github.com/j15marti/pnp/blob
 
 ## 8. Registry receipt
 The main IWC-1 indexed-canonical evidence was added under RLB-K4-SEEDED-INTERVAL, RLB-K4-SEED-HARDNESS-EXPONENT and RLB-SIQ-SHARED-INDEX at [04883f85](https://github.com/j15marti/pnp/commit/04883f8503135bb55462b789c16e9f0040a9b87f); exact readback and full previous-content preservation verified. Section 7's interpolation extension requires its own additive receipt. Issue #328 verified at 2500 comments; no write attempted after prior rejection. No peer files or global directives altered.
+
+Dense-fiber extension registered as [RLB-IWC-DENSE-FIBERS](https://github.com/j15marti/pnp/commit/6061aad21ea912235541ff1c392a04ce85642ae5); committed registry readback exact, prior full text preserved. Both checkers executed; no new external proof imported. All first OPEN implications unchanged.
