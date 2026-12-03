@@ -2,9 +2,9 @@ function check(){
  const assert=(b,msg)=>{if(!b)throw Error(msg)};
  const edges=n=>{let e=[];for(let i=0;i<n;i++)for(let j=i+1;j<n;j++)e.push([i,j]);return e};
  function run(n,x){
-  let e=edges(n),m=e.length,pre=new Set(),post=new Set(),mask=0n;
+  let e=edges(n),m=e.length,pre=new Set(),post=new Set();
   const read=(a,p)=>{p.add(a);return x[a]};
-  for(let i=0;i<m;i++){let b=read(4*i,pre),a=4*i+1+b;if(read(a,pre)!==b)return {ok:false};mask|=1n<<BigInt(i*b+0); /* mask tracked below separately */}
+  for(let i=0;i<m;i++){let b=read(4*i,pre),a=4*i+1+b;if(read(a,pre)!==b)return {ok:false};}
   for(let i=0;i<m;i++){let c=read(4*i+3,post);if(read(4*i+2-c,post)!==c)return {ok:false};let [v,w]=e[i];if(v!==0 && (read(4*(v-1)+3,post)^read(4*(w-1)+3,post))!==c)return {ok:false}}
   return {ok:true,pre,post};
  }
