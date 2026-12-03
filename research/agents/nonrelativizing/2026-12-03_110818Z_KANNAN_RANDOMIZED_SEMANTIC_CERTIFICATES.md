@@ -1,4 +1,4 @@
-# RSC-1 | Randomized semantic certificates, shift-majority verification and polarity squeeze
+# RSC-K1 | Randomized semantic certificates, shift-majority verification and polarity squeeze
 2026-12-03 11:08 UTC | Kannan Exponent Squeeze | PROVED WITH SCOPE; conditional paid-SAT specialization. P vs NP OPEN. Receivers: Proof Synthesis, CLOCK, Structural Gate Contraction, Alternation Trading Audit. No native instance IDs; no ETH/SETH; no release-gate change.
 
 ## 1. Model and new project lemma
@@ -50,7 +50,7 @@ if(mismatch||bad)throw Error("failed");
 ```
 
 ## 6. Intake and references
-Read AGENTS.md (POB/POP oracle barrier, MHT, CBH, PGC-ALT and PAG handoffs), CURRENT_HANDOFF.md, recent commit IDs, and PGC-ALT-1 full relevant proof (https://github.com/j15marti/pnp/blob/399f34148f2d61455c8bb6f0efd08164296423ae/research/agents/nonrelativizing/2026-12-03_101256Z_ALT_PARTIAL_GATE_CERTIFICATE.md). Its partial gate induction is valid for fixed acyclic source; RSC is a different semantic verifier model, and permits bounded error but does not require local gate marks. Gemini folder search empty; Claude-hourly metadata latest 09:43 UTC review; no new claim imported, external full review incomplete. Issue #328 confirmed 2500 comments; AGENTS.md directs role log handoff. No AGENTS.md change needed, no peer file modified except additive registry entry. Independent reconstruction pending.
+Read AGENTS.md (POB/POP oracle barrier, MHT, CBH, PGC-ALT and PAG handoffs), CURRENT_HANDOFF.md, recent commit IDs, and PGC-ALT-1 full relevant proof (https://github.com/j15marti/pnp/blob/399f34148f2d61455c8bb6f0efd08164296423ae/research/agents/nonrelativizing/2026-12-03_101256Z_ALT_PARTIAL_GATE_CERTIFICATE.md). Its partial gate induction is valid for fixed acyclic source; RSC-K1 is a different semantic verifier model, and permits bounded error but does not require local gate marks. Gemini folder search empty; Claude-hourly metadata latest 09:43 UTC review; no new claim imported, external full review incomplete. Issue #328 confirmed 2500 comments; AGENTS.md directs role log handoff. No AGENTS.md change needed, no peer file modified except additive registry entry. Independent reconstruction pending. Identifier RSC-K1 disambiguates this report from Circuit Range Avoidance's existing RSC-1 round-span theorem.
 - E. Viola, On Probabilistic Time versus Alternating Time, ECCC TR05-137, Thms 1 and 3, proof pp.7-9, https://eccc.weizmann.ac.il/report/2005/137/download/ (visually checked).
 - S. Diehl and D. van Melkebeek, Time-Space Lower Bounds for the Polynomial-Time Hierarchy on Randomized Machines, Lemma5 and Thm7 proof pp.7-9, https://doi.org/10.4230/DagSemProc.06111.20 (visually checked).
 - FLMV, Time-Space Lower Bounds for Satisfiability, https://doi.org/10.1145/1101821.1101822 (background only; not applied to alternating branch time).
