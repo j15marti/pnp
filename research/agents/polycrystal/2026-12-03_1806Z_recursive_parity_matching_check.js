@@ -1,7 +1,7 @@
 'use strict';
 function checker(){
   const assert=(x,s)=>{if(!x)throw Error(s)}
-  let seed=20261203,rand=n=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed%n}
+  let seed=20261203,rand=n=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return Math.floor(seed/4294967296*n)}
   const bit=i=>1n<<BigInt(i),par=x=>{let p=0;while(x){x&=x-1n;p^=1}return p}
   const xorRank=xs=>{let b=[];for(let x of xs){for(let y of b)if((x^y)<x)x^=y;if(x){b.push(x);b.sort((a,c)=>a>c?-1:1)}}return b.length}
   const span=xs=>{let a=new Set([0n]);for(let x of xs)for(let y of [...a])a.add(x^y);return a}
@@ -52,7 +52,7 @@ function checker(){
     assert(mate.every(x=>x>=0),"unmatched");return mate
   }
   let stats={native:0,admitted0:0,admitted1:0,rejected:0,assignmentChecks:0,gadgetWitnesses:0,relaxedSelections:0,wrongParitySelections:0,abstractMatrices:0,rankOneComponentChecks:0}
-  for(let rep=0;rep<180;rep++){
+  for(let rep=0;rep<240;rep++){
     let n=3+rand(4),m=1+rand(4),F=[]
     for(let j=0;j<m;j++){let v=[];while(v.length<3){let x=rand(n);if(!v.includes(x))v.push(x)}F.push(v.map(x=>[x,rand(2)]))}
     let D=build(F,n),P=discover(D.cols,D.rhs);stats.native++
@@ -66,7 +66,7 @@ function checker(){
         stats.relaxedSelections++;let mat=witness(G,chosen);stats.gadgetWitnesses++
         assert(G.links.every(([a,b],i)=>(mat[a]===b)===chosen.includes(i)),"extract")
         if(syn!==P.rhs){stats.wrongParitySelections++;assert(orig!==D.rhs,"bad parity");return}
-        assert(orig===D.rhs,"reconciliation");fromMatch=true;return
+        assert(orig===D.rhs,"reconciliation");let x=Array(n+1+F.length).fill(-1);x[D.g]=1;for(let root of [D.g,...x.keys()]){if(x[root]<0)x[root]=0;let todo=[root];for(let k=0;k<todo.length;k++){let v=todo[k];for(let e=0;e<D.edges.length;e++){let [a,b,p]=D.edges[e];if(a!==v&&b!==v)continue;let w=a===v?b:a, val=x[v]^p^Number(chosen.includes(e));if(x[w]<0){x[w]=val;todo.push(w)}else assert(x[w]===val,"cycle lift")}}}assert(F.every(C=>C.some(([v,s])=>(x[v]^s)===0)),"source lift");fromMatch=true;return
       }
       for(let j=0;j<3;j++){let e=3*i+j;rec(i+1,[...chosen,e],syn^P.cols[e],orig^D.cols[e])}
     }
