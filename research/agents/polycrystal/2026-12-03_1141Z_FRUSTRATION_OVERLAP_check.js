@@ -11,3 +11,16 @@ function overlapTest(){
  return {controls,unsatDerived,comparisons,strict}
 }
 console.log(JSON.stringify(overlapTest(),null,2));
+
+function minimalControl(){
+ const F=[[-1,2,3],[-1,-2,-4],[1,3,-4],[-1,2,-3],[-1,-2,4],[2,3,4],[1,-3,-4],[-2,3,4],[1,-3,4]];
+ const P=[];for(let i=0;i<F.length;i++)for(let j=i+1;j<F.length;j++)if(F[i].every((l,k)=>Math.abs(l)===Math.abs(F[j][k]))&&F[i].filter((l,k)=>l!==F[j][k]).length===1)P.push([i,j,F[i].filter((l,k)=>l===F[j][k])]);
+ const fail=()=>{throw Error("minimal control")},v=(c,x)=>+!c.some(l=>(((x>>(Math.abs(l)-1))&1)^(l<0?1:0))),E=(x)=>F.reduce((s,c)=>s+v(c,x),0);
+ if(P.length!==5||Math.min(...Array.from({length:16},(_,x)=>E(x)))!==1)fail();
+ let disjoint=0,max=0,maxCount=0;
+ for(let mask=0;mask<32;mask++){const L=P.filter((_,i)=>(mask>>i)&1),ids=L.flatMap(p=>p.slice(0,2));if(new Set(ids).size!==ids.length)continue;disjoint++;if(L.length>max){max=L.length;maxCount=0}if(L.length===max)maxCount++;if(!Array.from({length:16},(_,x)=>x).some(x=>L.every(p=>v(p[2],x)===0)))fail()}
+ for(let x=0;x<16;x++){const b=P.reduce((s,p)=>s+v(p[2],x),0);if(b<1||b>2*E(x))fail()}
+ if(max!==4||maxCount!==2||E(4)!==1)fail();
+ return {clauses:F.length,derived:P.length,disjointSubsets:disjoint,maximumMatchingSize:max,maximumMatchings:maxCount,trueMinimum:1,capacityBound:"1/2",assignmentMask:4}
+}
+console.log(JSON.stringify(minimalControl(),null,2));
