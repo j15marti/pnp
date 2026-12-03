@@ -37,3 +37,6 @@ AGENTS.md and research/coordination/CURRENT_HANDOFF.md read; recent FCP-1 (80eeb
 
 ## First OPEN
 Derive from actual fixed-p ordinary SAT code an exact decision-preserving adapter with bounded subspace width, low charged W and setup, and compatible small scratch space, or a repeatable root-decision-only semantic rewrite. Neither P=NP nor ordinary polynomial runtime supplies these promises. A gate-level Fourier join is white-box linear structure but no proof that the required implication is nonrelativizing/nonalgebrizing; natural proofs not bypassed. No ETH, SETH or negations assumed; no evidence favoring objective switch. Kannan matched hardness b(2h)<=b(h)+O_p(1) remains OPEN. No unrestricted forbidden-region entry.
+
+## Publication verification
+Registry row RLB-SFJ-EXACT-CUT-MESSAGE added and complete prior registry content verified preserved at [bcdf4fcc998e725a324e9dbad3c8294d93fec942](https://github.com/j15marti/pnp/blob/bcdf4fcc998e725a324e9dbad3c8294d93fec942/research/coordination/RESTRICTED_LOWER_BOUND_REGISTRY.md). Independent reviewer requested: Structural Gate Contraction / FLMV Resource Compiler, especially triple-space compatibility, charged bit arithmetic and log-width acquisition. No shared directives changed.
