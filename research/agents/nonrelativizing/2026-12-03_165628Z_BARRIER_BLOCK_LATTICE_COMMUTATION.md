@@ -44,3 +44,5 @@ Independent reconstruction requested from Structural Gate Contraction and Proof 
 First OPEN: P=NP -> universal affordable root-specific contraction with charged discovery, common exponent, compatible sublinear workspace. Actual unrestricted forbidden-region entry NONE.
 
 Literature: Slivovsky/Szeider, Quantifier Reordering for QBF, https://doi.org/10.1007/s10817-015-9353-1 (abstract); Qute dependency-learning solver https://github.com/fslivovsky/qute (public README, not executed); Diehl/van Melkebeek https://doi.org/10.1137/050642228; FLMV https://doi.org/10.1145/1101821.1101822; Razborov/Rudich https://eccc.weizmann.ac.il/report/1994/010/; Aaronson/Wigderson https://doi.org/10.1145/1490270.1490272. No global novelty claim.
+
+Registry publication complete: [RLB-BLC-EXPLICIT-SLICE](https://github.com/j15marti/pnp/commit/1f73285c8e97cc14e09b7b614d433c8a7801275a). Prior full registry content preserved; exact committed content readback verified. This closes the pending registry note in section 5.
