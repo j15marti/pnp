@@ -76,6 +76,29 @@ function checker(){
   for(let rep=0;rep<300;rep++){let k=1+rand(7),C=Array.from({length:1+rand(7)},()=>[BigInt(rand(1<<k)),BigInt(rand(1<<k))]);let a=C.reduce((s,c)=>s^c[0],0n),D=C.map(c=>c[0]^c[1]);let possible=new Set([0n]);for(let c of C){let next=new Set();for(let x of possible)for(let y of c)next.add(x^y);possible=next}let q=span(D);assert(possible.size===q.size&&[...possible].every(x=>q.has(x^a)),"affine combination");stats.rankOneComponentChecks++}
   // K4's three perfect matchings: labels 00, 01, 10, but not 11.
   assert(span([1n,2n]).size===4,"rank two counterexample")
+  
+  // Independently enumerate the three K4 matchings, then compute syndrome
+  // feasibility by matching-label DP, without consulting the coloring solver.
+  function k4Labels(labels){
+    const match=(vs)=>{if(!vs.length)return [0n];let a=vs[0],out=[];for(let j=1;j<vs.length;j++){let b=vs[j],key=Math.min(a,b)+","+Math.max(a,b);for(let x of match(vs.filter(v=>v!==a&&v!==b)))out.push(x^(labels[key]??0n))}return out}
+    return match([0,1,2,3])
+  }
+  let colorGraphs=0,colorYes=0,colorNo=0,colorDPTransitions=0;
+  for(let n=1;n<=4;n++){
+    let es=[];for(let i=0;i<n;i++)for(let j=i+1;j<n;j++)es.push([i,j])
+    for(let mask=0;mask<(1<<es.length);mask++){
+      let E=es.filter((_,i)=>(mask>>i)&1),C=[];
+      function labelsFor(f){return k4Labels({"0,1":f(1),"0,2":f(2),"0,3":f(3)})}
+      for(let v=0;v<n;v++)C.push(labelsFor(c=>E.reduce((a,[i,j],e)=>i===v||j===v?a^(BigInt(c)<<BigInt(2*e)):a,0n)))
+      E.forEach((_,e)=>C.push(labelsFor(c=>BigInt(c)<<BigInt(2*e))))
+      let S=new Set([0n]);for(let L of C){let next=new Set();for(let x of S)for(let y of L){next.add(x^y);colorDPTransitions++}S=next}
+      let coloring=false;for(let code=0;code<3**n;code++){let x=code,col=[];for(let i=0;i<n;i++){col.push(1+x%3);x=Math.floor(x/3)}if(E.every(([i,j])=>col[i]!==col[j])){coloring=true;break}}
+      assert(S.has(0n)===coloring,"K4 3-color reduction");colorGraphs++;if(coloring)colorYes++;else colorNo++;
+    }
+  }
+  stats.colorGraphs=colorGraphs;stats.colorYes=colorYes;stats.colorNo=colorNo;stats.colorDPTransitions=colorDPTransitions;
+  let controls=[];for(let k=1;k<=5;k++){let F=Array.from({length:k},(_,i)=>[[0,i&1],[1,(i>>1)&1],[2,(i>>2)&1]]);let D=build(F,3),P=discover(D.cols,D.rhs);controls.push({k,rank:xorRank(D.cols),core:P?.core??null,residual:P?Number(!!P.kernel):null})}stats.repeatedTripleControls=controls;
+
   return stats
 }
 console.log(JSON.stringify(checker(),null,2));
