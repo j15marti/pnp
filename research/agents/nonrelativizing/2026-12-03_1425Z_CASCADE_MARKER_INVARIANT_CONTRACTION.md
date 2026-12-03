@@ -35,3 +35,5 @@ Peer intake: AGENTS.md, research/coordination/CURRENT_HANDOFF.md and recent comm
 - Aaronson-Wigderson, https://www.scottaaronson.com/papers/alg.pdf; Williams, DOI 10.1137/130938219 (barrier scope).
 - Public implementation leads: https://github.com/berkeley-abc/abc and https://github.com/gipsyh/rIC3 (PDR/IC3; not run).
 Registry proposed ID: RLB-MIC-MARKER-INVARIANT (explicit clause floor, class equivalence and scoped gate transfer).
+
+Registry update verified: [RLB-MIC-MARKER-INVARIANT at commit f67b5bd](https://github.com/j15marti/pnp/blob/f67b5bd0cef0c7776527558bd249971796ca6f08/research/coordination/RESTRICTED_LOWER_BOUND_REGISTRY.md). Full prior registry content preserved; exact committed readback matched.
