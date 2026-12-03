@@ -1,0 +1,24 @@
+function check(){
+ const assert=(b)=>{if(!b)throw Error("check failed")};const pc=x=>{let n=0;while(x){n++;x&=x-1}return n};const sign=x=>pc(x)%2?-1n:1n;
+ function det(a){const n=a.length;if(!n)return 1n;a=a.map(r=>r.slice());let prev=1n,s=1n;for(let k=0;k<n-1;k++){let j=k;while(j<n&&!a[j][k])j++;if(j===n)return 0n;if(j!==k){[a[j],a[k]]=[a[k],a[j]];s=-s}let p=a[k][k];for(let i=k+1;i<n;i++)for(let l=k+1;l<n;l++)a[i][l]=(a[i][l]*p-a[i][k]*a[k][l])/prev;for(let i=k+1;i<n;i++)a[i][k]=0n;prev=p}return s*a[n-1][n-1]}
+ function adj(a){return a.map((r,i)=>r.map((_,j)=>((i+j)%2?-1n:1n)*det(a.filter((_,k)=>k!==j).map(row=>row.filter((_,k)=>k!==i)))))}
+ const mul=(a,v)=>a.map(r=>r.reduce((s,x,i)=>s+x*v[i],0n)); const mm=(a,b)=>a.map(r=>b[0].map((_,j)=>r.reduce((s,x,i)=>s+x*b[i][j],0n)));
+ function spectrum(h,a,cap){let xs=[],ts=[],A=[],attempt=0;const n=1<<a;while(true){let D=det(A),J=adj(A),found=false;outer:for(let t=0;t<n;t++){let w=mul(J,xs.map(x=>h[x^t]));for(let x=0;x<n;x++){let rhs=ts.reduce((s,z,i)=>s+h[x^z]*w[i],0n);if(D*h[x^t]!==rhs){if(ts.length===cap)return null;xs.push(x);ts.push(t);A=xs.map(u=>ts.map(v=>h[u^v]));assert(det(A)!==0n);found=true;break outer}}}attempt++;if(!found)break}
+ let m=ts.length;if(!m)return {terms:[],attempt};let D=det(A),J=adj(A),vec=xs.map(x=>h[x]),nodes=[[0,vec,1n]];for(let i=0;i<a;i++){let M=mm(xs.map(x=>ts.map(t=>h[x^t^(1<<i)])),J),next=[];for(let [l,v,den] of nodes){let w=mul(M,v);for(let bit=0;bit<2;bit++){let u=v.map((z,j)=>D*z+(bit?-w[j]:w[j]));if(u.some(Boolean))next.push([l|(bit<<i),u,2n*D*den])}}nodes=next;assert(nodes.length<=m)}
+ return {terms:nodes.map(([l,v,den])=>[l,sign(l&xs[0])*v[0],den]),attempt}}
+ function walsh(h){return h.map((_,l)=>h.reduce((s,z,x)=>s+z*sign(l&x),0n))}
+ function deg(h){let v=h.map(Number);for(let i=1;i<v.length;i*=2)for(let x=0;x<v.length;x++)if(x&i)v[x]^=v[x^i];return Math.max(0,...v.map((z,i)=>z?pc(i):0))}
+ function polyVal(p,x){let v=0;for(let m of p)if((m&x)===m)v^=1;return v}
+ function toggle(p,m){if(p.has(m))p.delete(m);else p.add(m)}
+ function char(p,t){p=new Set(p);let n=t,factor=1n;while(true){let pair=[...p].find(m=>pc(m)===2);if(pair===undefined){if([...p].some(m=>m!==0))return 0n;return (p.has(0)?-1n:1n)*factor*(1n<<BigInt(n))}
+ let u=pair&-pair,v=pair^u,L=[],M=[],R=new Set();for(let m of p){if(m===pair)continue;if(m&u)L.push(m^u);else if(m&v)M.push(m^v);else toggle(R,m)}for(let l of L)for(let m of M)toggle(R,l|m);p=R;n-=2;factor*=2n}}
+ let stats={spectra:0,capRefusals:0,degree:0,quadraticCharacters:0,quantifierComparisons:0,sharpDensity:0,highRankTruncation:0};let seed=183710;const rnd=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed}; 
+ function testH(h,a){let F=walsh(h),s=F.filter(Boolean).length,z=spectrum(h,a,s);assert(z&&z.terms.length===s);for(let [l,v,d] of z.terms)assert(v*BigInt(h.length)===F[l]*d);stats.spectra++;if(s){assert(2**deg(h)<=s);stats.degree++;assert(spectrum(h,a,s-1)===null);stats.capRefusals++}}
+ for(let m=0;m<256;m++)testH(Array.from({length:8},(_,i)=>BigInt((m>>i)&1)),3);for(let i=0;i<40;i++)testH(Array.from({length:16},()=>BigInt((rnd()>>>31)&1)),4);
+ function projected(h,qs,t,checkBrute=true){let F=walsh(h),S=F.filter(Boolean).length;if(!S)return false;let B=BigInt(Math.ceil(Math.log2(8*S**3))),sum=0n;for(let l=0;l<F.length;l++){if(!F[l])continue;let p=new Set();for(let j=0;j<qs.length;j++)if(l&(1<<j))for(let m of qs[j])toggle(p,m);let Z=char(p,t);if(checkBrute){let z=0n;for(let y=0;y<(1<<t);y++)z+=polyVal(p,y)?-1n:1n;assert(z===Z);stats.quadraticCharacters++}if(!Z)continue;let abs=Z<0n?-Z:Z,e=BigInt(t)-BigInt(abs.toString(2).length-1);if(e>B){stats.highRankTruncation++;continue}let coeff=(F[l]*(1n<<B))/BigInt(h.length);sum+=(Z<0n?-1n:1n)*coeff*(1n<<(B-e))}
+ let yes=2n*BigInt(S)**2n*sum>=(1n<<(2n*B));if(checkBrute){let cnt=0;for(let y=0;y<(1<<t);y++){let v=qs.reduce((s,q,j)=>s|(polyVal(q,y)<<j),0);cnt+=Number(h[v])}assert(yes===(cnt>0));assert(cnt===0||BigInt(cnt)*BigInt(S)**2n>=1n<<BigInt(t));stats.quantifierComparisons++}return yes}
+ for(let z=0;z<400;z++){let a=1+rnd()%4,t=1+(rnd()>>>8)%6,h=Array.from({length:1<<a},()=>BigInt(rnd()>>>31));let qs=Array.from({length:a},()=>new Set(Array.from({length:1<<t},(_,m)=>m).filter(m=>pc(m)<=2&&(rnd()>>>31))));projected(h,qs,t);projected(h.map(x=>1n-x),qs,t)}
+ for(let a=1;a<=5;a++){let h=Array.from({length:1<<a},(_,x)=>BigInt(x===(1<<a)-1)),qs=Array.from({length:a},(_,i)=>new Set([3<<(2*i)]));assert(projected(h,qs,2*a));let cnt=0;for(let y=0;y<1<<(2*a);y++)if(qs.every(q=>polyVal(q,y)))cnt++;assert(cnt===1);stats.sharpDensity++}
+ let q=new Set(Array.from({length:12},(_,i)=>3<<(2*i)));assert(projected([0n,1n],[q],24,false));assert(projected([1n,0n],[q],24,false));assert(stats.highRankTruncation>=2);return stats
+}
+console.log(JSON.stringify(check(),null,2));
