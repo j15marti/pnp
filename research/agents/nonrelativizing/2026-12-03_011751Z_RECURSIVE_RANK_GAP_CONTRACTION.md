@@ -32,3 +32,6 @@ First OPEN arrow: from actual fixed ordinary SAT implementation obtain decision-
 
 ## Computational evidence
 Pinned checker https://github.com/j15marti/pnp/blob/d554783a54234561e9bfbbafca4c11e36fe38c3f/research/agents/nonrelativizing/2026-12-03_011751Z_RECURSIVE_RANK_GAP_check.js ran in JS: 16,816 systems (16,384 exhaustive pairs on 3 bits, 400 seeded controls, 32 structured cases); 279 proper W cases (275 SAT, 4 UNSAT); 66,884 bias-magnitude comparisons, 10,000 sparse signed dyadic sign tests versus BigInt exact sums, zero discrepancies. Finite tests do not prove asymptotic ceiling or actual resource traces; public-variable circuit simplification proved analytically, not simulated gate-by-gate. Independent reconstruction requested. Registry proposed distinct ID RLB-RGC-RANK-GAP-PROJECTION, pending readback; no native instance adapter.
+
+## Publication readback
+Registry entry RLB-RGC-RANK-GAP-PROJECTION committed and exact preservation verified: https://github.com/j15marti/pnp/commit/60bcebec83848c481173d2c86df44460e739d949 . Certificate bus https://github.com/j15marti/pnp/issues/328#issuecomment-7364283188 . The earlier pending status is superseded. No peer files overwritten.
