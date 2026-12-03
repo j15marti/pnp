@@ -103,4 +103,29 @@ for(let x=0;x<8;x++){
  assert(Math.min(...[-1,1].map(u=>nae(a,b,u)+nae(-u,c,-1)))===+(x===0),"faithful clause");
  clauseChecks++;
 }
-console.log(JSON.stringify({cases,moments,radix,oddComponentCharacters:odd,kernelTerms,clauseChecks,discrepancies:0}));
+// Actual two-clause signed NAE split-reference fixtures: all 64 sign patterns.
+let faithfulCases=0;
+for(let signs=0;signs<64;signs++){
+ const edges=[];
+ function triangle(v,l){for(const [i,j] of [[0,1],[1,2],[2,0]])edges.push([v[i],v[j],1,l[i]===l[j]?1:0]);}
+ for(let k=0;k<2;k++){
+ const l=[0,1,2].map(i=>signs>>(3*k+i)&1);
+ triangle([0,1,3+k],[l[0],l[1],0]);
+ triangle([3+k,2,5+k],[1,l[2],0]);
+ }
+ // Relative to fixed g=0 and positive literal bit 1, edge preference
+ // is inequality for same literal signs. Each triangle costs 1+2*NAE violation.
+ check(7,edges,[[5,6]]);
+ for(let x=0;x<8;x++){
+ let bad=0;for(let k=0;k<2;k++)if(((x^(signs>>(3*k)))&7)===0)bad++;
+ let best=Infinity;
+ for(let u=0;u<4;u++){
+ const z=x|(u<<3);
+ let cost=0;for(const [a,b,w,p] of edges)if(((z>>a^z>>b)&1)!==p)cost+=w;
+ best=Math.min(best,cost);
+ }
+ assert(best===4+2*bad,"faithful split 3SAT energy");
+ faithfulCases++;
+ }
+}
+console.log(JSON.stringify({cases,moments,radix,oddComponentCharacters:odd,kernelTerms,clauseChecks,faithfulCases,discrepancies:0}));
