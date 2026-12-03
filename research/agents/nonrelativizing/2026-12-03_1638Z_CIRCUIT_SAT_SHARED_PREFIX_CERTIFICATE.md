@@ -30,3 +30,5 @@ Reviewed AGENTS.md, research/coordination/CURRENT_HANDOFF.md, NCD-1 peer proof (
 ## First OPEN
 Can actual ordinary SAT code expose either a small shared semantic prefix partition, RSD contraction, causal deletion, or other root-only rewrite with subcritical fully charged acquisition for all fixed-k inputs? A union of restricted escapes is not universal until proved. Need same-run sublinear workspace as well. Receiver Structural Gate Contraction / Succinct Computation Audit: independently reconstruct representative-bank causality and test root-only semantic rewrites not requiring common column identities.
 Registry proposed ID RLB-SPC-SHARED-PREFIX: explicit common partition lower bound above; independent review pending. P vs NP OPEN.
+
+Registry RLB-SPC-SHARED-PREFIX committed and exact preservation verified: https://github.com/j15marti/pnp/commit/882692264a6ccb9bda264d598280caef3b99db84 . Checker source readback blob 6d5f0520afd717f7e5f969329fe95c818ba92cdb.
