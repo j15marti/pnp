@@ -2,7 +2,7 @@
 // not a production Pfaffian implementation. All arithmetic exact BigInt.
 "use strict";
 let seed=20261203;
-function rand(n){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed%n;}
+function rand(n){seed^=seed<<13;seed^=seed>>>17;seed^=seed<<5;return (seed>>>0)%n;}
 function assert(c,msg){if(!c)throw Error(msg);}
 function rankBasis(n,eq){
  const rows=Array(n).fill(0),basis=[];
@@ -44,7 +44,19 @@ function moment(n,E,T,B,masks){
  const num=z*(1n<<BigInt(n)),den=1n<<BigInt(E.length);
  assert(num%den===0n,"moment not integral");return num/den;
 }
-let cases=0,moments=0,radix=0,odd=0;
+function componentKernel(n,E,basis){
+ const pa=Array.from({length:n},(_,i)=>i);
+ function root(i){while(pa[i]!==i)i=pa[i];return i;}
+ for(const [u,v] of E)pa[root(u)]=root(v);
+ const rows=Array(n).fill(null),ker=[];
+ for(const t of basis){
+ let z=0,x=t;for(let i=0;i<n;i++)if(t>>i&1)z^=1<<root(i);
+ for(let j=n-1;j>=0;j--)if(z>>j&1){if(rows[j]){z^=rows[j][0];x^=rows[j][1];}else{rows[j]=[z,x];break;}}
+ if(z===0)ker.push(x);
+ }
+ return ker;
+}
+let cases=0,moments=0,radix=0,odd=0,kernelTerms=0;
 function check(n,edges,eq){
  const E=edges.filter(e=>e[2]>0), B=1n<<BigInt(n+1), basis=rankBasis(n,eq),r=basis.length,masks=evenMasks(E);
  let sum=0n;
@@ -57,6 +69,9 @@ function check(n,edges,eq){
  }
  const d=1n<<BigInt(r);assert(sum%d===0n,"projection integral");
  const Z=sum/d;
+ const ker=componentKernel(n,E,basis);let small=0n;
+ for(let a=0;a<(1<<ker.length);a++){let T=0;for(let j=0;j<ker.length;j++)if(a>>j&1)T^=ker[j];small+=moment(n,E,T,B,masks);kernelTerms++;}
+ assert(small===sum,"component-gauge kernel projection");
  let direct=0n, hist=new Map();
  for(let x=0;x<(1<<n);x++){
  if(eq.some(([u,v])=>((x>>u^x>>v)&1)))continue;
@@ -77,6 +92,9 @@ for(let trial=0;trial<200;trial++){
 }
 check(5,[[0,1,1,0],[2,3,2,1]],[[0,2],[1,4]]);
 check(4,[[0,1,1,1],[1,2,1,1],[2,3,1,1]],[[0,3]]);
+// Four edge grains: tree seam versus cycle seam.
+check(8,[[0,1,1,1],[2,3,1,1],[4,5,1,1],[6,7,1,1]],[[1,2],[3,4],[5,6]]);
+check(8,[[0,1,1,1],[2,3,1,1],[4,5,1,1],[6,7,1,0]],[[1,2],[3,4],[5,6],[7,0]]);
 // Faithful NAE adapter truth check, using +/-1 spins.
 let clauseChecks=0;
 function nae(a,b,c){return (1+a*b+b*c+c*a)/4;}
@@ -85,4 +103,4 @@ for(let x=0;x<8;x++){
  assert(Math.min(...[-1,1].map(u=>nae(a,b,u)+nae(-u,c,-1)))===+(x===0),"faithful clause");
  clauseChecks++;
 }
-console.log(JSON.stringify({cases,moments,radix,oddComponentCharacters:odd,clauseChecks,discrepancies:0}));
+console.log(JSON.stringify({cases,moments,radix,oddComponentCharacters:odd,kernelTerms,clauseChecks,discrepancies:0}));
