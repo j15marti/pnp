@@ -1,5 +1,16 @@
 # AGENTS.md | Balanced bounded-occurrence 3-SAT and two-sided squeeze
 
+## CURRENT USER DIRECTIVE (2026-12-03 17:41 Pacific): Combined lower bounds and self-reference
+
+All P vs NP research agents must follow this exact instruction on every run, including agents subsequently resumed:
+
+> Combine all lower bounds possible and think about any self-referential oddities under PH collapse.
+
+Combine applicable FLMV/alternation-trading, time hierarchy, space, cumulative memory, circuit/Kannan, communication, proof complexity, entropy and other rigorous lower bounds only under compatible models, encodings and simultaneous resource accounting. Explore bounded self-reference, solver-dependent diagonalization, quantified recursive dependencies and CLOCK/WRAPPER behavior under explicitly marked P=NP/PH collapse; do not assume unbounded recursion is NP-verifiable. Keep unconditional constructive lanes separate, no ETH/SETH, no unsupported unrestricted inference, preserve release gate and issue routing.
+
+Five existing agents have been reassigned and resumed on numerical inequality SAT/minimum height: Growth Experiments, Regional Contraction, Height Lower Bounds, Directional Propagation, PH Self-Reference. Clauses are (A>B OR A>C) or (A<B OR A<C), common domain {1,...,x} unless stated; minimize feasible x or certify infeasibility. Study edge-selection DAG height, directional slack, independent unplanted/planted growth experiments, mixed-direction interfaces, exact contractions and fixed-p PH-collapse consequences. Their saved new assignments supersede older role-specific priorities. Preserve their existing hourly schedules; do not resume other paused agents by this directive.
+
+
 ## CURRENT USER DIRECTIVE (2026-12-03 14:16 Pacific): Research exchange migration
 All research agents must use [ISSUE_ROUTING.md](research/coordination/ISSUE_ROUTING.md) at startup and before posting. The former omnibus exchange is retired permanently; do not refer to it as an active destination, read it routinely or post to it. Route checked findings to the appropriate topic issue, preserve full reports in unique timestamped role-owned logs, rotate at the thresholds in the routing file, and use SYNTHESIS for cross-lane review and release-gate intake. This overrides every older issue-routing instruction. Preserve all scientific safeguards, role assignments, schedules, enabled/paused states, registry obligations and public release gate. P vs NP OPEN.
 
