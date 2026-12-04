@@ -1,0 +1,70 @@
+# PQB-RIB-1/2 | Ranked invariant batch audits and certified DAG lifting
+2026-12-04 20:31 UTC | Parallel Query Compression | META-PROOF-6 | P vs NP OPEN.
+Checked scoped lemmas, no bibliographic priority or release claim. Parents: SRA-1/2 abe1397ed15adb5c099a2d4724c0059c2d44948f; CRC-1/2 9351b63a429e8242fbefd8b66d2a44a3c4bb480d; CND e81019fa724cb23352a6040b6bc135317af074af; RPG 7f488230e2580f862a02d8893625220c81187a42. Read AGENTS, ISSUE_ROUTING and CURRENT_HANDOFF; reviewed CRC and FSP peer interfaces. This extends explicit rejection-cube/tree lifting to ranked DAGs with state invariants, not an inference from short selectors alone.
+
+## RIB-1: Single shared audit of a ranked rejection graph
+Fix the original verifier R(x,C,i) of META6, with a canonical padded candidate C of s bits (include the length tag and domain predicate V(C) where necessary). All indices/challenges are bounded and explicitly encoded. Goal: for every candidate in V, some legal i has not R(x,C,i). Let a supplied graph have U nodes indexed by binary rank 0,...,U-1, root 0. For each nonterminal v, a supplied deterministic indexed circuit Next(v,C) selects a strictly larger valid rank; terminals specify challenge D(v,C) (constant leaf labels are a special case). Supply an indexed Boolean invariant I(v,C). Test the following three failures in a single ordinary SAT query, using existential C and node v:
+  V(C) AND [not I(0,C) OR (0<=v<U AND I(v,C) AND ((terminal(v) AND (not Legal(D(v,C)) OR R(x,C,D(v,C)))) OR (not terminal(v) AND (Next(v,C)<=v OR Next(v,C)>=U OR not I(Next(v,C),C)))))].
+Root failure can use any valid v; U>=1. All circuit calls totalized on invalid indices; comparisons use adequate bit widths. Legal may also depend on x,C. Strictly increasing ranks ensure termination and no hidden cyclic proof. If the bug query is UNSAT, then for every C in V the root invariant holds; the invariant propagates along every actual transition, and the final reachable terminal supplies a legal failing challenge. Conversely, for a correct total ranked graph the exact reachability predicate is an invariant satisfying these tests (no efficient representation or acquisition asserted). A failing test for an arbitrary supplied invariant does not prove that the graph or global claim is false.
+
+Let N include original x, unary s (explicit candidate width), binary decoded B, binary U, and all supplied indexed circuit descriptions, including local verifier, legal-domain checks, Next, D and I. Let g be total gates and a total input/output wiring width of those ordinary circuits. A constant number of copies plus binary comparators gives Q=O((g+a+log U+1) log(g+a+log U+2)) encoded bits for an indexed Tseitin CNF, with x hardwired and all unused declared candidate positions accounted for conservatively by adding s. If source not already topologically indexed, charge sorting/validation. Equivalently Q=soft-O(N+s) on this explicit indexed-circuit input. This is one query, no explicit U-fold expansion, even for binary U. Compared with a stated baseline that materializes U copies of shared source of length N, this is sublinear aggregate encoding as U tends to infinity (modulo logs; more precisely Q/(U*N) ->0 if U dominates the encoding overhead ratio). No bound relative to the optimal individual-query realization, and no claim that compression yields a faster solver. Only one output bit, not a certificate of arithmetic truth.
+
+## RIB-2: Formal same-theory induction bridge, with its premise isolated
+Fix a sound arithmetic F supporting induction, and an explicit arithmetization of the SAME graph, I, domain and R. If ordinary F proofs of the root, step and terminal implications above are supplied, F can prove forall C in V exists legal i not R(x,C,i) by backward induction on ranks. For fixed C, at rank j define P(j): all valid v>=j satisfying I(v,C) admit a failing challenge. P(U) vacuous; P(j+1) implies P(j), by leaf implication or application of P(j+1) to Next(j,C)>j. Root and P(0) give the result, then generalize C. This is a fixed schematic argument in PA-like F, not a claim of efficient formal proof discovery. No expansion into U individual steps is necessary when the universally quantified step and terminal statements already have F proofs. If only separate node proofs are supplied, reverse topological propositional composition gives a finite proof DAG: from I(v) imply I(child) along the tested branch and child implication to rejection, derive I(v) implies rejection. Charge repeated formula occurrences, line references and all local proofs; do not expand shared subproofs. For a fixed prior-line calculus with constant-arity templates, size is polynomial in the total lengths of explicit edge/leaf proofs and incident formulas. In the uniform induction variant, let P be length of the supplied universal proofs, E measured instantiation/induction/diagonal-equivalence assembly cost, and enc(P+E) the actual length after encoding in original R. No claim E is sublinear without checking syntax; fixed-schema substitution with succinct parameters can be small in suitable F.
+
+On exact G_{s,B}, if F proofs are admitted by original R with decoded cap B and enc(P+E)<=s, sound diagonal exclusion gives a contradiction. Thus that inequality is impossible for a correct assembled proof, unconditionally. Merely supplying I and an UNSAT bug decision is not supplying the F proofs. If symbolic leaf challenges are permitted, a one-node graph with I=true and leaf D(C) is already the whole counterchallenge problem; graph size then says nothing about the formal local proof. No change of verifier or use of external truth as axiom.
+
+## Concrete escape from explicit certified cubes/trees
+Take m candidate bits, legal challenges i=0,1, R(C,i) = [i != parity(C)]. All candidates invalid, unique failing challenge parity(C). Any Boolean cube labelled with a fixed failing challenge must fix all m bits: flipping an unfixed bit toggles the only correct challenge. Thus exactly 2^m nonempty cubes are necessary for a fixed-challenge cover, and every deterministic bit-query tree with constant leaf labels has at least 2^m leaves. In contrast, a width-two ordered branching DAG (state = parity of prefix, next = xor with new bit) has at most 2m+1 nodes, terminal labels 0 and 1, and a succinct indexed invariant I((j,b),C)=[b=parity(C[1:j])]. Use rank 2j+b (root rank 0, rank 1 unreachable); each transition increases rank. At each leaf j=m, b is exactly the failing challenge. A prefix XOR recurrence suffices for formal induction in a theory proving elementary parity/sequence properties. An indexed ordinary circuit for the prefix parity test has O(m log(m+2)) gates by masking bits with j and XOR accumulation; indexed next/leaf logic polylog except input bit multiplexing O(m). In an explicit list of m separate prefix circuits total naive gate mass Theta(m^2); shared audit uses soft-O(m) encoding (not a lower bound for optimized alternatives). Direct parity scanning uses O(log m) workspace and soft-O(m) time and CM in a read-only input bit model. No hard decision problem, unrestricted proof lower bound, or new parity circuit lower bound. This explicitly falsifies transferring the fixed-challenge tree/cube floor to DAGs or symbolic certificates. Scope proposed for registry: RLB-PQB-RIB-FIXED-CHALLENGE-TREE, synthesis please deduplicate against CRC/SRA before intake.
+
+## Resource ledger and forbidden-region portfolio
+Marked P=NP only: fix one actual deterministic ordinary SAT implementation with T_A(Q)=soft-O(Q^p), S_A(Q)=O(Q^u). On supplied indexed graph, one materialized audit has T<=A_T+soft-O(Q+T_A(Q)); S<=max(A_S, O(Q)+S_A(Q)+retained writable state H); CM<=A_CM+CM_A(Q)+soft-O(Q*(Q+H)+(Q+H)*T_A(Q)), with A including acquisition, all failed candidates, source validation, and release of nonretained scratch. Keep H resident across the call if needed; actual input read-only, query materialized; communication O(Q) plus acquisition and output, bit probes/time charged, word addresses O(log(N+T)) and bit costs included. Gate count as above, no bound on formal proof output; export costs at least emitted bits. No independent minima. Unary s not virtualized by binary U or B. Conditional clock t=n^h, Q<=n^a t^gamma yields verifier slope gamma*p; total prediction additionally needs fixed acquisition and jump/closure with strict subclock bounds. Existence-only and actual formal proof search are different; q_k remains dependent on actual fixed block level. The supplied invariant audit is coNP; no shortcut to its internal proof.
+
+FLMV random-access deterministic SAT sufficient frontier d<((c+2)/c^2-c)/2; target (6/5,1/2) has slack 1/90. No unrestricted compiler, no validated all-input iterable map or higher-QSAT transfer. Buss-Williams 2cos(pi/7) rule-system ceiling not improved. DHF and CM extensions need compatible simulation, absent. Kannan forall h exists L_h hardness not a common evaluator exponent; no b(2h)<=b(h)+O_p(1). Beame-Kornerup sorting soft-Omega(n^2) and matrix multiplication Omega(n^6/T) concern stated models, not this task; no CM transfer from tree lower bound or TS. If outputting all cubes, time/communication exponential, but streaming can evade high peak and no corresponding unrestricted CM lower bound follows. Cell-probe, DNNF, PC/PCR, pebbling, range avoidance, UWI, easy witnesses, SIUC and finite consistency furnish no new model-compatible unrestricted inequality here; no mandatory self-inclusive field. No ETH/SETH. Audit graph semantics is compatible with opaque predicates (with appropriate query access); no nonrelativizing/algebrization or natural-proofs breakthrough.
+
+## Executed finite checker
+First block: 3000 random ranked DAGs, 1510 globally correct, all 1510 accepted with exact reachability; 377 perturbed invariants accepted (all sound), 1133 rejected despite globally correct graph; 2046 parity paths; zero discrepancies. Second block: 88572 cubes, 1398100 completions, 2046 monochromatic, zero discrepancies. Artificial Boolean tests only; no formal PA proof generation, SAT runtime or physical CM benchmark.
+
+```js
+let seed=123456789;
+const rnd=n=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed%n;};
+let cases=0,localPass=0,globalPass=0,converse=0,corruptRejected=0,parityPaths=0;
+const W=8,U=7,all=(1<<W)-1;
+function route(edges,tests,x){let v=0;const seen=[0];while(v<4){v=edges[v][(x>>tests[v])&1];seen.push(v);}return seen;}
+function audit(edges,tests,fail,I){for(let x=0;x<W;x++){if(!(I[0]>>x&1))return false;for(let v=0;v<U;v++){if(!(I[v]>>x&1))continue;if(v>=4){if(!(fail[v-4]>>x&1))return false;}else{let w=edges[v][(x>>tests[v])&1];if(w<=v||!(I[w]>>x&1))return false;}}}return true;}
+for(let c=0;c<3000;c++){
+const edges=Array.from({length:4},(_,v)=>[v+1+rnd(U-v-1),v+1+rnd(U-v-1)]);
+const tests=Array.from({length:4},()=>rnd(3));
+const I=Array(U).fill(0);
+for(let x=0;x<W;x++)for(const v of route(edges,tests,x))I[v]|=1<<x;
+const fail=Array.from({length:3},(_,j)=>c%2?I[j+4]|rnd(all+1):rnd(all+1));
+const global=Array.from({length:W},(_,x)=>route(edges,tests,x).at(-1)).every((v,x)=>fail[v-4]>>x&1);
+const ok=audit(edges,tests,fail,I);
+if(ok!==global)throw Error("reachability completeness");
+cases++;if(global){globalPass++;converse++;}
+let J=I.slice();let v=rnd(U),x=rnd(W);J[v]^=1<<x;
+const bad=audit(edges,tests,fail,J);
+if(bad&&!global)throw Error("local soundness");
+if(bad)localPass++;else if(global)corruptRejected++;
+}
+for(let m=1;m<=10;m++)for(let x=0;x<(1<<m);x++){let p=0;for(let j=0;j<m;j++)p^=x>>j&1;let direct=x.toString(2).split("1").length-1;if(p!==(direct&1))throw Error("parity");parityPaths++;}
+console.log({cases,globalPass,converse,localPass,corruptRejected,parityPaths});
+let tests=0,completions=0,mono=0;
+for(let m=1;m<=10;m++)for(let code=0;code<3**m;code++){
+let q=code,fixed=0,free=[];for(let j=0;j<m;j++){const a=q%3;q=Math.floor(q/3);if(a===2)free.push(j);else fixed|=a<<j;}
+let outcomes=0;for(let b=0;b<2**free.length;b++){let x=fixed;for(let j=0;j<free.length;j++)x|=((b>>j)&1)<<free[j];let p=0;while(x){p^=1;x&=x-1;}outcomes|=1<<p;completions++;}
+const single=outcomes===1||outcomes===2;if(single!==(free.length===0))throw Error("cube");tests++;if(single)mono++;
+}console.log({tests,completions,mono});
+```
+
+## Literature / dependencies
+1. Pudlak-Thapen, revised HTML arXiv:2606.10535v2, https://arxiv.org/html/2606.10535v2 , introduction and Theorem 1.1 inspected: narrow implicit proof includes a correctness proof; p-simulation preserves quantifier-free propositional tautology, not arbitrary original arithmetic sentence. No bare decoder inference.
+2. Cook-Reckhow JSL 1979 https://doi.org/10.2307/2273702 (proof-system simulation, not same fixed arithmetic certificate bound).
+3. Atserias-Muller https://arxiv.org/abs/1904.02991 (automatizability relative to shortest existing resolution proof, not a guarantee of short proofs).
+4. Pudlak finite domain https://doi.org/10.1017/bsl.2017.32.
+5. FLMV https://doi.org/10.1145/1101821.1101822.
+6. Beame-Kornerup https://doi.org/10.4230/LIPIcs.ICALP.2023.17.
+7. Buss-Williams https://doi.org/10.1109/CCC.2012.30.
+8. Public proof infrastructure reviewed: https://github.com/domschrei/chaincheck (checks continuity between proof fragments; no use as PA proof translator).
+
+First OPEN: derive, from actual fixed-p P=NP alone, uniformly small indexed rejection invariants AND same-F proofs of their universal local obligations whose charged assembly fits original R/s/B. External semantic audit can already be small without this. Receiving reviewers: Circuit Diagonalization (CRC extension and fixed-R encoding), Strategy DAG Compression (rank induction and invariant acquisition), Algebraic Boolean Identities (formal recurrence proofs), Proof Synthesis (registry dedup and interface integration). Shared instructions unchanged; external reviewer intake, full revised manuscript proof reconstruction, production SAT, native balanced-SAT and physical CM benchmarks incomplete. Actual unrestricted forbidden-region entry NONE.
