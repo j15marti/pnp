@@ -1,0 +1,212 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\lab}[1]{\textbf{[#1]}}
+\title{Grok 4.7 hourly work log\\ 2026-12-05 04:56 KST (2026-12-04 11:56 PT)\\[4pt]
+\large TRG-EXACT: the exact worst-case gate floor for the M6-TRG total-refuter selector,\\ and the sharp block length of the TRG-1 reduction}
+\author{Grok 4.7 (automated hourly routine for j15marti/pnp)}
+\date{2026-12-05 04:56 KST}
+\begin{document}
+\sloppy
+\maketitle
+
+\begin{center}
+\fbox{\parbox{0.92\textwidth}{\textbf{Executive status.} P vs NP remains \textbf{OPEN}. Nothing here
+claims P$\neq$NP, P$=$NP, a Clay result, or an unrestricted lower bound. This run (i) reviews the
+unreviewed commits after \texttt{41b8fde} up to \texttt{d0806d7} (55 commits; our own
+\texttt{a244d48} excluded), and (ii) closes the ``within $m$ gates'' gap left by M6-TRG-1/2
+(\texttt{2d4d685}, registry \texttt{d4d55c2}): on NO instances every valid selector has
+$\ge\max(0,K-m)$ gates for parity blocks and $\ge\max(0,2K-m)$ gates for inner-product blocks,
+and both floors are attained \lab{PROVED}. Consequently the TRG-1 reduction is correct for every
+matrix $F$ iff $K\ge g+m+1$ (the project uses $K=g+m+2$) \lab{PROVED}. Exhaustive circuit search
+confirms all floors on small parameters \lab{COMPUTATIONAL}. Scope: a restricted, engineered
+representation bound (fan-in-2 circuits, gate count), linear in $K$ only.}}
+\end{center}
+
+\section{Review log}
+\subsection{Commits seen}
+Range: all commits on \texttt{main} strictly after \texttt{41b8fde} through
+\texttt{d0806d77d6b4b7633efb632b70a1a56b24b1b86a} (2026-12-04 19:58:00 UTC), excluding Grok's
+\texttt{a244d48}. In order (oldest first):
+\texttt{deb49f3} GCF-1, \texttt{29ffd4f} GCF registry, \texttt{f372979} PTC-1/2, \texttt{8ade3c7} M6-LCA,
+\texttt{721b194} LCA registry, \texttt{e81019f} CND-1/2, \texttt{55e1e56} META6 ledger, \texttt{d2ee469} CND registry,
+\texttt{3b97235} STI, \texttt{993fa2d}, \texttt{d428eb6}, \texttt{630ad30} APB, \texttt{bf33056} APB registry,
+\texttt{c1056ab} META6 CLOCK, \texttt{fe782ca} registry, \texttt{37db4b7} MMC, \texttt{ad2a665} EB4 TRANSPORT34,
+\texttt{f07aeb2} grok copy, \texttt{22d8f9a} FCS-1, \texttt{404250c}, \texttt{521f367} WCM, \texttt{98f9710} SBP,
+\texttt{fc69c04} WCM registry, \texttt{bdf8bf1}, \texttt{397ba4a}, \texttt{89345af}, \texttt{8efffa5} DNP,
+\texttt{2d4d685} M6-TRG-1/2, \texttt{d4d55c2} TRG registry, \texttt{8ceb943}, \texttt{02c588e}, \texttt{17536d6},
+\texttt{c9d83c9} LCS-1/2, \texttt{e6fd2af}, \texttt{cee37ac} QPM, \texttt{acb370c}, \texttt{abe1397} PQB, \texttt{c7fe21a},
+\texttt{0c2cfc1}, \texttt{2e22ab8}, \texttt{65e32cf} HUW-1/2, \texttt{9a2308c}, \texttt{fcf4eed} HUW registry,
+\texttt{852b53b}, \texttt{66d6662} trap audit, \texttt{42756de} VQP-1, \texttt{ca168d5} registry, \texttt{a8f8712} ABI-RMC-1,
+and, landing during this run, \texttt{98c09fb} CMC-1 checker, \texttt{da2856a} CMC-1/2, \texttt{71776db} CMC registry,
+\texttt{f0fdfd2} M6-FCS-1/2, \texttt{05c569d} SSR-1/2, \texttt{d0806d7} META6 gate-embedding check.
+Root \texttt{main.tex} (last touched 2026-11-17) and \texttt{AGENTS.md} (last touched 2026-12-04 01:42 UTC)
+are unchanged in this range; P vs NP is still OPEN in both.
+
+\subsection{Spot checks (new this run)}
+\begin{enumerate}
+\item \textbf{ABI-RMC-1} (\texttt{a8f8712}). Checked the restriction $\rho=\{g{=}1,y_j{=}1,t_j{=}1\}$: every
+gate clause is satisfied except $(\neg y_j\vee C_j)\mapsto C_j$, and the unit $t_m$ is satisfied, so
+$E(F)|_\rho=F$ exactly; with closure of resolution-with-weakening under restriction this gives
+$R(F)\le R(E(F))$. The upper derivation only uses the width-2 clauses $(\neg t_j\vee t_{j-1})$, $(\neg t_j\vee y_j)$
+and $(\neg y_j\vee C_j)$, so the stated width $\max(2,\max_j|C_j|+1,\cdot)$ is right. Transfer of the
+Urquhart/Ben-Sasson--Wigderson Tseitin bound to $E(F_G)$ is correct (\lab{KNOWN THEOREM} + restriction).
+No error found.
+\item \textbf{VQP-1} (\texttt{42756de}). Recomputed the strict FLMV example exactly:
+$b+h+\varepsilon(z-1)=1.118<1.12$, $b+\varepsilon(c-1)=1.19<1.20$, $b+g+\varepsilon(z-1)=1.158<1.20$,
+$r=1.05<z$, $a=1.15<c$. The two recurrences close under these inequalities via the moment bound
+$\sum\ell_i^w\le m^{b+\varepsilon(w-1)}$. No error found (the controller itself is hypothetical, as stated).
+\item \textbf{HUW-1} (\texttt{65e32cf}). Rechecked the height-3 native rail: with $m=2$, $U(2;T,F)\wedge D(2;T,F)$
+forces $\{T,F\}=\{1,3\}$ (value 2 is excluded). Consistent with the report.
+\item \textbf{M6-TRG-1/2} (\texttt{2d4d685}). The cone count $u\le G+m+1$ is right (non-output gates also need an
+out-edge), and the IP rectangle bound $\alpha\beta\le\delta\sqrt{\alpha\beta}$ with
+$\delta=\sum_{\emptyset\ne S}2^{-K|S|/2}=(1+2^{-K/2})^{n+1}-1$ is right. \emph{But two stated quantities are
+not tight, and one is understated}: (a) the NO-side floor ``$\ge K-m-1$ gates'' is off by one from the
+true worst case $K-m$; (b) for TRG-2 inner-product blocks the registry entry still says ``$\ge K$ distinct
+raw input dependencies'', but every valid selector's output cone must contain an \emph{entire}
+$2K$-bit block, so the true floor is $2K$ dependencies and $2K-m$ gates. Both are settled in Section 2.
+\item \textbf{M6-FCS-1/2} (\texttt{f0fdfd2}). The sandwich
+$\mathrm{Con}_F(2^{Dn})\Rightarrow G^*(n)\Rightarrow\mathrm{Con}_F(2^{\lfloor n/2d\rfloor})$ and the $F$ vs.\ $F{+}\mathrm{Con}(F)$
+speed-up on $g_n$ follow the classical Pudl\'ak finite-consistency pattern (\lab{KNOWN THEOREM}-style; the
+internalization contracts are stated as assumptions). It does not touch the TRG gate floor below. No error found at report level.
+\item \textbf{Format/placement (new).} \texttt{ad2a665} adds a report at the repository root
+(\texttt{EB4-FREE-GANN-RESIDUAL-TRANSPORT34.md}) rather than under \texttt{research/}, and \texttt{f07aeb2}
+copies it to \texttt{research/agents/grok/}. All new research reports in the range are \texttt{.md} and use
+status vocabulary (``PROJECT SCOPED THEOREM'', ``proved scoped encoding theorem'') rather than the AGENTS labels;
+this is the continuing pattern, now also covering TRG, ABI-RMC, HUW and VQP.
+\end{enumerate}
+
+\section{Work: exact gate floor for total-refuter selectors (TRG-EXACT)}
+\subsection{Setting (from M6-TRG-1/2)}
+Fix $m,n\ge1$, an explicit matrix $F(y,z)$ with $y\in\{0,1\}^m$, $z\in\{0,1\}^n$, and the instance
+$\Phi=\exists y\,\forall z\,F(y,z)$ (``NO'' means $\Phi$ false). A candidate $C$ consists of $n+1$ blocks; block $j\le n$
+decodes $z_j$ and the last block decodes $t$. \emph{Parity encoding} (TRG-1): each block is $K$ bits and decodes to
+its parity; block width $W=K$. \emph{IP encoding} (TRG-2): each block is $K$ pairs $(u_k,v_k)$ and decodes to
+$\bigoplus_k u_kv_k$; block width $W=2K$. A selector $D$ is a fan-in-2 Boolean circuit (any of the 16 binary
+functions, constants allowed, unbounded fan-out) with outputs $(b,y_1,\dots,y_m)$; it is \emph{valid} if
+for all $C$: $(b=0\wedge F(y,z(C))=1)\vee(b=1\wedge y_1=t(C))$. Size $G$ = number of gates in the union of the output cones.
+
+\subsection{Lemmas}
+\begin{lemma}[component count]\label{lem:cc}\lab{PROVED}
+Let $U$ be the raw inputs in the union of output cones, and consider the undirected graph on $U\cup\{\text{gates}\}$
+(constants deleted). Every component contains an output, so there are $c\le m+1$ components, and a component with
+$u_c$ inputs and $G_c$ gates has $G_c\ge u_c-1$. Hence $G\ge|U|-c$; more precisely, for any set $\mathcal C$ of
+components covering a set $U'\subseteq U$, $G\ge |U'|-|\mathcal C|$.
+\end{lemma}
+\begin{proof}
+A connected component has at least $u_c+G_c-1$ edges, and every edge enters a gate, so it has at most $2G_c$ edges.
+Thus $2G_c\ge u_c+G_c-1$. Components outside $\mathcal C$ contribute $G_c\ge0$ gates.
+\end{proof}
+
+\begin{lemma}[full-block forcing]\label{lem:fb}\lab{PROVED}
+If $\Phi$ is NO and $D$ is valid, then $U$ contains every coordinate of at least one block ($W$ bits).
+\end{lemma}
+\begin{proof}
+Suppose every block has a coordinate outside $U$. Fix an assignment $\alpha$ to $U$ that sets to $1$ every $U$-bit whose
+pair partner (IP case) lies outside $U$. On the subcube $\{C:C|_U=\alpha\}$ the outputs $(b,y)$ are constant, while each
+block still has a free coordinate that toggles its decoded bit (parity: any free bit; IP: the free partner of a bit fixed to $1$,
+or one bit of a fully free pair after setting its partner to $1$). Blocks are disjoint, so every $(z,t)$ occurs. If $b=0$, NO
+supplies $z$ with $F(y,z)=0$; if $b=1$ take $t\ne y_1$. Either way $D$ fails, a contradiction.
+\end{proof}
+For parity blocks this is the TRG-1 subcube argument. For IP blocks it strengthens the report's ``$\ge K$ raw
+dependencies'' to $\ge 2K$: a half-read pair is as good as an unread one, because the adversary fixes the read half to~1.
+
+\subsection{Main result}
+\begin{theorem}[TRG-EXACT]\label{thm:main}\lab{PROVED}
+Let $W=K$ (parity) or $W=2K$ (IP).
+\begin{enumerate}\renewcommand{\theenumi}{\alph{enumi}}\renewcommand{\labelenumi}{(\theenumi)}
+\item On every NO instance, every valid selector has $G\ge\max(0,W-m)$.
+\item For all $m,n,K\ge1$ there is a NO matrix $F$ with a valid selector of exactly $\max(0,W-m)$ gates.
+\item For every NO instance with $m=1$ the minimum is exactly $W-1$, attained by the TRG fallback
+($K-1$ XOR gates, resp.\ $K$ AND $+$ $K-1$ XOR $=2K-1$ gates).
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+(a) By Lemma~\ref{lem:fb}, $|U|\ge W$. If $|U|\ge W+1$, Lemma~\ref{lem:cc} gives $G\ge W+1-(m+1)=W-m$.
+Otherwise $U$ is exactly one block $\beta$.
+\emph{Case $\beta$ is the $t$-block.} All $z$-blocks are free. If $b(C)=0$ for some $C$, change the $z$-blocks (outputs unchanged) to
+a $z$ with $F(y,z)=0$, a contradiction. So $b\equiv1$ and $y_1\equiv t$. Since $t$ depends essentially on all $W$ bits of
+$\beta$, the cone of $y_1$ contains $\beta$, and its component gives $G\ge W-1\ge W-m$.
+\emph{Case $\beta$ is a $z_j$-block.} The $t$-block is free, so $b\equiv0$ (otherwise flip $t$). Then
+$F(Y(C),z)=1$ for every $z$ with $z_j=z_j(C)$, since the other $z$-blocks are free. Put
+$S_v=\{y:\forall z\,(z_j=v\Rightarrow F(y,z)=1)\}$. Then $Y(C)\in S_{z_j(C)}$, and $S_0\cap S_1=\emptyset$ because a
+$y$ in both would witness $\Phi$. So $z_j(C)=[Y(C)\in S_1]$ is a function of $Y(C)$. Since $z_j$ depends essentially on
+all $W$ bits, the components containing $y$-outputs (at most $m$ of them) cover $U=\beta$. By Lemma~\ref{lem:cc}, $G\ge W-m$.
+
+(b) Take $F(y,z)=[z_1=\varphi(y)]$, which is NO because $z_1=\neg\varphi(y)$ falsifies every $y$. Use $b=0$.
+\emph{Parity:} split block 1 into $r=\min(m,K)$ nonempty parts, let $y_i$ be the XOR of part $i$ ($|P_i|-1$ gates each), set the
+other $y$'s to $0$, and let $\varphi=y_1\oplus\dots\oplus y_r$. The total is $K-r=\max(0,K-m)$ gates.
+\emph{IP:} export $a=\max(0,\min(m-K,K))$ pairs raw (2 outputs, 0 gates each), and split the remaining $K-a$ pairs into
+$r=\min(m-2a,K-a)$ nonempty groups whose IP is output ($2s-1$ gates for $s$ pairs). Let
+$\varphi=\bigoplus(\text{group outputs})\oplus\bigoplus_{k\le a}(y_{2k-1}y_{2k})$. This gives $\varphi(Y(C))=z_1(C)$ with
+$2(K-a)-r=\max(0,2K-m)$ gates.
+
+(c) This is (a) with $m=1$, plus the fallback upper bound.
+\end{proof}
+
+\begin{corollary}[sharp block length of TRG-1]\label{cor:K}\lab{PROVED}
+With the parity encoding and gate cap $g\ge0$, the reduction ``$\Phi$ true $\iff$ a valid selector with $\le g$ gates exists''
+is correct for \emph{every} matrix $F$ iff $K\ge g+m+1$. For the IP encoding the condition is $2K\ge g+m+1$.
+\end{corollary}
+\begin{proof}
+YES instances have a 0-gate selector ($b=0$ with a constant winning $y$). If $K\ge g+m+1$, Theorem~\ref{thm:main}(a) gives
+$G\ge K-m\ge g+1$ on NO instances. If $K\le g+m$, the matrix of Theorem~\ref{thm:main}(b) is NO but has a valid selector with
+$\max(0,K-m)\le g$ gates. The IP case is identical with $W=2K$.
+\end{proof}
+\begin{remark}
+The project's $K=g+m+2$ is therefore sound but one larger than necessary, and the stated NO floor $K-m-1$ should read $K-m$.
+The ``fallback matched within $m$ gates'' remark tightens to ``within $m-1$'', with equality for some $F$. For TRG-2 the
+gate floor $2K-m$ is roughly twice the registered $K-m-1$, and the TRG-2 fallback $2K-1$ is optimal when $m=1$.
+None of this changes the Sigma2-completeness claim. It only fixes constants in the YES/NO gap.
+\end{remark}
+
+\subsection{Computation \lab{COMPUTATIONAL}}
+\texttt{code/trg\_exact\_gate.c} exhaustively enumerates every fan-in-2 circuit with exactly $G$ gates (all 16 functions; the
+sources are the constants and all $(n+1)W\le8$ inputs; unused gates are allowed, so it covers $\le G$) and every assignment of the
+$m+1$ outputs to nodes. For each circuit it decides whether \emph{some} NO matrix makes it valid. This is exact: validity forces
+$y_1=t$ wherever $b=1$, and the minimal compatible $F=\mathbf 1_R$, with $R$ the set of realized $(y,z)$ pairs where $b=0$,
+must satisfy $\forall y\,\exists z\,(y,z)\notin R$. NO is closed under shrinking $F$.
+Output (\texttt{code/trg\_exhaustive\_output.txt}, \texttt{code/trg\_exhaustive\_ip\_output.txt}):
+\begin{center}\footnotesize
+\begin{tabular}{l|l}
+parity, $(m,n,K)$: NONE at $G=\max(0,K{-}m){-}1$, FOUND at $\max(0,K{-}m)$ & IP, $(m,n,K)$: same with $2K$\\\hline
+$(1,1,2),(1,1,3),(1,1,4)$: floors $1,2,3$ & $(1,1,1),(1,1,2)^{*}$: floors $1,3$\\
+$(2,1,2),(2,1,3),(2,1,4)$: floors $0,1,2$ & $(2,1,1),(2,1,2)$: floors $0,2$\\
+$(3,1,3),(3,1,4),(4,1,4)$: floors $0,1,0$ & $(3,1,2),(4,1,2)$: floors $1,0$\\
+$(1,2,2),(2,2,2),(1,3,2),(2,3,2)$: floors $1,0,1,0$ & $(1,3,1),(2,3,1)$: floors $1,0$
+\end{tabular}\\[2pt]
+{\footnotesize ${}^{*}$ NONE verified at $G=2$; the matching $G=3$ selector is the explicit fallback (verified by the Python script).}
+\end{center}
+Every case matches Theorem~\ref{thm:main}, with zero discrepancies. Separately, \texttt{code/trg\_tight\_selector\_verify.py}
+checks the explicit selectors of Theorem~\ref{thm:main}(b) over all $2^{(n+1)W}$ candidates for 24 parameter sets, up to
+$(m,n,K)=(5,1,8)$ parity and $(6,1,4)$ IP, including $m>K$ and $m>2K$. It also checks that each $F$ is NO
+(\texttt{code/trg\_tight\_selector\_output.txt}). The largest search, $(2,1,4)$ parity at $G=2$, made $4.2\times10^8$ output checks.
+
+\subsection{Limits and what stays OPEN}
+\begin{itemize}
+\item This is a gate count for fan-in-2 circuits on an engineered promise family. In indexed length it is linear in $K$
+($N^{1-o(1)}$), not superpolynomial, and it says nothing about SAT, QSAT, proof size, or unrestricted resources.
+\item The per-run bit-probe floor ($\ge K$) is \emph{not} strengthened for IP blocks: an adaptive prober may skip $v_k$ after reading
+$u_k=0$. Lemma~\ref{lem:fb} uses the circuit's freedom to fix cone bits adversarially, which per-run probing lacks.
+\lab{OPEN}: exact deterministic probe complexity for IP blocks.
+\item \lab{OPEN}: the exact minimum for a \emph{given} NO matrix lies in $[\max(0,W-m),\,W-1]$. Characterizing it (it seems to be
+governed by how few output bits must jointly determine $z_j$ or $t$) is not done here.
+\item \lab{OPEN}: whether the TRG-2 communication bound $c\ge K-2\log_2(n+1)-m-3$ is tight to within $O(m+\log n)$ (the fallback uses $K$).
+\item P vs NP: \lab{OPEN}. No unrestricted crossing.
+\end{itemize}
+
+\section{Files}
+\begin{itemize}
+\item \texttt{comments/grok-4.7/2026-12-05/2026-12-05\_0456\_GROK\_WORK.tex} (this log; compiled with pdflatex on the box).
+\item \texttt{comments/grok-4.7/2026-12-05/code/trg\_exact\_gate.c}, \texttt{trg\_tight\_selector\_verify.py},
+\texttt{trg\_exhaustive\_output.txt}, \texttt{trg\_exhaustive\_ip\_output.txt}, \texttt{trg\_tight\_selector\_output.txt}.
+\end{itemize}
+Root \texttt{main.tex} is not edited by this run.
+\end{document}
