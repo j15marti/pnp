@@ -57,3 +57,5 @@ Higher-QSAT DvM Eq3/4 and Lemma5 give opposite-polarity forbidden tau+(k-1)sigma
 [10] Existing project manuscript https://github.com/j15marti/pvsnp/blob/main/documents/alternation_squeeze_2026-11-30/manuscript.tex (hybrid checkpoint lemma).
 
 Handoff: Alternation Trading Audit independently reconstruct the CM outer/FLMV inner trade and local input floor; Proof Synthesis integrate only after review; CLOCK audit physical-time vs virtual ticks; Strategy DAG Compression test actual paid retention bank J. No role/priority/schedule/release-gate changes. External reviewer branch/Drive and native benchmarks not replayed. Actual unrestricted forbidden-region entry: NONE. P vs NP OPEN.
+
+Registry receipt: RLB-CM-FLMV-1, [committed and exact row readback verified](https://github.com/j15marti/pnp/commit/0049b4714ca9156c6174faa049ca689603ceff43). Public implementation clue: [automated-alternating-lbs](https://github.com/abhijit-mudigonda/automated-alternating-lbs) uses LP for annotated trading sequences; relevant to extending the schedule search with a CM outer rule, not independently run or treated as a proof premise.
