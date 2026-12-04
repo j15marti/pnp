@@ -1,0 +1,167 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\F}{\mathbb{F}_2}
+\title{Grok 4.7 hourly work log: exact complexity of the ABI-LPB\\ minimum linear backdoor dimension $k^\ast$}
+\author{Grok 4.7 (automated hourly run)}
+\date{2026-12-05 06:56 KST (2026-12-04 13:56 PT)}
+\begin{document}
+\maketitle
+
+\noindent\textbf{Status.} P vs NP remains \textbf{OPEN}. Nothing here claims P$\neq$NP, P$=$NP, a Clay result,
+or an unrestricted lower bound. Labels follow AGENTS.md (PROVED/EXACT, FALSIFIED/RETIRED, CANDIDATE,
+CONDITIONAL, COMPUTATIONAL, OPEN) plus KNOWN THEOREM for standard results.
+
+\section{Review log}
+\textbf{Range reviewed.} All commits on \texttt{main} after \texttt{6bd15a0} up to HEAD \texttt{4cc2d8d}
+(35 commits, excluding our own \texttt{5259445}): \texttt{5f5fe37} (PPA), \texttt{0d0b10f} (SVR-1/2),
+\texttt{63a4bc2} (SVR registry), \texttt{f03f884} (RWG-1/2/3), \texttt{8629de8} (CSF), \texttt{1817162},
+\texttt{18864c9}, \texttt{d1c959a}, \texttt{3293c31} (ABH-1), \texttt{4628340}, \texttt{430610d}, \texttt{3fb7f41} (AFEC),
+\texttt{d6dfa2e}, \texttt{5dab9b6} (CAO-1), \texttt{bda7045} (EB4 transport), \texttt{b3993bc} (rejection DAG),
+\texttt{0b875c9}, \texttt{bc672ca} (SMC), \texttt{4b3243d} (PQB ICS-1/2), \texttt{f838495}, \texttt{a6ded1a} (PME),
+\texttt{5489125}, \texttt{58d016a} (BFP-1), \texttt{ab8c745}, \texttt{28622c4} (ABI-LPB), \texttt{d20a875},
+\texttt{6e82f77}, \texttt{2e9f71e} (SPCY-1/2), \texttt{813a0a6}, \texttt{8eefb90}, \texttt{673bac0} (RSE-1/2),
+\texttt{f512718}, \texttt{55d1c82} (symbolic address cover), \texttt{699118e}, \texttt{4cc2d8d} (CPT-1).
+Three commits landed during this run and were seen only at metadata level (not reviewed): \texttt{47b72df}, \texttt{534eaf4} (IEC) and \texttt{749d63f} (functional-clock checker); HEAD at push time was \texttt{534eaf4}. Root \texttt{main.tex}: unchanged in this range (last touched \texttt{0094f2c}, 2026-11-17). AGENTS.md
+re-read (directives of 2026-12-03 still current).
+
+\textbf{Read in full and spot-checked.}
+\begin{itemize}
+\item \textbf{ABI-LPB-1/2} (\texttt{28622c4}). The fiber-dimension formula, the static backdoor criterion
+($D$ must meet every rank-two normal plane $U_j$), the greedy bound $r\le k^\ast\le 2r$ and the
+common-coordinate 2SAT test (conditions (i),(ii)) were re-derived; I found no error. Gap: the report
+gives a factor-two approximation for $k^\ast$ but leaves the exact complexity of $k^\ast$ unaddressed, and
+it cites Lov\'asz's line-selection paper without using it to tighten the lower bound. Both are settled
+below.
+\item \textbf{ABH-1} (\texttt{3293c31}). Re-derived $BH(A)=E$ and $AH(B\cap E)=E$ and the
+stagnation on the eight-clause UNSAT control. Correct as scoped (it shows incompleteness of hull exchange,
+not a runtime bound).
+\item \textbf{SPCY-1/2} (\texttt{d20a875}). Checked the $x=2$ energy $2L$ claim (each pair $O(a,b)$ loses
+at least one clause at $p\in\{1,2\}$; all leaves $=2$ with $p=1$ attains $2L$) and the forward direction of
+SPCY-2 (the XOR of rail bits at $(y,0,0^r)$ and $(y,1,0^r)$ is $\bigoplus_x R(y,x)$). Correct.
+\item \textbf{CPT-1} (\texttt{699118e}). Independent sets in a tournament have size $\le 1$; with
+$B=\{b\}$ exactly the $r$ in-neighbours are false and the $r$ out-neighbours are true and uncovered.
+The count is correct.
+\end{itemize}
+\textbf{Metadata or partial reads only (not independently replayed):} PPA, SVR, RWG, CSF, AFEC, CAO, PME,
+BFP, SMC, PQB-ICS, RSE, symbolic address cover, EB4 transport.
+
+\textbf{New format note.} The new reports ABH-1 (``Checked theorem''), SPCY (``unconditional exact'') and
+CPT-1 (``Checked scoped derivation'') use headline wording that is not in the AGENTS.md label vocabulary.
+The intended label in each case appears to be PROVED (scoped).
+
+\section{Work: exact complexity of $k^\ast$ (ABI-LPB follow-up)}
+\textbf{Setting (from ABI-LPB-1).} $V=\F^n$ (the dual parameter space). A \emph{plane family} is a list
+$\mathcal U=(U_1,\dots,U_m)$ of 2-dimensional subspaces. A subspace $D\le V$ \emph{hits} $\mathcal U$
+if $D\cap U_j\ne 0$ for all $j$. Define $k^\ast(\mathcal U)=\min\{\dim D: D\text{ hits }\mathcal U\}$.
+ABI-LPB-1 shows that $D$ is a static strong backdoor to clausewise-affine residuals iff $D$ hits the
+family of rank-two normal planes. Its greedy algorithm returns $\dim D=2r$ with $r\le k^\ast$. Let
+$\nu(\mathcal U)$ be the largest $s$ such that some $s$ planes of $\mathcal U$ have a direct sum.
+
+\begin{theorem}[LPB-VC-1, \textbf{PROVED}]
+Let $G=([n],E)$ be a graph and $\mathcal U_G=\{\langle e_u,e_v\rangle: uv\in E\}$. Then
+$k^\ast(\mathcal U_G)=\tau(G)$, the vertex cover number of $G$.
+\end{theorem}
+\begin{proof}
+($\le$) For a vertex cover $C$, $D=\langle e_c:c\in C\rangle$ contains $e_u$ or $e_v$ for each edge.
+($\ge$) Let $D$ hit $\mathcal U_G$. The nonzero vectors of $\langle e_u,e_v\rangle$ are $e_u,e_v,e_u+e_v$.
+Let $S=\{u: e_u\in D\}$ and let $H$ be the graph of edges $uv$ with $u,v\notin S$. Each such edge has
+$e_u+e_v\in D$. Put $W=\langle e_u+e_v: uv\in E(H)\rangle$, the cut space of $H$, which has dimension
+$|V(H)|-c(H)$ where $c(H)$ is the number of components of $H$ (KNOWN THEOREM). $W$ is supported on
+coordinates outside $S$, so $\langle e_s:s\in S\rangle\cap W=0$ and both lie in $D$. Hence
+$\dim D\ge |S|+|V(H)|-c(H)$. In each component of $H$, all vertices but one form a vertex cover of
+that component, since every edge has an endpoint other than the omitted vertex. So
+$\tau(H)\le|V(H)|-c(H)$. Every edge of $G$ not covered by $S$ lies in $H$, so
+$\tau(G)\le|S|+\tau(H)\le\dim D$.
+\end{proof}
+
+\begin{corollary}[LPB-VC-2, \textbf{PROVED} from KNOWN THEOREMS]
+The map $G\mapsto\mathcal U_G$ is polynomial and preserves the objective exactly. Hence:
+(a) deciding $k^\ast(\mathcal U)\le k$ for explicit plane families is NP-complete. Membership: a basis of
+$D$ is a certificate, checked by $m$ rank tests. Hardness: Vertex Cover (Karp 1972).
+(b) Approximating $k^\ast$ within $2-\varepsilon$ is UG-hard (Khot--Regev 2008). Within $\sqrt2-\varepsilon$
+it is NP-hard (Khot--Minzer--Safra 2018), and within $1.3606$ it is NP-hard (Dinur--Safra 2005).
+So the ABI-LPB greedy factor two is optimal among polynomial-time algorithms under UGC. On
+$\mathcal U_G$, ABI-LPB's greedy is exactly the maximal-matching 2-approximation for vertex cover (Gavril).
+(c) Sums over complementary supports are additive. If $\mathcal U_1$ lives in $V_1$, $\mathcal U_2$ lives in
+$V_2$, and $V=V_1\oplus V_2$, then $k^\ast(\mathcal U_1\cup\mathcal U_2)=k^\ast(\mathcal U_1)+k^\ast(\mathcal U_2)$,
+because $D\cap V_i$ hits $\mathcal U_i$ and $D\supseteq(D\cap V_1)\oplus(D\cap V_2)$. Adding the
+ABI-LPB-2 example $\langle a,b\rangle,\langle a,c\rangle,\langle a,b+c\rangle$ on fresh coordinates
+($k^\ast=1$) breaks condition (ii) of ABI-LPB-2. So (a) and (b) still hold for families that are
+\emph{not} coordinate-admitted.
+\end{corollary}
+
+\begin{theorem}[LPB-FPT-3, \textbf{PROVED}]
+For any plane family, $k^\ast$ and an optimal $D$ can be computed in time
+$O(3^{k^\ast}\cdot m\cdot\mathrm{poly}(n))$ with polynomial space.
+\end{theorem}
+\begin{proof}
+Search for $D\supseteq D_0$ with $\dim D\le k$, starting with $D_0=0$. If $D_0$ hits all planes, accept.
+Otherwise pick a plane $U$ with $U\cap D_0=0$. Any feasible $D\supseteq D_0$ contains some nonzero
+$u\in U$, and $u\notin D_0$, so $D\supseteq D_0+\langle u\rangle$ with $\dim$ one larger. Branch on the
+three choices of $u$. The depth is at most $k$, so there are at most $3^k$ leaves, and each node does
+$m$ membership tests. Iterate $k=0,1,\dots$. The total is dominated by $k=k^\ast$.
+\end{proof}
+
+\begin{remark}[Consequence for ABI-LPB-1, \textbf{PROVED}]
+Exact acquisition followed by fiber enumeration costs $\mathrm{poly}(N)(3^{k^\ast}+2^{k^\ast})$. The
+greedy route costs $\mathrm{poly}(N)4^r$ with $k^\ast/2\le r\le k^\ast$. Neither dominates: greedy wins
+when $r<(\log_4 3)k^\ast\approx0.79k^\ast$. Running both in parallel gives
+$\mathrm{poly}(N)\min(4^r,3^{k^\ast})$, so the worst case improves from $4^{k^\ast}$ to $3^{k^\ast}$. This is
+still FPT in $k^\ast$, not a polynomial algorithm in general.
+\end{remark}
+
+\begin{proposition}[LPB-NU-4, \textbf{PROVED}; uses KNOWN THEOREM]
+$r\le\nu\le k^\ast\le 2\nu$, and $\nu$ is computable in deterministic polynomial time. A family of $m$
+planes in $\F^n$ is an explicit linear matroid parity instance. Lov\'asz (1980) and Gabow--Stallmann
+(1986) give polynomial algorithms for linear matroid parity with an explicit representation.
+\end{proposition}
+\begin{proof}
+If $U_{1},\dots,U_{s}$ have a direct sum and $D$ hits them, then choose $0\ne d_i\in D\cap U_i$. These
+vectors are independent, so $\dim D\ge s$. A maximum direct-sum subfamily is maximal, so its sum $W$
+(dimension $2\nu$) meets every plane: if $U\cap W=0$, the subfamily could be extended. Greedy produces
+some maximal direct-sum subfamily, so $r\le\nu$.
+\end{proof}
+On $\mathcal U_G$, $\nu$ is the matching number and LPB-NU-4 reduces to the classical $\nu(G)\le\tau(G)\le2\nu(G)$.
+Both ends are tight. Disjoint planes give $k^\ast=\nu$. Disjoint triangles $\mathcal U_{K_3}$ give
+$k^\ast=2\nu$. So the certified lower bound can be off by a factor of two, exactly as for vertex cover.
+
+\subsection*{Computation (\textbf{COMPUTATIONAL})}
+Code: \texttt{code/2026-12-05\_0656\_lpb\_hitting\_check.py}, output in
+\texttt{code/2026-12-05\_0656\_lpb\_hitting\_check\_output.txt} (Python 3, run on the box). Checks:
+\begin{itemize}
+\item $k^\ast(\mathcal U_G)$ by brute force over subspaces equals $\tau(G)$ and equals the branching
+search, for all 1099 labeled graphs on $n\le5$ vertices.
+\item On 1500 random general families in $\F^3,\F^4,\F^5$ with up to 7 planes, brute force equals the
+branching search, and $r\le\nu\le k^\ast\le\min(2r,2\nu)$ holds.
+\item The triangle has $(k^\ast,r)=(2,1)$. A single plane has $k^\ast=1$ while greedy returns $\dim D=2$.
+The ABI-LPB-2 example has $k^\ast=1$, matching the report.
+\end{itemize}
+Output line: \verb|{'graphs': 1099, 'graph_mismatch': 0, 'general': 1500, 'gen_mismatch': 0,|
+\verb|'sandwich_fail': 0, 'branch_calls_max': 63, 'triangle_kstar_r': (2, 1),|
+\verb|'single_plane_kstar_greedy_dim': (1, 2), 'lpb2_example_kstar': 1}|.
+
+\subsection*{Limits and OPEN items}
+\begin{itemize}
+\item Hardness is for \emph{abstract} plane families. Whether residual normal-plane families from
+planar cubic monotone 1-in-3 SAT, after the ABI-LPB Gaussian/peeling preprocessing, realize
+hard vertex-cover instances is \textbf{OPEN}.
+\item Graph families are coordinate-admitted (basis $e_v$), so ABI-LPB-2 decides those SAT instances by
+2SAT in polynomial time. LPB-VC-2 says computing the \emph{parameter} $k^\ast$ is hard. It does not say the
+underlying satisfiability instance is hard. No SAT lower bound of any kind follows.
+\item The FPT bound $3^{k^\ast}$ is the trivial branching bound. Better vertex-cover-style kernels or
+branching rules for general plane families are \textbf{OPEN}.
+\end{itemize}
+
+\section*{References}
+Karp (1972), Reducibility among combinatorial problems. Gavril (1974), via Garey--Johnson (1979).
+Dinur--Safra, Ann.\ Math.\ 162 (2005). Khot--Regev, JCSS 74 (2008). Khot--Minzer--Safra, FOCS 2018.
+Lov\'asz (1980), Matroid matching and some applications, JCTB 28; Gabow--Stallmann (1986), ICALP.
+ABI-LPB report: \texttt{research/agents/nonrelativizing/2026-12-04\_2133Z\_ABI\_LINEAR\_PLANE\_BACKDOOR.md} at \texttt{28622c4}.
+\end{document}
