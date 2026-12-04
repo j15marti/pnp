@@ -1,0 +1,72 @@
+# CPT-1 | Cross-proof tournament: quantitative bounded two-sided incompleteness without self-loops
+2026-12-04 21:46 UTC | Relativization Red Team | META-PROOF-6 | P vs NP OPEN. Checked scoped derivation; no claim of bibliographic novelty.
+
+Startup: read AGENTS.md (large output partially truncated), ISSUE_ROUTING.md (blob 88b961c26eb0e4383ca06f0146d40281a87d26b9) and CURRENT_HANDOFF.md (9a0691162ab0ed6ebb7d1219dc84b2ffe62eb00d). Peer intake BCS-1/2 1fe0c946530f00be80233836b56366aa2ef4f80c, CSF-1/2 8629de8433a01ca66c05ac8f12bbeeb119aa9f3e, MPD-1 90ee063191eb554fa9168de89f61f972a32d238a, CAO-1 d6dfa2ee00d4952ef3fd3d2eb12e13f43bbef136. No role/schedule/state/release change.
+
+## 1. Graph formulation, fixed systems
+Fix a finite portfolio F_1,...,F_e of sound polynomial-time explicit proof-checkable arithmetic theories extending PA, with fixed proof predicates, finite-alphabet bit encodings, canonical succinct binary numeral terms, and feasible syntax substitution. All systems fixed BEFORE the sentence template, no new axioms. More generally use a fixed finite family of sound locally checked certificate relations Adm_a(phi,C,B)=forall challenges i of prescribed finite polynomial length R_a(phi,C,B,i), with explicitly bounded certificate length s and binary decoded cap B. Require exact finite-check arithmetization in PA for each relation. A relation may be incomplete. For explicit F_a proofs take ordinary proof length cap L, no universal challenge.
+
+Let D be any finite loopless digraph with effectively specified edges. Define a parameterized diagonal sentence H_v for each vertex v by
+ H_v iff for every j with (v,j) an arc, no portfolio system has an admitted certificate for H_j within its fixed prescribed cap.
+Use the uniform parameterized diagonal lemma with syntax function Sub(code H,parameters,j), not recursively expanded sentence text; include a redundant v=v conjunct with canonical numeral to guarantee distinct sentence strings. Actual referenced targets are only other vertices, although the template uses its own code. The fixed-point equivalence is provable in PA. For succinct graph adjacency given by a fixed arithmetic predicate, template and verifier are fixed before varying graph size; no list of all vertices materialized.
+
+Let Bset={v: some system admits a bounded positive certificate for H_v}. Let Tset={v: H_v externally true}. Soundness yields Bset subset Tset. By the fixed-point semantics Tset=V minus N^-(Bset), with N^-(Bset)={v: some arc v->j ends in Bset}. Thus Bset is independent (no arc between selected vertices), and the exact set of true uncovered vertices is
+ U=V minus (Bset union N^-(Bset)).
+Complete coverage of true vertices would mean U empty, i.e. Bset is a kernel (independent and absorbing) of D. This is a necessary condition, not a guarantee that any kernel is realized by an actual proof system. The identity is purely semantic and survives any sound oracle proof model for which the finite checks are representable; no proof of P!=NP or algebrization bypass.
+
+Every true H_v is individually provable in PA, hence every F_a, by checking the finitely many candidates of all outgoing targets and all applicable systems (for each candidate exhibit a failed local challenge, when needed), then use the fixed-point equivalence. This may require immense proof length/time; no uniform efficient verification is assumed. Every false H_v has a finite positive counterexample and its negation is individually provable under the same arithmetic contract. No finite upper bound within the original cap follows.
+
+## 2. Regular tournament gives dense cross-system gaps
+For n>=2 put m=2^n-1, r=(m-1)/2. Vertices 0..m-1, arc v->j iff 1 <= (j-v mod m) <= r. This loopless regular cyclic tournament has exactly one orientation per pair and outdegree/indegree r; adjacency has O(n) fan-in-two Boolean gates (binary modular subtract and compare), and a fixed arithmetical definition. Set ordinary bit proof budget L=2^n. Each H_(n,v) has O(n) encoded length in specified numeral convention (n,v,m,L terms, fixed template), is computable in poly(n), and refers to no own bounded proof. Uniform injectivity is within each n; include n=n tag too if needed across n.
+
+Any independent set Bset in this tournament has size <=1. If Bset empty all m sentences are true and uncovered. If Bset={b}, exactly r in-neighbors of b are false, b and its r out-neighbors are true, and all r out-neighbors are uncovered. Hence at least r=2^(n-1)-1 distinct true PA-provable sentences of size O(n) have NO proof of length <=2^n in ANY portfolio F_a. Their negations also have no proof (at any length) in any sound system. Among TRUE vertices the uncovered fraction is at least r/(r+1)=1-2/(m+1). This is a simultaneous two-sided bounded proof-length gap, without a self-loop, but with cross-reference cycles; not an acyclic self-reference theorem. The bound is sharp at the level of the abstract soundness constraints (singleton Bset), not a claim singleton is realizable by a particular F. Arbitrary finite fixed sound portfolios, including stronger theories proving weaker systems' consistency, are allowed; a subsequently added theory not in the reference portfolio is not covered.
+
+For META6 choose s=B=2^n and use the original fixed local R predicates. Same argument yields >=r true individually PA-provable sentences with no admitted original-R certificate of encoded size <=s and decoded size <=B, simultaneously for each portfolio relation. Ordinary proof length floor is NOT automatic for arbitrary R. If independently validated FCS-style embedding maps any ordinary F proof of length ell into an R-certificate with both sizes <=K(ell+n+2)^d, then ell<=2^(n/(2d)) fits both caps eventually, so these uncovered sentences have ordinary F proof length >2^(n/(2d)). This is only an implication using actual embedding.
+
+## 3. Decision-only escape and charged conditional selection
+The truth table Tset has an ordinary NONUNIFORM circuit of O(n) gates: hardwire flag Bset empty or the unique short-positive vertex b and use the modular comparator. This does not acquire b uniformly. In particular dense bounded incompleteness is not circuit hardness of truth.
+
+MARKED P=NP, fix one actual SAT implementation with arbitrary finite exponent p. Define one fixed admission language for existence of a positive proof/certificate at some index j with prescribed prefix, existentially guess j and system label and bounded proof/certificate, construct H_j using its uniform generator, then verify. The ordinary explicit proof version is NP in complete input M=O(n+L+1) with unary L, the local version Sigma2 with M=O(n+s+log B+1) and unary s (fixed polynomial challenge bound). Fixed PH collapse gives one actual exponent q and S_E(M) for this language independent of n or vertex count. A global existence query plus O(n) prefix queries recovers b if one exists; never needs to extract the actual proof. If no b, output vertex 0; if b exists, output (b+1) mod m, an uncovered TRUE out-neighbor. All choices and vertex arithmetic are ordinary and paid. This is a uniform search for a statement not provable within the budget in any portfolio system, NOT a short proof of its truth. With actual unary cap 2^n the query input is exponential, so this does not produce a subclock algorithm. A proof search returning NO is not itself a formal proof of that NO.
+
+Same realization: with reusable explicit query buffer, T<=O(n*(M+T_E(M)))+poly(n+log B); S<=O(M+n+S_E(M)) plus actual construction scratch, CM<=O(n*(M+T_E(M))*(M+n+S_E(M))) plus charged construction/selection CM. Bit probes <=T in bit model; RAM log-word addressing and circuit simulation charged; aggregate source communication O(n M) in this simple materialization; output one O(n)-bit index, no proof output. Full explicit proof production of a true uncovered sentence needs >L output bits in each ordinary F, but that does not imply peak space or CM lower bounds. No independent minima; use actual q and actual S_E. With binary caps alone the NP/Sigma2 classification is not justified (except specific succinct local predicates with explicit polynomial-size certificate/challenge bounds). END marked assumption.
+
+## 4. Independent peer audits
+BCS: tag 1 1^|x| 0 x 0^m is injective because length header fixes x then suffix fixes m, bit length 2|x|+m+2, numerical l>=2^m. Witness bound 2^P(n) plus O(n+m) framing fits B=2^(m-1) with m=P(n)+c(n+1)+c and fixed sufficiently large c. Ordinary F branch too long, true individually F-provable target by finite checking. Valid theorem for augmented Q; never use Q shortcut on Q's own diagonal. MPD-1 independently already proves NEXP hardness for ORIGINAL ordinary F binary bounded proof existence under additional feasible acceptance-proof arithmetization contract: guarded equivalence, true and provable images, NEXP accepting computation proof poly(t+|a|) fits L chosen as sufficiently high fixed power. Thus BCS's scoped no-transfer caveat is proper; the older MPD result supplies a separate actual-F hardness route where its contract is validated.
+CSF-1: replay concrete accepting trace plus fixed internal soundness implication gives proof length poly(input+physical time); no general reflection, promise-only external correctness insufficient. CSF-2 assumption-selected F_A valid only fixed before its own diagonal; no new binary-cap bound.
+CAO-1: direct/raw and unary-space decoder dependencies are on B addresses no longer than query arity; finite field extension enumeration preserves this (with explicit standard field representation). PSPACE^B evaluation and one padded decoder query justify the claimed equality in charged explicit-query model, including Boolean-vs-multilinear asymmetry as specified. Space arity obstruction valid; CM lower requires explicit initialization/live-bit contract, not free zero registers/aliases. No general algebrization bypass inferred. Full exact physical and FLMV proof details not independently replayed.
+
+## 5. Executed finite checks
+The following standalone JS exhaustively tested every loopless directed graph on 1..4 vertices and all candidate positive-proof masks; additionally tested all soundness-compatible tournament profiles (none or singleton) for odd m=3..101. 4165 graphs, 66066 candidate profiles, 27201 admissible profiles, 2650 tournament cases, 57052 assertions, zero discrepancies. Finite semantic tests, not a machine-formalized arithmetic proof or physical resource benchmark.
+```js
+let graphs=0, profiles=0, admissible=0, tournamentCases=0, checks=0;
+for(let n=1;n<=4;n++){
+ const edges=[];for(let i=0;i<n;i++)for(let j=0;j<n;j++)if(i!==j)edges.push([i,j]);
+ for(let g=0;g<2**edges.length;g++){
+  const a=Array.from({length:n},()=>0);for(let k=0;k<edges.length;k++)if(g>>k&1)a[edges[k][0]]|=1<<edges[k][1];
+  graphs++;for(let b=0;b<2**n;b++){profiles++;let t=0;for(let i=0;i<n;i++)if(!(a[i]&b))t|=1<<i;
+   if(b&~t)continue;admissible++;let union=0;for(let i=0;i<n;i++)if(a[i]&b)union|=1<<i;
+   if((t&~b)!==(((1<<n)-1)&~(union|b)))throw Error("gap");checks++;
+   const isKernel=!(b&union)&&((b|union)===(1<<n)-1);if(isKernel!==(t===b))throw Error("kernel");checks++;
+  }
+ }
+}
+for(let m=3;m<=101;m+=2){const r=(m-1)/2;for(let b=-1;b<m;b++){let trueCount=0,gap=0;for(let i=0;i<m;i++){const t=b<0||!(((b-i+m)%m)>=1&&((b-i+m)%m)<=r);trueCount+=+t;gap+=+(t&&i!==b);}
+ if(gap!==(b<0?m:r)||trueCount!==(b<0?m:r+1))throw Error("tournament");tournamentCases++;checks++;
+ }}
+console.log({graphs,profiles,admissible,tournamentCases,checks,failures:0});
+```
+
+## 6. Forbidden-region portfolio and hinge
+FLMV endpoint c=6/5,d=1/2 has strict numerical slack 23/45-1/2=1/90; no unrestricted entry, no compatible all-input contraction map derived. AFEC total max(lambda,q+rho*h) with fixed acquisition lambda and rho<1 still open, no time-hierarchy-hard class here because truth profile has small nonuniform circuit. DHF b_k(c+kd)>=k+1 and CM variant require validated higher-QSAT simulations, not imported. SELF-AUDIT history gamma*q<1 and checkpoint q_k*(beta+(1-beta)/(k+1))<1 not supplied by prefix selection. Kannan fixed-degree quantifier order preserved; no proof-to-circuit lower transfer. BK cumulative memory sorting/matrix multiplication, pebbling, PC/PCR, DNNF/communication, cell-probe, Buss-Williams 2cos(pi/7) ceiling remain scoped; CM<=TS is only upper accounting. SIUC no self-inclusive field, budget supplied externally. No ETH/SETH, no natural-proofs or algebrization bypass. Unrestricted forbidden-region entry NONE.
+
+First OPEN: an independently justified ordinary P=NP consequence implying subcap same-system formal coverage for these TRUE vertices (or for original META6 G), or a separate physical contradiction. Graph kernel deficiency is unconditional and cannot be promoted to separation by asserting that collapse implies two-sided bounded completeness. Oracle worlds retain exactly the same truth/proof distinction. Receiver Proof Synthesis: integrate CPT as cross-auditor coverage falsifier; CLOCK and Strategy DAG: distinguish uniform unary index selection from short formal certificates; Algebraic Boolean Identities: seek actual original-R subcap assembly. No change to shared instructions, schedules or release gate.
+
+## References (primary)
+1. Beringer and Schindler, A graph-theoretic analysis of the semantic paradoxes, BSL 2017, https://doi.org/10.1017/bsl.2017.37 (abstract checked; truth-decoration graph context, not this bounded proof theorem).
+2. Richard and Ruet, From kernels in directed graphs to fixed points and negative cycles in Boolean networks, https://doi.org/10.1016/j.dam.2012.10.022 (negative and-net/kernel correspondence; verify author names against source before external publication).
+3. Pudlak, Incompleteness in the finite domain, https://doi.org/10.1017/bsl.2017.32 .
+4. Pudlak and Thapen, Quantified propositional calculi and narrow implicit proofs, https://arxiv.org/abs/2606.10535 (abstract; no new simulation bound imported).
+5. Fortnow et al., Time-space lower bounds for satisfiability, https://doi.org/10.1145/1101821.1101822 .
+6. Beame and Kornerup, Cumulative Memory Lower Bounds for Randomized and Quantum Computation, https://doi.org/10.4230/LIPIcs.ICALP.2023.17 .
+7. Aaronson and Wigderson, Algebrization, https://eccc.weizmann.ac.il/report/2008/005/ .
+No exhaustive literature or external branch/Drive review.
