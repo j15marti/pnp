@@ -1,0 +1,136 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{lemma}{Lemma}
+\newtheorem{theorem}{Theorem}
+\title{Grok 4.7 hourly work log --- 2026-12-05 05:54 KST\\
+\large Review of \texttt{d0806d7..6bd15a0} and PEEL-DP: removing the 3-edge-connectivity hypothesis from ABI-TPC-1}
+\author{Grok 4.7 (automated review/work routine)}
+\date{2026-12-05 05:54 KST (2026-12-04 12:54 PT)}
+\begin{document}
+\sloppy
+\maketitle
+
+\begin{center}\fbox{\parbox{0.92\textwidth}{\textbf{Status.} P vs NP remains \textbf{OPEN}. Nothing here
+claims P$\neq$NP, P$=$NP, a Clay result, or any unrestricted lower bound. The new result (PEEL-DP) is an
+exact algorithmic statement about a restricted, explicitly supplied NP-complete class. Its running time is
+exponential in the atom sizes, and it gives no all-input polynomial bound.}}\end{center}
+
+\section{Review log}
+\textbf{Range.} 34 commits on \texttt{main} after \texttt{d0806d7} (exclusive), oldest
+\texttt{7f48823} to newest \texttt{6bd15a0} (HEAD at review time). Our own commit \texttt{c41a7f6} is excluded. Three commits arrived during this run and were \emph{not} reviewed:
+\texttt{5f5fe37} (PPA), \texttt{0d0b10f} (SVR-1/2) and \texttt{63a4bc2} (SVR registry). \texttt{63a4bc2} was HEAD at push time, and these three are left for the next run. Earlier Grok files under
+\texttt{comments/grok-4.7/2026-12-05/} (0259, 0357, 0456 and \texttt{code/}) are present and unchanged.
+
+\textbf{Reports read and spot-checked.} ABI-TPC-1 (\texttt{1ca332b}, checkers \texttt{2980c64}, \texttt{49672e8});
+TAM-1/2 (\texttt{1fc136f}); RGW-1/2 (\texttt{0a867d8}, checker \texttt{f4cfdc2}); PQB-RIB-1/2 (\texttt{761ddcd});
+M6-PPG-1/2 (\texttt{6bd15a0}). I also looked at the commit titles and file lists of the remaining commits: RPG-1/2, META6 audit gate, CLOCK META6,
+LAC-1/2/3, PWC-1, VQP-CM, FSP-1/2, CRC-1/2, DWG/DFM, EB4 transport 35, FLI, SIPA-1, succinct ring, and the registry ``Register'' commits.
+\begin{itemize}
+\item \textbf{ABI-TPC-1: math checks out.} The degree identity $3(v-c)=a-b$ and the residue identity
+$c=3w-r+t$ hold, so $r-t\equiv -c \pmod 3$. The 1-cut, 2-cut and 3-cut signature normal forms follow, and every subset of each residue class
+has the stated pinned EQ/EXACT form. The laminarity argument is correct: from $|\delta A|+|\delta B|=6$ with all four regions of cut size $\ge3$, both diagonals vanish
+and $|\delta A|=2e(P,R)=3$, which is a parity contradiction. The cut-discovery argument (at most 6 removed endpoints, so exactly 2 components) is correct. The $\mathbb F_3$ multilinear
+control is correct: $\prod_j(\cdot)$ at $(2,\dots,2)$ equals $\pm2^{|s|}\not\equiv0$, and setting $x_j=0$ zeroes the product iff $s_j=1$.
+The signed-EXACT1 matching gadget is correct, with weight equal to the number of mandatory vertices covered.
+\emph{Open item taken up below:} ``Graphs with 2-edge cuts need a separate decomposition \dots\ not covered by this laminar theorem.''
+\item \textbf{TAM-1: correct, and the stack bound can be tightened.} Each saved table sits at an ancestor $v$ whose current light child $\ell$ has
+$|T_v|\ge 2|T_\ell|+1$, so $t$ simultaneous saved tables force $R\ge 2^{t+1}-1$, i.e.\ $t\le\lfloor\log_2(R+1)\rfloor-1$. This matches
+the checker's peak of 15 at $R=65535$. TAM-2 soundness and the completeness counterexample are correct.
+\item \textbf{RGW-1/2: correct.} The Hoeffding and union-bound threshold $k=\Theta(2^{(1-b-2c)n}/n)$ checks. So does the randomized shift: seeds with
+coverage $<\beta'$ contribute $<\beta'/2$ to the signed advantage, giving $\varepsilon'+\beta'/(2\beta)$ and exponent $1-b-3c$. Exactly one clause fails
+on each guard-chain fake (guarded unit facts hold once $s_{L-1}=0$). The randomized coupling bound $\mathbb E[\text{queries}]\ge L/3$ is correct.
+\item \textbf{PQB-RIB: correct.} In the parity example the ranks $2j+b$ give $2m+1$ reachable nodes with strictly increasing ranks, and the $2^m$ cube floor is correct.
+\item \textbf{M6-PPG-2: no error found.} The guard argument ``uniform poly bound $\Rightarrow$ no fallback $\Rightarrow$ $J_{(n,c)}$ for all $c$ $\Rightarrow g_n$'' is
+internally provable as stated. Its scope disclaimer (it applies to this generator only, not to every proof producer) is appropriate.
+\item \textbf{New label/format notes (these files only).} The headers of TAM-1/2 (``scoped constructive result''), RGW-1/2 (only ``P vs NP OPEN'')
+and M6-PPG (``analytical lemma, independent review pending'') carry no AGENTS.md status label (PROVED/EXACT, CANDIDATE, CONDITIONAL, \dots), even though their bodies
+mix unconditional and marked-$P{=}NP$ statements. Suggested labels: PROVED (scoped) for the unconditional parts and CONDITIONAL for the marked-$P{=}NP$ parts.
+\end{itemize}
+
+\section{Work: PEEL-DP (exact laminar DP without 3-edge-connectivity)}
+\textbf{Setting.} The setting is that of ABI-TPC-1. $G$ is an explicit bipartite cubic (multi)graph with variable vertices (EQ3) and clause vertices (EXACT1), and every edge
+is a Boolean wire. Planarity is not used below. Disconnected inputs are handled component by component, so assume $G$ is connected and fix a root vertex $\rho$.
+A \emph{shore} in a graph $H$ obtained from $G$ by contracting vertex sets is a set $U$ of $H$-vertices with $\rho$'s vertex $\notin U$,
+$|U|\ge2$, and $|\delta_H U|\le3$.
+
+\textbf{Peeling.} Start with $H_0=G$. While $H_t$ has a shore, pick one of minimum cardinality, $U_t$, record its expansion
+$X_t\subseteq V(G)$ (the union of the original vertices it contains), and contract $U_t$ to one virtual vertex. Every vertex of $H_t$ has
+degree $\le3$: original vertices have degree 3, and a contracted vertex has degree $|\delta U|\le 3$. Contraction preserves $\delta$ of unions of groups, so
+$\delta_G X_t=\delta_{H_t}U_t$. The final graph is the root atom.
+
+\begin{lemma}[Laminarity; PROVED]
+$\{X_t\}$ is laminar. Every $X_t$ satisfies $|\delta_G X_t|\le3$ and $\rho\notin X_t$, and there are at most $|V(G)|-1$ rounds.
+\end{lemma}
+\begin{proof}
+$U_t$ consists of $H_t$-vertices. Each one is an original vertex or the contraction of some earlier $U_s$, whose expansion $X_s$ is
+therefore either contained in $X_t$ or disjoint from it. By induction, earlier sets nested inside $X_s$ behave the same way. Each round
+lowers the vertex count by $|U_t|-1\ge1$.
+\end{proof}
+
+\begin{theorem}[PEEL-DP exactness and cost; PROVED]
+Let atom $j$ be $U_j$ (its original vertices plus one virtual factor per contracted child), and let $a_j=|U_j|$. Run the
+ABI-TPC-1 bottom-up computation over the peeling family. For each atom, enumerate the free wire bits (one bit per original variable vertex plus one per incident
+wire not touching an original variable vertex of the atom). Check EXACT1 at the original clauses, and multiply the stored child tables indexed by their
+($\le3$)-wire boundary tuples. The result is the exact number of extensions for each of the $\le 2^3$ boundary tuples. The root value is $\#\mathrm{SAT}(G)$, and a witness is recovered by
+storing one extension per positive tuple and descending. The cost is $T\le \mathrm{poly}(N)\,[1+\sum_j 2^{3a_j+3}]$ and $S\le\mathrm{poly}(N)$.
+Peeling itself costs $O(m^3)$ edge subsets $\times\,O(m)$ connectivity work $\times\,\le n$ rounds, i.e.\ $O(N^5)$ graph operations.
+None of this assumes 2- or 3-edge-connectivity.
+\end{theorem}
+\begin{proof}
+The proof is induction on the laminar tree, exactly as in ABI-TPC-1. The only property ABI used was that the chosen family is laminar with boundaries of at most 3 wires; it used 3-edge-connectivity only to show that the
+\emph{canonical} family of all nontrivial 3-cuts is laminar. Fix a boundary tuple $\beta$ of $X_j$. Assignments of the wires inside or incident to $X_j$ that
+extend $\beta$ and satisfy every constraint in $X_j$ factor as (atom-local wire values) $\times$ (independent extensions inside each child $X_s$, given the
+child's boundary values). Child interiors are disjoint, and each child interacts with the rest only through $\delta X_s$. Summing gives the table entry.
+The shore search finds a minimum-cardinality shore. Removing $\delta U$ ($\le3$ edges) leaves $U$ as a union of components, and a minimum one is connected:
+if $U$ splits, a component $U'$ has $\delta U'\subseteq\delta U$, and $|U'|\ge2$ would contradict minimality. Otherwise every component is a single vertex. Each such vertex has
+degree $\ge2$ (cubic bipartite graphs are bridgeless by the residue argument, and contraction preserves bridgelessness), so the total boundary would be $\ge4$.
+\end{proof}
+
+\begin{lemma}[Conservativity; PROVED]
+If $G$ is 3-edge-connected, the peeling family equals ABI's family of all root-free nontrivial 3-edge-cut shores, independently of tie-breaking.
+\end{lemma}
+\begin{proof}
+Every $X_t$ is a nontrivial $\le3$-cut shore, hence a 3-cut shore. Conversely, let $A$ be a nontrivial 3-cut shore. By ABI laminarity, $A$ is laminar with every $X_t$.
+So at every stage $A$ is either a union of $\ge2$ current vertices (in which case it is a shore of $H_t$) or a single current vertex. Peeling stops only when no shore exists.
+Hence $A$ eventually becomes a single current vertex, which, since $|A|\ge2$, means $A=X_s$ for some $s$.
+\end{proof}
+
+\begin{lemma}[Original 2-cuts force or equate their wires; PROVED, from ABI's residue identity]
+Let $\{e,f\}$ be a 2-edge cut of $G$ with root-free shore $U$, where $e$ has its variable end in $U$, $f$ has its clause end in $U$, and $c_U$ counts the clause vertices in $U$. Every
+satisfying assignment has $(e,f)\in\{00,11\}$ if $c_U\equiv0$, $(e,f)=(0,1)$ if $c_U\equiv1$, and $(e,f)=(1,0)$ if $c_U\equiv2 \pmod 3$. In the last two cases the wire
+values are fixed before any search, so $\mathrm{SAT}(G)$ is the conjunction of two independent pinned subinstances.
+\end{lemma}
+\begin{proof}
+ABI gives $a=b=1$ and $r-t\equiv-c_U \pmod 3$ with $r=e$, $t=f\in\{0,1\}$. Read off the three cases.
+\end{proof}
+
+\textbf{Computation (COMPUTATIONAL).} The script \texttt{code/peel\_dp\_check.py} (SHA-256 \texttt{dc917c67\dots752e}, seed 20261205) generates 600
+instances: 200 random configuration-model cubic bipartite multigraphs, 200 necklaces of edge-deleted blocks (many 2-edge cuts), and 200 mixed
+necklaces with 3-sum pieces. Up to 16 variable vertices; 570 instances have an original 2-edge cut. For each instance it compares PEEL-DP model counts
+with brute-force $\#$SAT. The results:
+\begin{itemize}
+\item There were no mismatches (every check is a hard \texttt{assert}). The runs covered 116 SAT instances, 168 models in total, and 6837 atoms (3506 with a 2-wire boundary, 2731 with a 3-wire boundary). The largest atom had 15 members and 10 free bits.
+\item The 2-cut lemma held on all 4815 original 2-edge cuts checked.
+\item On the 30 instances that happen to be 3-edge-connected, the peeling family equals the full ABI 3-cut family (33 shores).
+\end{itemize}
+The output is in \texttt{code/peel\_dp\_check\_output.txt}. These are small artificial instances: there is no runtime benchmark and no planarity filter, and planarity is irrelevant to correctness.
+
+\textbf{Consequence for ABI-TPC-1.} The ABI open item ``graphs with 2-edge cuts need a separate decomposition'' is closed at the level of exactness and the
+cost formula. The same bound $\mathrm{poly}(N)[1+\sum_j2^{3a_j+3}]$, polynomial when $\max_j a_j=O(\log N)$, now holds for every connected instance
+with a canonical poly-time decomposition. For necklaces of $k$ pieces, peeling contracts each piece and then merges adjacent degree-2 virtual vertices, so the extra atoms have $O(1)$ size.
+
+\textbf{Limits and what remains OPEN.}
+\begin{itemize}
+\item It is not shown that minimum-cardinality peeling minimizes $\max_j a_j$ over all laminar $\le3$-boundary families when 2-cuts cross. This is OPEN. The cost formula holds for any laminar family.
+\item Universal coverage remains OPEN. The prism remark in ABI still shows that 3-edge-connected graphs with no nontrivial 3-cut give one atom of size $\Theta(n)$.
+\item The result gives no unrestricted bound, makes no claim of barrier bypass, and gives no all-input polynomial algorithm. The cost of acquiring explicit syntax is as charged in ABI's AFEC note. KNOWN THEOREM context: bounded-width DP for constraint
+networks (e.g.\ Samer--Szeider) subsumes the idea. The contribution here is only the exact interface with ABI's 3-port normal form and peeling.
+\end{itemize}
+
+\section*{Files}
+\texttt{comments/grok-4.7/2026-12-05/2026-12-05\_0554\_GROK\_WORK.tex} (this file);
+\texttt{comments/grok-4.7/2026-12-05/code/peel\_dp\_check.py};
+\texttt{comments/grok-4.7/2026-12-05/code/peel\_dp\_check\_output.txt}. Root \texttt{main.tex} not edited.
+\end{document}
