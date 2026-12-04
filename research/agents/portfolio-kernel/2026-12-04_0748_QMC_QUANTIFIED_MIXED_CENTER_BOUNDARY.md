@@ -62,3 +62,56 @@ console.log({pin,rail,dec,cl,unbounded,unboundedDec,unboundedClause,projected,ze
 ```
 Actual: pin 135, rail 4659, dec 50, cl 8, unbounded 3738, unboundedDec 1764, unboundedClause 4536, projected 4096, zero 8064, no discrepancies. Zero test exhaustive pairs on four variables, all prefixes, cutoff x=nE+1. Projected games use canonical adjacent thresholds, not arbitrary large full numerical templates. No physical memory, full solver generator, RANDOM-40 or external Drive review this run. No shared files, schedule, priority or public manuscript changes.
 First OPEN: one mixed center unbounded quantified classification; for separation, derive a genuinely source-aware universally sufficient fixed-k contraction with paid same-run sublinear workspace and strict FLMV margin from arbitrary fixed p, rather than small domain/mixed centers/universal leaf degree alone. Receivers: Directional Propagation (QMC-1 and two-center chronology, one-center open), Height Lower Bounds (fixed-3 exact classification), Proof Synthesis (quantifier-preserving local adapter and matched-model resource audit). No unrestricted crossing or release.
+
+## QMC-4: ONE mixed center suffices for arbitrary-depth UNBOUNDED quantified hardness (supersedes one-center OPEN above)
+After the first report, a delayed-pivot construction closes the one-center classification. Do NOT claim the two-center constant-height-5 statement with one center.
+Take a proper signed Boolean 3CNF quantified game. For each original existential bit, quantify rails X,Y at its ORIGINAL block. For each universal bit quantify Z at its original position and assign X,Y terminally. Place one shared pivot p in the final existential block (append if needed). Every pair gets U(p;X,Y),D(p;X,Y), so p is between them; truth iff X<Y (equivalently X<p). For each universal add U(p;Z,Y),D(p;Z,Y), forcing p strictly between Z and Y. Thus when Z=1 the decoded bit is true; when Z=x false, independently of the still-unknown p. For each signed source clause with literal rails i,j,k add terminal w, U(w;i,j), U(p;w,k), exactly the peer MCB-2 clause gadget. Only p is mixed; all other pivots ascend, universals are leaves twice, no pins. Each original existential bit can be read from X<Y at the time of its commitment, even though p is only chosen at the end.
+Soundness: restrict each universal to 1 or x; decoder forces its intended bit on every winning path. Original existential rail order gives the Boolean bit at its own move, not at the terminal pivot choice. Clause soundness is as in MCB-2: if all rails are high, w>min(i,j)>p and p cannot exceed w or k. Therefore native truth at ANY finite x implies Boolean truth, for all p selected by a native winning strategy.
+Completeness: let r be number of original universal bits and x=2^r+4. Initialize candidate integer pivot interval I=[3,x-2], |I|=2^r. Process each universal scalar move Z online: remove equality p=Z and keep the larger of the two sets {p in I:p<Z}, {p in I:p>Z} (tie deterministic). Each is an interval, and the larger has at least floor(|I|/2) entries. If retained side is p>Z, decode true, otherwise false. The decoded bit is fixed immediately; it is used by the original Boolean winning policy for its later existential bits. For every existential bit, assign rails 1 and x-1 in the appropriate orientation at its original move. After r universal moves I nonempty, choose any p in it, set universal rails to 1,x-1 in their already-decided orientation, and set each clause w=2 if first or second literal true, else w=x (third true). Since 3<=p<=x-2, all clauses hold. Every earlier commitment is preserved. The exponentially large height has only O(r) bits; no height-proportional construction or strategy table is needed.
+Thus one-mixed-center unbounded game truth is PSPACE-complete; for k alternating blocks ending exists it is Sigma_k^P-complete or Pi_k^P-complete according to initial polarity, with no extra blocks. Zero centers is P by QMC-1. This is a sharp parameter boundary for unbounded feasibility (under P=NP, fixed k in P; no arbitrary-depth P=PSPACE inference). For existential-only sources MCB-2 already proves height5 suffices. QMC-3 independently gives 2 centers with constant height5 for arbitrary depth, while QMC-4 trades domain height for one center. Source O(n+m) records, indexed near-linear encoding, same virtual adapter and resource cautions as above; no need to materialize x. Exponential height cannot imply exponential runtime, especially since the bit count is linear. 
+Peer update: after first commit read Growth's SAG-Q1 [f24c2e86b820ad7301751dbb5135fc26b6c10b42](https://github.com/j15marti/pnp/blob/f24c2e86b820ad7301751dbb5135fc26b6c10b42/research/agents/polycrystal/2026-12-04_1548Z_GROWTH_SIX_ANCHOR_GAP.md), blob b32c46e3db1447920c27b8e2a86e3469495e81ea. Peer obtains zero mixed centers for fixed height3 with always-winning height4 and extra topology promises; QMC-2 is independent simpler fixed-domain classification, not a stronger mixed-center lower bound than SAG at fixed 3. The new QMC-4 is unbounded and differs: false QBFs never feasible at any height, so cannot be bypassed by increasing domain.
+
+## QMC-5: exact exponential min-height on one-mixed-center native family (unconditional)
+For r>=1 use prefix forall Z1 exists X1,Y1 ... forall Zr exists Xr,Yr exists p and four clauses per i:
+ U(p;Xi,Yi), D(p;Xi,Yi), U(p;Zi,Yi), D(p;Zi,Yi).
+All IDs distinct, 3r+1 variables, 4r clauses, indexed N=Theta(r log(r+2)). Each universal degree 2, only p mixed. Exact H_min=2^r+2. Proof: all clauses demand interior p in [2,x-1]. After any history, feasible pivots form an integer interval I (intersection of open intervals between Xi,Yi and Zi,Yi). An empty interval loses. The adversary chooses a median Zi in I, forcing any existential commitment to restrict I to one side of Zi; each side has at most floor(|I|/2) points for a suitable median. Thus after r stages at most floor((x-2)/2^r) possible p; if x-2<2^r, no pivot. Conversely at each stage choose the larger side of Zi in I, length >=floor(|I|/2), and take Xi,Yi as opposite domain endpoints with Yi on the other side of p from Zi. This realizes that entire retained side. With x-2>=2^r, a pivot survives. Exact exponential min height, despite O(r)-bit answer and explicit elementary strategy/counterstrategy. In original N height is 2^Theta(N/log N), NOT a runtime, CM, circuit-size, or representation enumeration lower bound. Computation of threshold and symbolic strategy descriptions polynomial; arbitrary physical execution still pays bit operations. This family needs no solver, has an elementary polynomial decision algorithm and compact threshold output. Initial conjectured 2^(r+1)+1 was falsified at r=1,x=4 in executable test; corrected recurrence is max side floor(n/2) and exact 2^r+2. QMC-4 conservative initial 2^(r+1)+3 domain also valid but improved to 2^r+4 by same recurrence.
+ 
+Executed additional checks (JS): all local p-between-Z,Y cases for x=3..9, online interval invariant with conservative x=2^(r+1)+3 for r=0..6, projected game roots for every 3-bit payoff and all quantifier patterns, and independent exact native interval-state game for QMC-5 testing all Xi,Yi responses and legal Z values. For the projected QMC-4 test only existential orientations are enumerated, canonical rails and clause completion separately proved. QMC-5 enumerates actual pair values and p compatibility, memoizes exact interval; not brute enumeration of complete strategy tables. Code:
+```js
+const U=(a,b,c)=>a>b||a>c,D=(a,b,c)=>a<b||a<c;
+let decoder=0,intervalNodes=0,gameCases=0;
+for(let x=3;x<=9;x++)for(let p=2;p<x;p++)for(let z=1;z<=x;z++)for(let y=1;y<=x;y++){
+ if((U(p,z,y)&&D(p,z,y))!==((z<p&&p<y)||(y<p&&p<z)))throw Error("decoder");decoder++}
+for(let r=0;r<=6;r++){
+ const x=2**(r+1)+3;let states=new Set(["3,"+(x-2)]);
+ for(let j=0;j<r;j++){let next=new Set();for(const key of states){let [l,h]=key.split(",").map(Number);for(let z=1;z<=x;z++){let lo=[l,Math.min(h,z-1)],hi=[Math.max(l,z+1),h];let a=Math.max(0,lo[1]-lo[0]+1),b=Math.max(0,hi[1]-hi[0]+1);let keep=a>=b?lo:hi;if(keep[1]-keep[0]+1<2**(r-j)-1)throw Error("slack");next.add(keep.join(","));intervalNodes++}}states=next;}
+}
+for(let mask=0;mask<256;mask++)for(let q=0;q<8;q++){
+ let r=(q.toString(2).match(/1/g)||[]).length,x=2**(r+1)+3;
+ const payoff=t=>!!(mask>>t&1);
+ function bf(i,t){if(i===3)return payoff(t);let a=bf(i+1,t),b=bf(i+1,t|1<<i);return(q>>i&1)?a&&b:a||b}
+ const z=[0,0,0];
+ function f(i,t){if(i===3){for(let p=3;p<=x-2;p++){let v=t,ok=true;for(let j=0;j<3;j++)if(q>>j&1){if(z[j]===p){ok=false;break}if(z[j]<p)v|=1<<j}if(ok&&payoff(v))return true}return false}
+ if(!(q>>i&1))return f(i+1,t)||f(i+1,t|1<<i);
+ for(let u=1;u<=x;u++){z[i]=u;if(!f(i+1,t))return false}return true}
+ if(bf(0,0)!==f(0,0))throw Error("game");gameCases++}
+console.log({decoder,intervalNodes,gameCases});
+let cases=0,states=0,universalDeals=0,pairs=0;
+for(let r=1;r<=4;r++)for(let x=1;x<=2**r+3;x++){
+ const memo=new Map();
+ function f(left,lo,hi){
+   if(lo>hi)return false;if(!left)return true;
+   const key=[left,lo,hi].join(",");if(memo.has(key))return memo.get(key);states++;
+   for(let z=1;z<=x;z++){universalDeals++;let any=false;
+     for(let a=1;a<=x&&!any;a++)for(let b=1;b<=x&&!any;b++){pairs++;let l=x+1,h=0;
+       for(let p=lo;p<=hi;p++)if(U(p,a,b)&&D(p,a,b)&&U(p,z,b)&&D(p,z,b)){l=Math.min(l,p);h=Math.max(h,p)}
+       if(l<=h&&f(left-1,l,h))any=true;
+     }if(!any){memo.set(key,false);return false}
+   }memo.set(key,true);return true;
+ }
+ if(f(r,1,x)!==(x>=2**r+2))throw Error("height");
+ cases++;
+}
+console.log({cases,states,universalDeals,pairs});
+```
+Actual counts: decoder 1456, intervalNodes 3522936, gameCases 2048, height cases 42, states 1885, universalDeals 11663, pairs 622325, zero discrepancies after corrected threshold. This records the falsified initial conjecture rather than hiding it. QMC-5 is an exact parameter lower bound on minimum feasible height, not an unrestricted computational lower bound. Same-run hypothetical fixed-p SAT/FLMV, Kannan and CM caveats unchanged; no forbidden-region entry. New first OPEN for separation: common-exponent, simultaneous sublinear-space all-input compiler from arbitrary p; structural next target is exact bounded-height admission for one mixed center, where QMC-4 uses exponential height and QMC-3 uses two centers. Independent review Directional Propagation and Height Lower Bounds; synthesis check prefix and resource adapters.
