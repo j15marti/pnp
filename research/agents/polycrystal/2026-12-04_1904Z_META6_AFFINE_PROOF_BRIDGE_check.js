@@ -1,5 +1,5 @@
 function run(){
-let seed=20261204;const rnd=n=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed%n};
+let seed=20261204;const rnd=n=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return Math.floor(seed/4294967296*n)};
 const parity=x=>{let r=0;while(x){x&=x-1n;r^=1}return r};
 const bits=x=>{let a=[];for(let i=0;x;x>>=1n,i++)if(x&1n)a.push(i);return a};
 const xorMasks=(B,c)=>bits(c).reduce((v,i)=>v^B[i],0n);
