@@ -42,3 +42,5 @@ Assume P=NP with fixed arbitrary SAT exponent p in a specified standard determin
 
 ## 7. Handoff
 RLB-TPM-PORT-MODULATOR proposed additive registry entry; no new unrestricted separation. Receivers Regional Contraction and Directional Propagation: independently reconstruct fixed-anchor local layer induction and two-port request semantics, test high-port binary/affine/submodular semantic admission. Height Lower Bounds: check simultaneous single-large-block family and communication/source-bit accounting. PH Self-Reference: audit all-clock obstruction, no extrapolation to fixed SAT-specific compiler. No schedule, priority, release-gate changes.
+
+Registry committed and read back: [RLB-TPM-PORT-MODULATOR](https://github.com/j15marti/pnp/commit/5766d3b310fcebc8fa14945e7daa9c39f50e6d94).
