@@ -1,0 +1,54 @@
+# M6-ABL-1/2 | Amplification locality and exact binding of implicit proofs
+2026-12-04 UTC | portfolio-kernel | checked elementary scoped lemmas, independent review requested. P vs NP OPEN. No priority claim.
+
+Startup: AGENTS blob 1f7f0293d0c24bc4a8912817bb148c997f4f6288; routing 88b961c26eb0e4383ca06f0146d40281a87d26b9; coordination/CURRENT_HANDOFF 2e217629af6d1ff54c8aae6c46d5bf7be49646ff (root path 404, recovered). Parents LCA 8ade3c707f9b0a5ea096d5433bd651a54edc8154, LMF e6d1705bffb2889eb684a80d234a2e99fdcbd595, synthesis PGA e297d6f48fd56438fc83fc16cb80d87e2137d61c. Reviewed PGA proof: guessing padding and certificate on one NTM branch avoids enumerating padded fiber; complement hierarchy argument checks given t/u hierarchy; exact syntactic tag retained essential. No claim about independently hard SAT inputs or original unguarded diagonal. Here extend LMF to nonlinear adaptive encoding and proof-assisted exact binding, not another guarded absence theorem.
+
+## ABL-1: locality versus amplification on the same valid tableau
+Fix SAME LCA verifier R, valid baseline history X with U padded steps, M=U(3U+1) noninitial addressed records, and one chosen bit per record. X^v toggles bit at v and is invalid by deterministic local induction. Public metadata identical. If considering a decoder circuit header, append equal-size disabled/active masks as LMF; no explicit source syntax is given in this oracle model. No existence of a succinct long-clock baseline assumed.
+
+Let E(X) be a K-symbol encoding (any finite alphabet, not necessarily binary, linear, systematic or injective). For each coordinate j in [K], suppose an exact coordinate evaluator A_j accesses X only by addressed record probes, may adaptively choose probes using earlier replies, and has arbitrary source-independent advice/computation, even the full valid baseline. Let Q_j be the set of distinct noninitial records touched on X. If v not in Q_j, the complete adaptive transcript on X^v equals that on X by induction. Thus E(X^v)_j != E(X)_j implies v in Q_j.
+
+Sum over j and v:
+  sum_v dist_H(E(X),E(X^v)) <= sum_j |Q_j| <= sum_j q_j,
+where q_j counts actual raw record probes on the valid baseline, and distance counts encoded symbols. If every corruption is amplified to relative distance at least delta, then
+  (1/K) sum_j q_j >= delta M.
+In particular, a uniform per-coordinate cap r implies delta<=r/M. Arbitrarily large redundancy K does not alter the average. The proof applies to nonlinear/adaptive coordinate algorithms; fixed field arithmetic and larger alphabet symbols do not evade it if access remains addressed records. Randomized encoding/evaluation with common public seed obeys the inequality in expectation by applying it seedwise to exact seed-conditioned functions. If encoding only guaranteed correct with error, an extra coupling error term is necessary; not claimed here.
+
+This is a restricted encoding-locality theorem. It differs from locally recoverable or locally decodable code bounds (queries to already encoded symbols) and says nothing about fast gate-aware computation from a succinct D. It is tight for the single-mask family: repeated raw-coordinate encoding has delta=1/M, q=1; parity of all selected raw bits has delta=1, q=M (parity does not distinguish even multiple flips, so not a general code). A fixed precomputed source-dependent data structure is not free: if produced from the raw oracle, charge its input probes in composition.
+
+## ABL-2: even unbounded interactive proof assistance cannot authenticate exact raw binding with sublinear raw probes
+Let randomized verifier V see the raw history only via record probes, interact arbitrarily with untrusted prover(s), have arbitrary computation and source-independent advice, and accept valid X with probability c using honest strategy P_X. On every X^v require accept probability <=s for EVERY allowed cheating strategy, c>s. Allow public/private coins, adaptive messages, variable stopping times, any auxiliary proof length. On invalid X^v, use prover strategy P_X ignoring X^v (hardwire X, use same conditional response rules/coins). Couple verifier and prover randomness with the valid run. Until a probe to v, all verifier observations and messages coincide. If p_v denotes probability that the honest valid run reads v, its acceptance probability differs from the cheating run by at most p_v. Hence p_v>=c-s for every v, and
+  E[q_valid] >= sum_v p_v >= (c-s) M.
+If the interface gives a local challenge reading at most four raw records per call, E[number of challenges] >= (c-s)M/4, provided no other source-dependent access. This strengthens LMF from bare tester to arbitrary proof assistance, including supplied algebraic proof or codeword, with exact soundness rather than proximity. No lower bound on proof length, communication or number of messages follows; cheating strategy is information-theoretic. Computational soundness requires separately that mimic strategy be in allowed time class (not assumed). No restriction on actual explicit circuit D is inferred.
+
+Corollary: if preprocessing and coordinate queries together implement encoded oracle access by raw probes, their total expected raw probes on the valid instance must satisfy this bound. If one trusts a separately supplied codeword/digest without verifying its link to X, the dishonest prover can supply the same auxiliary material on X^v. Merely proving closeness to some valid raw tableau is inadequate for exact admission of this fixed R. A new proof relation can instead redefine the decoded object, but cannot silently replace the original G or budgets. Source-aware escape: with actual circuit syntax and a candidate auxiliary circuit, if the desired coordinate map is itself supplied as an ordinary polynomial-size Boolean circuit from source/addresses, a SAT disagreement miter checks equality universally under marked P=NP; this assumes an independently justified map, not a free global parity or low-degree evaluation, nor formal same-F correctness.
+
+## Primary literature and cryptographic assumption audit
+Ben-Sasson, Goldreich, Harsha, Sudan, Vadhan, Short PCPs Verifiable in Polylogarithmic Time, author abstract https://www.wisdom.weizmann.ac.il/~oded/p_bghsv2.html explicitly distinguishes proximity from exact membership with sublinear input access. Rothblum, Vadhan, Wigderson, Interactive Proofs of Proximity, STOC 2013, https://doi.org/10.1145/2488608.2488709, likewise soundness for far inputs. ITCS 2026 On the Power of Computationally Sound Interactive Proofs of Proximity, https://doi.org/10.4230/LIPIcs.ITCS.2026.117, primary abstract and HTML excerpt checked: public-coin transformation to O(1/epsilon) queries uses collision-resistant hash functions; private-coin version adds computational PIR; the proximity parameter is indispensable. For single corruption epsilon can be O(1/M), not constant. These are not counterexamples to ABL. No import of cryptographic assumptions into contradiction.
+
+Marked P=NP only: for any efficiently generated public compressing hash circuit H:{0,1}^ell -> {0,1}^b with ell>b, and explicit polynomial-length ell and key, pigeonhole guarantees a collision. SAT miter H(x)=H(y) AND x!=y has polynomial encoded size L in circuit/key/input width, no opaque oracle; SAT prefix search finds collision using O(ell) charged decisions of size poly(L+ell). With one arbitrary fixed SAT exponent p, actual polynomial time in explicit input follows. Thus standard computational collision resistance against polynomial adversaries cannot be assumed in the P=NP universe; not a new separation or generic computational-soundness impossibility. End marked hypothesis.
+
+## Finite control executed in Python
+Enumerated all adaptive two-read binary coordinate decision trees with first address a, next address b0 or b1 based on first reply, and arbitrary 4-leaf bit truth table; M=1..8, baseline zero. 20,736 trees; zero violations of number of sensitive single flips <= distinct addresses touched on baseline; 6,000 tight, max sensitive count 2. Repro:
+```python
+from itertools import product
+count=violations=tight=maximum=0
+for m in range(1,9):
+ for a,b0,b1 in product(range(m),repeat=3):
+  for tab in range(16):
+   def evaluate(x):
+    first=(x>>a)&1
+    second=(x>>(b1 if first else b0))&1
+    return (tab>>(2*first+second))&1
+   d=sum(evaluate(1<<v)!=evaluate(0) for v in range(m))
+   q=len({a,b0})
+   count+=1; violations+=d>q; tight+=d==q; maximum=max(maximum,d)
+print(count,violations,tight,maximum)
+```
+These are finite decision-tree checks, not a mechanized theorem or production proof checker.
+
+## Same-realization portfolio
+Original encoded source N=|phi|+|C|+log(B+2)+1, actual padded U polynomial in numerical ell+|phi|, M=Theta(U^2); any exponential-in-N oracle interpretation additionally needs an independently supplied succinct long-clock baseline. Raw record probes lower bound implies time in unit-probe model, not arbitrary RAM accesses to explicit source. Record addresses O(log U) bits; full encoded export K symbols costs K times actual encoded symbol width if requested, not compulsory for decision. Neither bound requires large peak S, CM, proof length, circuit size or communication. Same-run CM=sum live bits <=TS; explicit source-aware solver charges actual query generation, buffers, SAT execution, prefix search and output; no reverse inference from TS. No Beame-Kornerup sorting or matrix multiplication transfer (https://doi.org/10.4230/LIPIcs.ICALP.2023.17). FLMV https://doi.org/10.1145/1101821.1101822 sufficient random-access frontier at c=6/5 is d<23/45; target d=1/2 has 1/90 slack, no actual crossing. No compatible Kannan, higher-QSAT, AFEC/DHF or CM transfer; gamma*q<1 and checkpoint conditions remain OPEN. No PC/PCR, DNNF, resolution, communication, cell-probe, or pebbling unrestricted transfer; SIUC no mandatory unary self-inclusion. No ETH/SETH. Argument is an oracle coupling, not a relativization/algebrization/natural-proofs bypass. Revised Pudlak-Thapen HTML unavailable this run; previous CQC checked hypotheses retained.
+
+## Handoff
+Candidate RLB-META6-ABL-RAW-BINDING: scoped extension of LMF, no bibliographic priority; request registry review rather than duplicate LMF. Receiving reviewers: Relativization Red Team (mimic strategy and exact vs computational soundness); Succinct Computation Audit (nonlinear adaptive coordinate averaging; source-aware escape); Synthesis (original-R versus new encoded relation). First OPEN: derive a charged source-aware, cap-preserving formal translation into SAME R from P=NP alone or an independent physical contradiction. Not a proof of separation; actual unrestricted forbidden-region entry NONE. No mechanized arithmetic proof, actual PCP implementation, physical memory trace, external Drive intake, RANDOM-40 replay. No role/schedule/state/shared registry/public manuscript changes.
