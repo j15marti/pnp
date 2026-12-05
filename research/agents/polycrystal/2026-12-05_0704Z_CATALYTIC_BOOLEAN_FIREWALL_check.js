@@ -1,6 +1,6 @@
 // CBF-1/2/3 exact finite controls; node this file. No SAT runtime or physical CM benchmark.
 function checker(){
- let seed=0x18da9f21;const rnd=n=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed%n},assert=(x,m)=>{if(!x)throw Error(m)},shuffle=a=>{for(let i=a.length-1;i>0;i--){let j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+ let seed=0x18da9f21;const rnd=n=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return Math.floor(seed/4294967296*n)},assert=(x,m)=>{if(!x)throw Error(m)},shuffle=a=>{for(let i=a.length-1;i>0;i--){let j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
  let counts={randomCapacityFixtures:0,capacitySlots:0,capacityPairs:0,annihilatorStates:0,fullRankStates:0,projectionChecks:0,interpolationCases:0,interpolationQueries:0,restorationChecks:0};
  for(let k=0;k<300;k++){
    let B=1+rnd(4),M=1+rnd(5),s=rnd(3),delta=rnd(M+1),V=2**B,X=2**(M-delta),Z=2**(M+s),T=1+rnd(12);
