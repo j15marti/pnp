@@ -63,7 +63,7 @@ print('example:',E,float(E),'margin',float(1-E),'U',float(U))
 
 ## Primary sources
 1. FLMV, Time-Space Lower Bounds for Satisfiability, JACM 2005, https://lance.fortnow.com/papers/files/tst.pdf . Visually checked Lemmas 5.3/7.1, Corollary 5.8, Thm 7.11/Cor 7.12. In particular 7.1 requires actual base-space eligibility and recursion (29); 1/q floor arises from balanced checkpoint banks, not a requirement for all possible schedules. Deterministic FLMV at c=6/5 gives d<23/45, strict slack 1/90 at d=.5. Higher class c+(ell-1)d<ell.
-2. Diehl/van Melkebeek, https://doi.org/10.4230/DagSemProc.06111.20 and https://doi.org/10.1137/050642228 . Primary abstract read, direct PDF path failed; no new randomized frontier claimed or local reduction newly certified.
+2. Diehl/van Melkebeek, https://doi.org/10.4230/DagSemProc.06111.20 and https://doi.org/10.1137/050642228 . Recovered full Dagstuhl PDF via publisher link after initial path failed; Theorem 7, printed pp. 8–9 visually checked. QSAT_l uses l alternating blocks starting existential, quasi-linear indexed reduction, auxiliary variables have the correct terminal polarity, bit generation polylog time and log space, no full materialization. Deterministic t,s frontier transfers with strict slack. No new randomized frontier claimed.
 3. Aaronson/Wigderson, https://www.scottaaronson.com/papers/alg.pdf Theorem 5.1 visually checked.
 4. Buss/Williams, https://doi.org/10.1007/s00037-015-0104-9 . Author primary summary confirms 2cos(pi/7) ceiling scoped to stated rules, subpolynomial space.
 5. Williams, https://doi.org/10.1145/3717823.3718225 . Primary abstract; not simultaneous time-space simulation.
