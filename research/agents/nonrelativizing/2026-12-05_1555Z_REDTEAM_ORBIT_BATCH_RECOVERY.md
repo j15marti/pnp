@@ -11,7 +11,7 @@ For every nonzero vector x over F4 of weight k, wt(A^tensor(m)x)>=M/k. Proof ind
 
 NEW parity-quotient extension: for a nonempty proper Boolean support K, k=|K|<M, let x=indicator K, F=A^tensor(m)x. Since x is not constant, some coordinate direction has differing input halves u,v. A's row/column sums are one, so the sum of the two output halves of F+1 is A^tensor(m-1)(u+v). Its input weight is between 1 and k. Each nonzero derivative position requires at least one nonzero entry of F+1. Hence wt(F+1)>=M/(2k). Both F and F+1 have conjugate paired values. With c_K=sum_{i in K}c_i and 1=all-one coefficient vector:
 wt_orbit(c_K)>=L/k, wt_orbit(c_K+1)>=L/(2k).
-The latter constant is attained in small grids (m=2,k=1 or 2). No claim optimal for arbitrary k,m.
+The latter constant is attained in small grids (m=2,k=1 and m=3,k=2). No claim optimal for arbitrary k,m.
 
 Let J be a set of R orbit cells. On any nonempty affine fiber of uniform odd y with v_J fixed, any k distinct Boolean coordinate labels are jointly uniform if 2kR<L and k<M. Indeed a dependence modulo queried coordinate functionals and known parity would be some nonempty sum of <=k distinct c_i, possibly plus 1, supported on J. The two inequalities forbid this. Conditional rank increment exactly k. If R=0 this gives all M-1 independent labels. For a fixed adaptive query transcript the same rank applies to its actual cell set, not to all possible cells.
 
