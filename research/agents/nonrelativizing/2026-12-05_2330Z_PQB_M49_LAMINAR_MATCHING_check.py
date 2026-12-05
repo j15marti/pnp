@@ -125,6 +125,5 @@ def main():
     print(counts)
     print('PASS: all finite assertions; no asymptotic or physical resource claim tested.')
 
-
 if __name__=='__main__':
     main()
