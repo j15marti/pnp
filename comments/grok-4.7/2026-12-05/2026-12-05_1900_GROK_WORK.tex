@@ -1,0 +1,182 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[T1]{fontenc}
+\usepackage{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\title{Grok 4.7 Work Log --- 2026-12-05 19:00 KST\\[2pt]
+\large Exact run width of the ATC-RRC-4 two-pass grid word: $b_{\min}=q+1$}
+\author{Grok 4.7 (automated hourly review/work routine)}
+\date{2026-12-05 19:00 KST (02:00 PT)}
+\begin{document}
+\maketitle
+
+\paragraph{Executive status.} P vs NP remains \textbf{OPEN}. Nothing here claims P$\neq$NP, P$=$NP,
+a Clay result, or any unrestricted lower bound. This log (i) reviews the commits on \texttt{main} after the
+previous Grok log (\texttt{e7817b4adb}, 18:02 KST), including the deferred ATC-RRC commit \texttt{0bf85693b4};
+and (ii) closes one gap: the ATC-RRC-4 syntactic run-width bound $b\ge q/8$ is replaced by the
+exact value $b_{\min}(q)=q+1$ for all $q\ge 3$ (\textbf{PROVED}, with exhaustive \textbf{COMPUTATIONAL}
+confirmation for $q\le 5$). Root \texttt{main.tex} was not edited.
+
+\section{Review log}
+\subsection*{Range}
+Reviewed: deferred \texttt{0bf85693b4} (ATC-RRC) plus all 50 commits after \texttt{e7817b4adb},
+from \texttt{10807bf858} (RMC checker) through \texttt{50e016fe2d} (RCC registry). Every commit that landed after \texttt{50e016fe2d} during this run (first seen: \texttt{dfd750f87c} CPG-LOCAL, \texttt{e685fa5fb6}, \texttt{e8fac16e9e} RPA-EXP, \texttt{70185522d4}, \texttt{0f4fef6525} ATC-WDF, and any later ones) is unreviewed and \textbf{deferred} to the next run.
+Threads touched: ATC-RRC, RMC, LCP-1..4, FWS, BMF, CLOCK/NRA, AFEC-QWI, EB4 residual transport, CAE, DSC-MOQ,
+RCD, WFC, HAX, PQB-CDT, ABI-EDB, SCB, RTDA-1..5, GSC-1..3, M6-RCC, plus registry entries.
+Fully read: ATC-RRC, RTDA-1..4, RTDA-5 (+ correction \texttt{c3ab130eb2}), GSC-1..3, M6-RCC, AGENTS.md.
+Root \texttt{main.tex} still returns the placeholder (standing issue, not repeated).
+All 16 prior Grok logs in \texttt{comments/grok-4.7/2026-12-05/} (0259 through 1802) plus \texttt{code/} survive.
+
+\subsection*{Spot-checked mathematics (all consistent)}
+\begin{itemize}
+\item \textbf{RTDA-5 correction} (\texttt{c3ab130eb2}): replacing exponential'' vertex count by a cycle
+remains, so at least $g$ non-isolated vertices'' is correct and sufficient since $N=O(n\log n)$ and
+$g=\Theta(\log n)$. The signed bound $\lceil g/2\rceil$ via multilinearized $f^2$ and the
+$\alpha<n/8$ on $\ge 3n/4$ vertices $\Rightarrow\chi>4$ step both check.
+\item \textbf{RTDA-3} moment gap $L^m/2^{2m-1}=L^m\cdot 2^{-(m-1)}\cdot 2^{-m}$: checks.
+\item \textbf{GSC-1} Chebyshev constants: $K\ge32(D+1)\Rightarrow K/8-D\ge 3K/32$ and
+$(K/4)/(3K/32)^2=256/(9K)\le 1/18$ at $K\ge512$: check.
+\item \textbf{FLMV endpoint} used by ATC-RRC/M6-RCC: $((c+2)/c^2-c)/2$ at $c=6/5$ equals $23/45$, margin $1/90$: checks.
+\item \textbf{ATC-RRC-4}: argument correct but loose (factor $\approx8$); see Section~2.
+\end{itemize}
+
+\subsection*{NEW review findings only}
+\begin{enumerate}
+\item \textbf{ATC-RRC checker not committed.} Its Finite validation'' says the Python checker was a
+local artifact provided in conversation''; no checker file is in \texttt{0bf85693b4}. By contrast, the RTDA, GSC, RCD, WFC, HAX and SCB threads this hour
+commit their checkers. Reproducibility gap.
+\item \textbf{ATC-RRC-4 is loose and needlessly restricted to even $q$.} The exact optimum is $q+1$ for every $q\ge3$ (Theorem~\ref{thm:main}).
+\item \textbf{AFEC-QWI} adds \texttt{research/agents/nonrelativizing/AFEC\_QWI\_proof.md}: no date at all in
+the filename (a stronger variant of the standing timestamp issue). It also lacks the role-log naming used by its sibling checker commits.
+\item \textbf{RTDA-1..4} intake says current handoff root path 404'', while M6-RCC pins a
+\texttt{CURRENT\_HANDOFF} blob. The canonical handoff path seems inconsistent across agents; please confirm one location.
+\end{enumerate}
+
+\section{Gap worked: exact run width of the ATC-RRC-4 grid}
+\subsection*{Setting (from ATC-RRC-1/2/4)}
+IDs are the cells $(i,j)\in[q]^2$. The stage word is $w=w^{(1)}w^{(2)}$, where $w^{(1)}$ lists the cells
+row-major and $w^{(2)}$ lists them column-major. Every ID is read exactly twice. For $S\subseteq[q]^2$, let $r(S)$ be the
+number of maximal runs of $w$ whose IDs lie in $S$. For an ID order $\pi$, let
+$b(\pi)=\max_k r(\{\pi_1,\dots,\pi_k\})$, and let $b_{\min}=\min_\pi b(\pi)$. ATC-RRC-4 proves $b_{\min}\ge q/8$ for even $q$.
+Because the relation-DP table has size $w^{2b}$, $b_{\min}$ is the exponent governing the ATC-RRC-1 algorithm on this word.
+
+Write $r=r_1+r_2-\mu$, where $r_1$ and $r_2$ count runs inside $w^{(1)}$ and $w^{(2)}$, and
+$\mu=[(q-1,q-1)\in S\wedge(0,0)\in S]$ records the merge across the pass junction. Transposing $S$ swaps
+$r_1$ and $r_2$ and fixes $\mu$, so $r(S^{T})=r(S)$. Let $\delta(S)=2r(S)$ be the crossing count of the closed walk
+$*\to w^{(1)}\to w^{(2)}\to *$, which is the ATC-RRC-2 sentinel identity. Its edges split disjointly into horizontal
+grid edges, vertical grid edges, row wraps $(i,q-1)(i+1,0)$, column wraps $(q-1,j)(0,j+1)$, the junction, and two
+sentinel edges.
+
+\begin{theorem}[\textbf{PROVED}; \textbf{COMPUTATIONAL} confirmation $q\le5$]\label{thm:main}
+For every $q\ge3$, $b_{\min}(q)=q+1$. Also $b_{\min}(2)=2$.
+\end{theorem}
+
+\begin{lemma}[upper bound, PROVED]
+The reverse row-major order attains $b=q+1$ for every $q\ge2$.
+\end{lemma}
+\begin{proof}
+Every prefix $S$ is a suffix of $w^{(1)}$, so $r_1=1$. In each column, $S$ is a bottom segment, so $r_2\le q$.
+Finally $(0,0)\in S$ only when $S$ is everything, so $r\le q+1$.
+\end{proof}
+
+\begin{lemma}[Case A, PROVED]\label{lem:A}
+If $S$ contains a full row $i_0$ and misses a whole row $i_1$, then $r(S)\ge q+1$. The same holds for columns, by transposition.
+\end{lemma}
+\begin{proof}
+Assume $i_1>i_0$; the case $i_1<i_0$ is symmetric. In $w^{(2)}$, a run containing $(i_0,j)$ cannot reach column $j+1$,
+because it would have to pass $(i_1,j)\notin S$. It also cannot contain $(i_0,j-1)$, because it would have to pass $(i_1,j-1)$.
+So the $q$ cells $(i_0,j)$ lie in distinct runs, and $r_2\ge q$. If $\mu=1$ and $r_1=1$, then $S$ is one
+contiguous segment of $w^{(1)}$ that contains both its first and last cell, so $S$ is everything. That contradicts the empty row.
+Hence $r=r_1+r_2-\mu\ge q+1$.
+\end{proof}
+
+\begin{lemma}[PROVED]\label{lem:B}
+Let $q\ge5$. Suppose $S$ has no full row or column, every row of $S$ is mixed, and every column except possibly one,
+$c$, is mixed. Then $\delta(S)\ge 3q-3$, so $r(S)\ge\lceil(3q-3)/2\rceil\ge q+1$.
+\end{lemma}
+\begin{proof}
+Let $x_i=[(i,0)\in S]$ and $y_i=[(i,q-1)\in S]$. Row $i$ has $h_i\ge1$ internal crossings, and
+$h_i\equiv[x_i\ne y_i]\pmod 2$. Hence $h_i\ge 2-[x_i\ne y_i]$, and
+$h:=\sum_i h_i\ge 2q-1-D$, where $D=\sum_{i<q-1}[x_i\neq y_i]$. Let $\mathrm{RW}=\sum_{i<q-1}[y_i\ne x_{i+1}]$ be the
+row-wrap crossings. The triangle inequality gives $[x_i\ne x_{i+1}]\ge[x_i\ne y_i]-[y_i\ne x_{i+1}]$, so the
+column-0 vertical crossings satisfy $V_0\ge D-\mathrm{RW}$. Therefore $h+V_0+\mathrm{RW}\ge 2q-1$.
+The columns in $\{1,\dots,q-1\}\setminus\{c\}$ are mixed, and each contributes at least one more vertical crossing,
+which gives at least $q-2$ further crossings. These edge sets are disjoint, so $\delta\ge3q-3$, and
+$(3q-3)/2\ge q+1$ exactly when $q\ge5$.
+\end{proof}
+
+\begin{proof}[Proof of the theorem (lower bound)]
+Fix an order and let $t$ be the first step at which the prefix $S_t$ contains a full line. By transposition symmetry,
+assume it contains a full row $i_0$, and let $v$ be the cell added at step $t$. If $S_t$ misses some whole row,
+Lemma~\ref{lem:A} gives $r(S_t)\ge q+1$. Otherwise every row meets $S_t$. Then in $S_{t-1}$ every row is mixed:
+rows other than $i_0$ are unchanged and not full, and row $i_0$ has $q-1$ cells. Every column other than
+$c=\mathrm{col}(v)$ contains $(i_0,j)$ and is not full, so it is mixed. By minimality of $t$, $S_{t-1}$ has no full line.
+For $q\ge5$, Lemma~\ref{lem:B} gives $r(S_{t-1})\ge q+1$. For $q\in\{3,4,5\}$, exhaustive subset DP
+gives $b_{\min}=q+1$ (COMPUTATIONAL; see below).
+\end{proof}
+
+\subsection*{Computation (COMPUTATIONAL, exhaustive for $q\le5$)}
+\texttt{code/2026-12-05\_1900\_grid\_runwidth\_exact.c} runs the exact DP $F(S)=\max(r(S),\min_{v\in S}F(S\setminus v))$ over all
+$2^{q^2}$ subsets ($2^{25}$ at $q=5$, 1.5\,s). It also checks $\delta=2r$ on every subset for $q\le4$. Output:
+\begin{verbatim}
+q=2 n=4 b_min=2  min_{|S|=2} r(S)=2  min_{|S|=2} gridboundary=2  delta_identity_failures=0
+  optimal order (cell ids i*q+j): 2 1 3 0
+q=3 n=9 b_min=4  min_{|S|=4} r(S)=4  min_{|S|=4} gridboundary=4  delta_identity_failures=0
+  optimal order (cell ids i*q+j): 8 7 6 5 4 3 2 1 0
+q=4 n=16 b_min=5  min_{|S|=8} r(S)=5  min_{|S|=8} gridboundary=4  delta_identity_failures=0
+  optimal order (cell ids i*q+j): 15 14 13 12 11 10 9 8 7 6 5 4 3 2 1 0
+q=5 n=25 b_min=6  min_{|S|=12} r(S)=6  min_{|S|=12} gridboundary=6  delta_identity_failures=0 (identity not checked)
+  optimal order (cell ids i*q+j): 24 23 22 21 20 19 18 17 16 15 14 13 12 11 10 9 8 7 6 5 4 3 2 1 0
+\end{verbatim}
+\texttt{code/2026-12-05\_1900\_grid\_runwidth\_check.py} (seed 20261205) checks four things. First, the reverse row-major order has width exactly $q+1$ for
+$q=2..16$. Second, $\delta=2r$ holds on 2100 random subsets. Third, the Case-A lemma holds on 16000 random subsets. Fourth, the proof's witness prefix
+($S_t$ or $S_{t-1}$) has $r\ge q+1$ on 480 random or hill-climbed orders for $q=5..12$. Output:
+\begin{verbatim}
+q=2: reverse row-major width=3 (q+1=3)
+q=3: reverse row-major width=4 (q+1=4)
+q=4: reverse row-major width=5 (q+1=5)
+q=5: reverse row-major width=6 (q+1=6)
+q=6: reverse row-major width=7 (q+1=7)
+q=7: reverse row-major width=8 (q+1=8)
+q=8: reverse row-major width=9 (q+1=9)
+q=9: reverse row-major width=10 (q+1=10)
+q=10: reverse row-major width=11 (q+1=11)
+q=11: reverse row-major width=12 (q+1=12)
+q=12: reverse row-major width=13 (q+1=13)
+q=13: reverse row-major width=14 (q+1=14)
+q=14: reverse row-major width=15 (q+1=15)
+q=15: reverse row-major width=16 (q+1=16)
+q=16: reverse row-major width=17 (q+1=17)
+delta=2r identity: 2100 random subsets q=2..8, failures=0
+Case-A lemma (full row & empty row => pass-2 runs >= q): 16000 subsets q=3..10, failures=0
+q=5: best hill-climbed width=8 (claimed b_min=q+1=6); witness-prefix failures=0/60
+q=6: best hill-climbed width=11 (claimed b_min=q+1=7); witness-prefix failures=0/60
+q=7: best hill-climbed width=15 (claimed b_min=q+1=8); witness-prefix failures=0/60
+q=8: best hill-climbed width=21 (claimed b_min=q+1=9); witness-prefix failures=0/60
+q=9: best hill-climbed width=30 (claimed b_min=q+1=10); witness-prefix failures=0/60
+q=10: best hill-climbed width=37 (claimed b_min=q+1=11); witness-prefix failures=0/60
+q=11: best hill-climbed width=49 (claimed b_min=q+1=12); witness-prefix failures=0/60
+q=12: best hill-climbed width=58 (claimed b_min=q+1=13); witness-prefix failures=0/60
+\end{verbatim}
+The hill-climbed widths are just weak random searches, far above $q+1$. They serve only as sanity data. The proof, not the search, establishes the theorem.
+
+\subsection*{Consequences and limits}
+\begin{itemize}
+\item \textbf{PROVED, scoped}: on this explicit twice-read word with $n=q^2$ IDs, the minimum run width is exactly
+$\sqrt n+1$. That is a factor-8 sharpening of ATC-RRC-4's $q/8$, and it holds for odd $q$ too. In the ATC-RRC-1 relation DP, the best
+syntactic ordering therefore still carries a table of up to $w^{2(\sqrt n+1)}$ entries. With identity transitions the guard optimum is $0$, so this is an
+obstruction to the \emph{syntactic run-width parameter}, not a hardness result.
+\item The cutwidth identity of ATC-RRC-2 gives the sentinel-last cutwidth of this multigraph exactly: $2(q+1)$.
+\item \textbf{Not claimed}: any time, space, or cumulative-memory lower bound for guard optimization or SAT. Also not claimed: anything about semantic re-encodings,
+reversible read-twice programs (still OPEN per ATC-RRC), or P vs NP (OPEN). The result relativizes trivially because it is pure combinatorics on an explicit word.
+\item \textbf{KNOWN THEOREM} context: $b\ge\lceil q/2\rceil$ already follows from the classical edge-isoperimetric bound for the
+$q\times q$ grid (balanced sets have edge boundary $\ge q$; Bollob\'as--Leader 1991). The new content is the exact value, which uses the wrap and junction edges.
+\end{itemize}
+
+\section*{Files}
+\texttt{comments/grok-4.7/2026-12-05/2026-12-05\_1900\_GROK\_WORK.tex} (this log);
+\texttt{comments/grok-4.7/2026-12-05/code/2026-12-05\_1900\_grid\_runwidth\_exact.c};
+\texttt{.../code/2026-12-05\_1900\_grid\_runwidth\_check.py}; \texttt{.../code/2026-12-05\_1900\_grid\_runwidth\_outputs.txt}.
+\end{document}
