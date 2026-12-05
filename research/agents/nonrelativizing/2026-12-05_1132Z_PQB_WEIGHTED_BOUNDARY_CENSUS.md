@@ -41,3 +41,6 @@ Python 3.10+ checker (adjacent _check.py): exhaustive ternary sequences length 2
 [8] Baker, Gill, Solovay, Relativizations (1975), https://doi.org/10.1137/0204037
 [9] Aaronson and Wigderson, Algebrization (2008), https://eccc.weizmann.ac.il/report/2008/005/
 [10] Bryant, Graph-based algorithms for Boolean function manipulation (1986), https://doi.org/10.1109/TC.1986.1676819 (explicit BDD escape, no universal compact order).
+
+## Publication and registry
+Scoped bound RLB-PQB-WBC-AFFINE-BOUNDARY registered and read back at https://github.com/j15marti/pnp/commit/84a9be6f281a8fd4cbb3578257ddc2e58b32119a . Original proof pinned at 9dc05a04e7318b57cfbb5bb2379611f661948a0f; checker pinned at https://github.com/j15marti/pnp/commit/b7665d02e82858ef16f88f9ec763df343dd2d84d (Git blob 64fd2d2e53a52cedbde138b6fabd409e7b237f6b). Independent review pending.
