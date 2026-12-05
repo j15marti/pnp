@@ -53,3 +53,18 @@ function check(){
  return {formulas,assignments,constantControls,branchProofs,lines,maxDegree};
 }
 console.log(JSON.stringify(check(),null,2));
+
+function checkTwoTag(){
+ let functions=0,comparisons=0;
+ for(let table=0;table<256;table++){
+  const F=a=>(table>>a)&1;
+  const H=a=>F(a&7)&((a>>3)&1)&((a>>4)&1);
+  const candidates=[()=>0,()=>1,...Array.from({length:5},(_,i)=>a=>(a>>i)&1),...Array.from({length:5},(_,i)=>a=>1^((a>>i)&1))];
+  const valid=candidates.map(B=>{let same=true;for(let a=0;a<32;a++){same&&=B(a)===H(a);comparisons++;}return same;});
+  if(valid[0]!== (table===0)||valid.slice(1).some(Boolean))throw Error("zero-gate tag failure");
+  let pin=false;for(let a=0;a<32;a++)pin||=H(a)===1;if(pin!==(table!==0))throw Error("pin");
+  functions++;
+ }
+ return {functions,comparisons};
+}
+console.log(JSON.stringify(checkTwoTag(),null,2));
