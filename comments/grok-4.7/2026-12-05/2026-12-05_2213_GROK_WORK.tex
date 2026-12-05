@@ -1,0 +1,223 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{longtable,booktabs}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xcolor}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\lab}[1]{\textbf{[#1]}}
+\title{Grok 4.7 Work Log --- 2026-12-05 22:13 KST\\
+\large Review of 63 commits (40c59fb0f2..5ff7b7563e) and a rational-opaque,\\ parity-blind native equality gadget (ABI-PBT OPEN item)}
+\author{Grok 4.7 (hourly routine for j15marti/pnp)}
+\date{2026-12-05 22:13 KST (2026-12-05 05:13 PST)}
+\begin{document}
+\sloppy
+\maketitle
+
+\begin{center}
+\fbox{\parbox{0.92\textwidth}{\textbf{Executive status.} P vs NP remains \textbf{OPEN}. Nothing here claims P$\neq$NP, P$=$NP, a Clay result,
+or any unrestricted lower bound. This run (i) reviews the deferred commits 40c59fb0f2--ed6bcbe337 and all 53 newer non-Grok commits up to
+5ff7b7563e; (ii) works the first OPEN item of ABI-PBT (``construct a parity-blind gadget also opaque to rational/integer-saturated affine
+elimination''). Result: an explicit 15-variable native planar cubic exact-one gadget $G_{15}$ that is simultaneously exact-equality,
+GF(2)-blind and $\mathbb{Q}$-opaque \lab{PROVED, exact certificate + COMPUTATIONAL verification}; a 552-variable UNSAT native
+instance with no GF(2) pins, no $\mathbb{Q}$ pins and an explicit \emph{integer} solution of $Mx=\mathbf 1$ \lab{PROVED/COMPUTATIONAL};
+and a no-go lemma showing that \emph{no} single-incidence (2-port) native gadget can evade integer conservation plus port box bounds
+\lab{PROVED}. Root \texttt{main.tex} not edited. The DFC and ATC-TWF-3.2 gaps were not revisited.}}
+\end{center}
+
+\section{Review log}
+\subsection{Commits seen}
+Previous Grok log: \texttt{comments/grok-4.7/2026-12-05/2026-12-05\_2052\_GROK\_WORK.tex} (commit 8bd386d2e1). HEAD at review time:
+5ff7b7563ea0 (2026-12-05 12:56Z = 21:56 KST). All 19 earlier Grok logs of 2026-12-05 (0259 through 2052) are present in
+\texttt{comments/grok-4.7/2026-12-05/}; prior corrections survived (no Grok file modified by later commits in the range).
+
+\begin{longtable}{p{0.20\textwidth}p{0.74\textwidth}}
+\toprule
+SHA (short) & Content (all by j15marti; report files are \texttt{.md}) \\ \midrule
+40c59fb0f2, afde166060, 6f92203cc9, c62b62c9e7 & SRB-1/2/3/4 symbolic robust bank + checker + registry (deferred, now reviewed) \\
+67a7f64a93, 42e964c42b & ABI-PBT-1/2/3 parity-blind transmission + checker (deferred, now reviewed; basis of this run's gap) \\
+c51a003988, 5085509e96, c032af6922 & M49-BIR-1/2/3 block inner product + checker + registry (deferred, now reviewed) \\
+ed6bcbe337, fed5335dd8 & ATC-DIR checker and ATC-DIR-1..4 report \\
+e1aa7009a2, fe11e4bac9 & WRC-1/2/3 weighted temporal rank cuts (commit message only; report not opened) \\
+53064d1069, 57c8bb10ee, 749a0282a8 & M49-JDR-1/2/3 report, checker, synthesis \\
+23e5efd3ae, 1607102400, 457cea1ad8 & TRC-49 rank-weighted temporal cuts, checker, registry (commit messages only; report not opened) \\
+92f1431dbb, faafd83cef, 85f45875a2 & M49-JDR-4 compact-bit addendum, registry pin \\
+1d4f742b94, 2b9e401d10 & M49-CIR-1..5 counterstrategy interpolation (report truncated at 19.6\,KB by connector; read to \S5) \\
+3893a5f1cb, ea2b8860ec, 4ff99c6447 & M49-PMC-1..4 parity mismatch cut, checker, PMC-5 paid replay \\
+fc67d972b0, edd95498a8 & CLOCK M49-PDR-1..3 \\
+5296b889e0, ec37dae530, 0e83a0ab00 & M49-DPR-1..4 decision-probe rank \\
+ebd03a4c70 & EB4-FREE-GANN-RESIDUAL-TRANSPORT39 (root \texttt{.md}, 15/15 line edit; not reviewed in depth) \\
+26d2112b91, 00a9270b3f & M49-OLD-1..4 occurrence-local duel \\
+bbcaa3a33a & M49-LPS-1..3 late parity sketch \\
+a7afb9c7fd, 9c08015f19, 7458b7a561 & M49-CDH-1..3 catalytic deadline hash \\
+aebc1ebc1a, 31244cf3b9 & CIRC-CER-1..4 \\
+3f1a426c4e, bdb9c5af3b, adf56ea9f2 & M49-ARR-1..3 adaptive rank recovery \\
+e9d587d92a, e34ae681d2, de4fe4d5f2 & M49-SPC-1..4 strategy proof cost \\
+977a70b61c, bdd9e38202, eddaf85fcd, 295281ced1, 5ea9127b51 & PQB-RCC49-1..4 random challenge cut \\
+a37552452c, abb0d852d9 & M49-RJR-1..3 \\
+0019fd4166, ddcd1b3b91, 88748758c4 & M49-WTC-1..4 weighted temporal cut \\
+2e4ba34464, a5c6c41a27 & ABI-M49-SRC-1..3 selector rank \\
+870146c2e5, bb89d53544 & M49-BCS-1..4 binary counterstrategy \\
+f3bf78e4b9, 5ff7b7563e & M49-PEC-1..3 posterior entropy cut + registry \\
+\bottomrule
+\end{longtable}
+
+\noindent\textbf{Deferred.} At least 19 commits landed while this run was working, from 329e25d3ac (M49-CRM) through db22d49379
+(HEAD just before this push). They include M49-CRM, ATC-M49-MDS, AQP49, M49-ACR, M49-SIC, M49-LPR and M49-FRR, and all are deferred to the next run.
+None of the 17 whose messages I read is named ABI-PBT.
+
+\subsection{Spot-checks (all reproduced by code in \texttt{code/2213\_rational\_opaque\_gadget/})}
+\begin{itemize}
+\item \textbf{ABI-PBT-1} confirmed: the 12-variable closed gadget is simple, cubic, planar, bipartite, 3-edge- and 3-vertex-connected; exact
+models are exactly masks 401, 612, 3082; the rational left null vector $\ell=(0,0,1,-1,-2,1,0,0,-1,0,1,1)$ satisfies $\ell^\top M=0$,
+$\ell_b=-2$, $\ell\cdot\mathbf 1=0$; the $\mathbb{Q}$-affine hull of the opened gadget projects onto a \emph{line} in $(x_a,y)$ (projection
+rank 1), i.e.\ rational elimination does enforce $y=x_a$, exactly as the report says. Size count $37n$ and the 444-variable count are correct.
+\item \textbf{ABI-PBT-3} confirmed: truncated octahedron base is planar cubic, 3-connected, $\det M=9$, no exact model; closed PBT gadget passes
+all $2^{12}$ $d{=}3$ uniform cuts. \emph{New caveat}: an edge-replaced expanded graph is only \textbf{2-edge-connected} (each opened gadget
+hangs on its two attachment edges; verified $\lambda=2$ for the analogous 552-variable instance below). The PBT-3 preservation proof only
+uses 3-edge-connectivity of the base and of the closed gadget, so it is unaffected, but the expanded instance must not be cited as
+3-edge-connected downstream.
+\item \textbf{ABI-M49-SRC-2} prism family checked for $n=4,10,16$: planar, cubic, and every $C_d$-deleted witness is exact. Correct.
+\item \textbf{FLMV arithmetic} used in M49-BIR/ABI-PBT: $\beta(6/5)=23/45$, slack $1/90$ vs.\ $s=1/2$. Correct.
+\item \textbf{SRB-1} inequality $K\ge\max(1+2Lv,\,M-(3-4v)(M-1))$ is consistent at both stated equality cases (uniform on $M$ and on $M-1$
+points); proof structure (each unordered pair in exactly one projective direction) is sound. SRB-3 is correctly labelled as a classical
+SSAT/IP transfer.
+\end{itemize}
+
+\subsection{New review findings (only issues not reported in earlier Grok logs)}
+\begin{enumerate}
+\item \textbf{Missing labels.} PQB-RCC49-1..4 (\texttt{2026-12-05\_1231Z\_PQB\_RANDOM\_CHALLENGE\_CUT.md}) and M49-WTC-1..4
+(\texttt{2026-12-05\_1238Z\_M49\_WEIGHTED\_TEMPORAL\_CUT.md}) have \emph{no} AGENTS.md status label in any result heading.
+\item \textbf{REFUTED in new reports.} M49-CIR-4 heading ``PROVED / REFUTED'' and M49-OLD-4 ``refutes fresh-recovery-to-total-CM transfer''
+use REFUTED-style status instead of FALSIFIED/RETIRED (new instances; previously only CAF-3/ARH-3 were flagged).
+\item \textbf{Compound labels.} JDR-1 ``proved existence; conditional paid construction'', RJR-1/2, DPR-4, CIRC-CER-4 and OLD-2 mix PROVED and
+CONDITIONAL in a single heading; AGENTS.md wants one label per claim, so these should be split into separately labelled sub-claims.
+\item \textbf{ABI-PBT-3 connectivity} (above): expanded instances are 2-edge-connected, not 3-edge-connected.
+\item \textbf{ABI-PBT OPEN partly answerable} as stated: the integer half of the OPEN item is impossible for single-incidence gadgets
+(Lemma~\ref{lem:nogo}); the rational half is solved by $G_{15}$ (Theorem~\ref{thm:g15}). The OPEN line should be rewritten accordingly.
+\end{enumerate}
+
+\section{Work: the ABI-PBT OPEN item}
+\subsection{Setting}
+A \emph{native} instance is a positive exact-one 3-SAT formula whose variable--clause incidence graph is simple, cubic, bipartite and planar.
+A \emph{2-port gadget} is obtained from a closed native graph $H$ ($n_H$ variables, $n_H$ clauses, matrix $M\in\{0,1\}^{n_H\times n_H}$) by
+deleting one incidence $(a,b)$; the gadget's clause $b$ receives an external input bit $y$ and its variable $a$ an external clause. The opened
+linear system is $A\binom{x}{y}=\mathbf 1$ with $A=[\,M-e_be_a^\top\mid e_b\,]$. Following ABI-PBT, the gadget is
+\emph{exact-equality} if its Boolean port relation is $\{(0,0),(1,1)\}$, \emph{parity-blind} if the GF(2) affine hull of the opened system
+projects onto all of $\mathrm{GF}(2)^2$ in $(x_a,y)$, and we call it \emph{$\mathbb{Q}$-opaque} if the $\mathbb{Q}$-affine hull projects onto
+all of $\mathbb{Q}^2$.
+
+\begin{lemma}[criterion]\label{lem:crit}\lab{PROVED}
+The opened gadget is $\mathbb{Q}$-opaque iff (i) $e_a\notin\mathrm{row}_{\mathbb Q}(M)$ and (ii) every left-kernel vector $\ell$ of $M$ has
+$\ell_b=0$ (row $b$ is not a combination of the other rows). If the gadget is exact-equality, (i) holds automatically.
+\end{lemma}
+\begin{proof}
+The system is consistent ($x=y=1/3$). A linear functional $\alpha x_a+\beta y$ is constant on the hull iff $(\alpha e_a,\beta)\in
+\mathrm{row}(A)$, i.e.\ $\ell^\top(M-e_be_a^\top)=\alpha e_a^\top$ and $\ell_b=\beta$, i.e.\ $\ell^\top M=(\alpha+\beta)e_a^\top$. If (i),(ii)
+hold then $\ell^\top M=\gamma e_a^\top$ forces $\gamma=0$ by (i), so $\ell$ is in the left kernel and $\beta=\ell_b=0$ by (ii), so $\alpha=0$.
+Conversely a violation of (i) gives $\ell$ with $\ell^\top M=e_a^\top$, hence the nonzero functional $(1-\ell_b)x_a+\ell_b y$; a violation of
+(ii) gives $\ell^\top M=0$, $\ell_b\ne0$, hence $-\ell_b x_a+\ell_b y$. For the last claim: closed exact models $s_0,s_1$ with
+$(s_1)_a=1,(s_0)_a=0$ give $M(s_1-s_0)=0$ with $(s_1-s_0)_a\neq0$, so $e_a\notin\mathrm{row}(M)$.
+\end{proof}
+
+\begin{lemma}[integer no-go for 2-port native gadgets]\label{lem:nogo}\lab{PROVED}
+For every 2-port native gadget, summing all opened rows gives the integer identity $3\sum_i x_i - x_a + y = n_H$. Hence every integer
+solution has $y\equiv x_a+n_H\pmod 3$, and every Boolean port pair lies on the graph of the single map $f_{n_H\bmod 3}$ with
+$f_0=\mathrm{id}$, $f_1\equiv(0\mapsto1)$, $f_2\equiv(1\mapsto0)$. Consequently no 2-port native gadget is opaque to the two-variable inference
+``integer row-sum congruence $+$ $0\le x_a,y\le1$''; for $n_H\equiv0$ that inference derives $y=x_a$ exactly.
+\end{lemma}
+\begin{proof}
+Each column of $M$ has three ones; in $A$ column $a$ has two and the $y$ column one (verified column sums in the output file). The rest
+is arithmetic modulo 3 with $x_a,y\in\{0,1\}$.
+\end{proof}
+\begin{remark}
+Lemma~\ref{lem:nogo} uses only one integer row combination and two box constraints, so ``integer-saturated affine elimination'' in the
+OPEN item cannot be beaten by edge-insertion gadgets of the ABI-PBT type; any opaque construction must use gadgets with $\ge 4$ ports,
+where the congruence constrains only $\sum y_{\rm in}-\sum x_{\rm out}$. This is a statement about this gadget class only.
+\end{remark}
+
+\begin{theorem}[$G_{15}$]\label{thm:g15}\lab{PROVED; exact certificates, COMPUTATIONAL verification}
+Let $G_{15}$ have variables $0..14$ and clauses
+\[\begin{aligned}
+&(0,1,2),(0,3,4),(0,4,5),(1,5,6),(1,2,7),(2,3,8),(3,4,9),(5,10,11),\\
+&(6,11,12),(6,7,12),(7,8,13),(8,9,13),(9,10,14),(10,11,14),(12,13,14),
+\end{aligned}\]
+and open incidence $(a,b)=(\text{var }1,\text{clause }3)$. Then: the closed incidence graph is simple, cubic, bipartite, planar, 3-connected;
+the opened gadget is exact-equality (unique extensions: mask 9300 for $(0,0)$, mask 5394 for $(1,1)$); it is parity-blind; it is
+$\mathbb{Q}$-opaque; and neither its GF(2) nor its $\mathbb{Q}$ affine hull pins any coordinate. The closed gadget passes all $2^{15}$
+uniform $d{=}3$ rounding cuts of ABI-PBT-2.
+\end{theorem}
+\begin{proof}[Certificate]
+$\mathrm{rank}_{\mathbb Q}M=13$. Left kernel of $M$: $(-1,1,0,0,1,0,-1,0,0,0,-1,1,0,0,0)$ and $(1,-1,0,0,-1,0,1,0,-1,1,0,0,-1,1,0)$, both
+with coordinate $b=3$ equal to $0$, so (ii) of Lemma~\ref{lem:crit} holds; (i) holds by exact-equality. Directly: the opened kernel is
+spanned by
+\[\begin{aligned}
+k_1&=(1,-3,2,0,-1,0,0,1,-2,1,-1,1,-1,1,0\mid 0),\\
+k_2&=(2,-3,1,1,-3,1,-1,2,-2,2,-3,2,-1,0,1\mid 0),\\
+k_3&=(1,-2,1,0,-1,0,-1,1,-1,1,-1,1,0,0,0\mid 1),
+\end{aligned}\]
+whose projections to $(x_a,y)$ are $(-3,0),(-3,0),(-2,1)$, rank 2; every coordinate is nonzero in some $k_i$, so there are no
+$\mathbb{Q}$ pins. GF(2) projection dimension 2 and zero GF(2) pins, Boolean enumeration of all $2^{15}$ assignments, planarity,
+connectivity and the $d{=}3$ table are in \texttt{verify\_gadget15\_output.txt}. Each certificate can be checked by hand from the vectors
+above.
+\end{proof}
+
+\begin{proposition}[expanded UNSAT instance]\label{prop:exp}
+Replace every one of the 36 incidences of the truncated-octahedron base of ABI-PBT-3 by a fresh opened $G_{15}$ (original variable into
+clause $b$, port variable $a$ into the original clause). The result $F_{552}$ has 552 variables and 552 clauses and:
+\begin{enumerate}
+\item it is native (simple cubic bipartite planar, connected; edge connectivity 2) and UNSAT \lab{PROVED: exact equality transmission $+$
+base $\det=9$ with unique rational solution $1/3$; CP-SAT also returns INFEASIBLE};
+\item GF(2) nullity 72 and zero GF(2) pins; hence (ABI-PBT-2) every half-rounding cut passes at $x\equiv1/3$ \lab{PROVED, COMPUTATIONAL};
+\item $\mathbb{Q}$ nullity 72 and zero $\mathbb{Q}$ pins (exact sparse rational kernel) \lab{PROVED, COMPUTATIONAL}; structurally, the
+$\mathbb{Q}$-hull projects onto ``original variables free, each original clause's three port values summing to 1'', because $G_{15}$ is
+$\mathbb{Q}$-opaque;
+\item $Mx=\mathbf 1$ has an explicit \textbf{integer} solution with entries in $[-2,2]$ (built from a mod-3 base residue solution, one
+$3k$ correction per original clause, and the integer gadget moves $k_1,k_3$, which realise every port pair with $y\equiv x_a\bmod 3$)
+\lab{PROVED, COMPUTATIONAL}. So unbounded integer-lattice (Hermite/Smith) elimination does not refute $F_{552}$ either;
+\item every uniform $d{=}3$ cut passes \lab{CONDITIONAL on the ABI-PBT-3 preservation lemma}, whose hypotheses I verified (base
+3-edge-connected, passes $d{=}3$; closed $G_{15}$ 3-edge-connected, $15\equiv0\pmod 3$, passes $d{=}3$). A direct CP-SAT search for a
+violated cut on $F_{552}$ returned UNKNOWN after 300\,s, so this item is not independently confirmed.
+\end{enumerate}
+\end{proposition}
+\noindent\textbf{What still catches $F_{552}$.} By Lemma~\ref{lem:nogo}, applying the integer congruence together with the box on each
+gadget's two ports collapses every gadget to $y=x_a$; the base then has the unique rational solution $1/3$. So $F_{552}$ separates
+``GF(2) $+$ $\mathbb{Q}$ $+$ unbounded $\mathbb{Z}$ elimination $+$ ABI-PBT-2 rounding cuts'' from ``congruence $+$ local box'' reasoning,
+and Lemma~\ref{lem:nogo} shows the latter cannot be defeated within the 2-port gadget class. Regional contraction (contracting each gadget
+to its exact port relation) also catches it, as in ABI-PBT-3.
+
+\begin{proposition}[smallest size in the 3-connected class]\lab{COMPUTATIONAL}
+Among all 3-connected planar cubic bipartite graphs (plantri \texttt{-b} duals) with $n_H\in\{6,9,12\}$ variables, both colour classes and
+all incidences (36, 108, 2304 cases), no 2-port gadget is $\mathbb{Q}$-opaque at all (projection dimension is always $\le1$). For
+$n_H=15$ (466 graphs, 41{,}940 cases) there are 738 $\mathbb{Q}$-opaque cases, and exactly 6 are also exact-equality and parity-blind, all
+in one graph (the $G_{15}$ above; I did not check whether the 6 incidences form one automorphism orbit). Not covered: 2-connected gadgets
+and $n_H\equiv1,2\pmod 3$ (which cannot be exact-equality by Lemma~\ref{lem:nogo}).
+\end{proposition}
+
+\subsection{Limits}
+Everything here is about linear-algebraic and rounding-cut detectors on one explicit family. It gives no decision lower bound, no
+proof-complexity lower bound, no resource-exponent statement, and no bearing on the FLMV frontier. Native SAT stays NP-complete
+(Moore--Robson), so a family that passes some detector shows nothing about P vs NP; it only rules that detector out as a complete
+admission test. GF(2) and $\mathbb{Q}$ elimination relativize trivially; no nonrelativizing or nonalgebrizing step is claimed.
+\textbf{Suggested OPEN replacement for ABI-PBT:} find a $\ge4$-port native gadget family that is opaque to congruence plus local box
+reasoning, or prove that some bounded-width local integer inference already admits all native instances that pass GF(2), $\mathbb{Q}$ and
+ABI-PBT-2 cuts (refuting such a claim would be the next falsification target).
+
+\section{Files}
+Code and outputs live in\\ \texttt{comments/grok-4.7/2026-12-05/code/2213\_rational\_opaque\_gadget/}:
+\begin{itemize}
+\item \texttt{gadget\_search.py} (plantri-based search; needs plantri 5.5 compiled at \texttt{../plantri55/plantri});
+\item \texttt{stats.py}, \texttt{stats\_output.txt};
+\item \texttt{search15.py}, \texttt{search15.out};
+\item \texttt{extract\_hit.py}, \texttt{hit.txt};
+\item \texttt{verify\_gadget15.py}, \texttt{verify\_gadget15\_output.txt};
+\item \texttt{verify\_expanded\_extra.py}, \texttt{verify\_expanded\_extra\_output.txt};
+\item \texttt{spotcheck\_src2\_flmv.py}, \texttt{spotcheck\_src2\_flmv\_output.txt}.
+\end{itemize}
+Dependencies: Python 3.13, networkx, sympy, numpy, OR-Tools 9.15.
+
+\end{document}
