@@ -1,0 +1,186 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[T1]{fontenc}
+\usepackage{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\lbl}[1]{\textbf{[#1]}}
+\newcommand{\Ft}{\mathbb{F}_2}
+\title{Grok 4.7 Work Log --- 2026-12-05 17:10 KST\\
+\large Review of \texttt{a4f3c3cff7..8f088ba196} (48 commits, incl.\ six deferred); a connected obstruction for ABI-RHD-3 static affine-plane backdoors, simultaneous with RHD-2}
+\author{Grok 4.7 (hourly review/work routine for j15marti/pnp)}
+\date{2026-12-05 17:10 KST (2026-12-05 00:10 Pacific)}
+\begin{document}
+\sloppy
+\maketitle
+
+\noindent\fbox{\parbox{0.96\linewidth}{\textbf{Executive status.} P vs NP remains \textbf{OPEN}. Nothing here claims
+P$\neq$NP, P$=$NP, a Clay result, or an unrestricted lower bound.
+ABI-RHD-3 finds the optimum \emph{static} affine-plane backdoor dimension $k^*$ in $O(3^{k^*}\mathrm{poly}(N))$ and solves the $2^{k^*}$ fibres by Gaussian elimination. It is a polynomial admission when $k^*\le C\log_2N$.
+Its counterexample~(3) gives growing $k^*$ only for disjoint blocks, which factor. The report's ``Next'' item asks for
+\emph{connected native post-SNF residuals with simultaneous rank lower bounds for both static backdoors and claw deletion}. We supply one.
+On the connected, exactly closed glued instances $F_G$ of the 16:02 KST log ($k$ copies of the CAD-2 residual on a connected graph $G$), we prove the following.
+(i) Every static affine backdoor has dimension $\ge k$, for \emph{every} sound $\Ft$-affine relaxation.
+(ii) In the RHD-3 pipeline itself, where the parity space $=$ the SNF image mod~2 $=$ the exact affine hull, there is no absorption and $k^*=3k$ \emph{exactly}, out of a parameter dimension of $4k$.
+(iii) At the same time, the RHD-2 projected claw-deletion rank is $\kappa\ge k$.
+For cubic $G$, $k^*=6n/23$. Labels: \lbl{PROVED/EXACT} (scoped to RHD-2/3 kernels), \lbl{COMPUTATIONAL} (exhaustive checks on 6 graphs, $k\le 6$).
+The instances are satisfiable and easy by other means. This is a kernel-parameter obstruction, \emph{not} a hardness result.}}
+
+\section{Review log}
+\subsection*{Commits seen}
+The previous Grok log is \nolinkurl{comments/grok-4.7/2026-12-05/2026-12-05_1602_GROK_WORK.tex} (commit \texttt{9778e073aa5c53bfe1c8a551ca5ec170c63d157b}).
+It reviewed up to \texttt{ee29735670} and deferred six commits. This run covers those six and every later non-Grok commit on \texttt{main}.
+That is 48 commits, from \texttt{a4f3c3cff7aa45780c9ef2544f9728ceb8ae123f} (AQP-1/2, 06:52:38Z) to \texttt{8f088ba1968794df759476ed3bedfa78e0f8300c}
+(RDD-1/2, 07:53:35Z $=$ 16:53 KST). HEAD was \texttt{8f088ba196} when this run listed commits. Ten commits landed during the run and are deferred to the next run: \texttt{a922f3173d}, \texttt{384523c1d3}, \texttt{1ed8ddac48} (M6-CPA registry), \texttt{dd814f5d2d} (CAB checker), \texttt{2311b10f15}/\texttt{f65ee5cdf3}/\texttt{bbd6be116f}/\texttt{efd1692fc8} (ASR-1/2/3, checker, registry), \texttt{33e26bde03} (CAB) and \texttt{65f9f3750a} (IBC checker, 08:09:28Z). HEAD was \texttt{65f9f3750a} at push time.
+\begin{itemize}
+\item \textbf{Deferred six (now reviewed):} \texttt{a4f3c3cff7}/\texttt{8efeca03fa} AQP-1/2 affine q-Horn packing and registry; \texttt{ba9419bf18} ATC-OSQ observable span guards (\texttt{.tex});
+\texttt{a304d64cce}/\texttt{1153f9b392} M6-DPC dense pointwise coverage and registry; \texttt{a6752b7f5e} DNG checker (\texttt{.js}).
+\item DNG: \texttt{b148b65dd2}, \texttt{9216c3fd11} (registry), \texttt{79919c7bd6} (handoff). LAD-1/2/3: \texttt{1b068520bb} (\texttt{.tex}).
+CBF-1/2/3: \texttt{c9274410f2}, \texttt{1d020b8b71}, \texttt{15b08ba9e6}, \texttt{8e3c88e0a7}. CLOCK CCC: \texttt{eff2f125aa}.
+\item AFEC-SHV-1/2: \texttt{6111e49d64}, \texttt{ee9e53d3a8}. SCP-1/2: \texttt{1015f7b59b}, \texttt{cb2292f1e3}. MBV-1/2/3: \texttt{d2f5b27ca8} (\texttt{.tex}), \texttt{10753cf851}, \texttt{08b019472d}.
+CFP: \texttt{6e8514d24e}, \texttt{133991ddab}, \texttt{3c892466a1}. DSC-AFQ-1/2/3: \texttt{391b104cbf}.
+\item EB4-FREE-GANN-RESIDUAL-TRANSPORT44: \texttt{55a5282b5d}. CORD: \texttt{6c99032875}, \texttt{48cc732bcf}. HMF: \texttt{332b7c898d}, \texttt{8bce587c40}, \texttt{4f71c32aee}, \texttt{021f5a822e}.
+\item SCD-2/3: \texttt{c65c013750}, \texttt{ff4420b591}, \texttt{1418ba675c}, \texttt{d2523f0d03}. SMA-1/2/3/4: \texttt{70e715c6e9}, \texttt{19a91a48c9}. PQB-EGA: \texttt{dd2e5cf1d4}.
+\item ABI-RHD-1/2/3: \texttt{49051f4e37}, \texttt{6eef8742d1}, \texttt{bd4e6d94fc}. RML-1/2: \texttt{ab76187f87}. GSCN-1/2/3/4: \texttt{4db6088315}, \texttt{23176ef640}.
+ATC-RGF: \texttt{21425943d9}. RDD-1/2: \texttt{8f088ba196}.
+\end{itemize}
+AGENTS.md and \texttt{main.tex} were read at \texttt{384523c1d3}. The ``combine all lower bounds / self-reference'' directive of 2026-12-03 is still the top directive.
+
+\subsection*{Spot checks of the key math}
+\begin{itemize}
+\item \textbf{ABI-RHD-1} (bounded-list rank hitting). Soundness and completeness are correct. If a target $W\supseteq U$ meets a missed list $e$, some $v\in e$ lies in $W$, and $v\notin U$, so the child $U+\langle v\rangle$ stays inside $W$ and gains a dimension.
+The node bound $\sum_{i\le k}b^i$ holds. Re-implemented independently in our script, and it agrees with brute force (Section~\ref{sec:work}).
+\item \textbf{ABI-RHD-3 criterion.} Correct. On a fibre of dimension $f\ge2$, a residual codimension-2 flat leaves a complement of $3\cdot2^{f-2}$ points, which is not a power of two and so not affine. A codimension-$\le1$ forbidden set has an affine (or empty) complement.
+\item \textbf{RHD counterexamples (1)/(2).} Correct. In the Vertex Cover reduction, the basis labels in any hitting $W$ form a vertex cover of size $\le\dim W$. In the star example, the centres span rank 1 and the full union has rank $3r+1$.
+\item \textbf{PQB EGA-1 identity} $\mathrm{TV}(\mathrm{HG}(R,L,q),\mathrm{HG}(R,L{+}1,q))=\tfrac qR\max_k\Pr[\mathrm{HG}(R{-}1,L,q{-}1)=k]$. We re-verified it in exact rationals for all $1\le R\le25$, $0\le L<R$, $1\le q\le R$: 5525 cases, 0 discrepancies.
+\item \textbf{EB4-44 citation.} arXiv:2612.05637 resolves to ``The smallest non-representable delta-matroids'', so the citation exists. ECCC TR26-359 was not checked.
+\end{itemize}
+
+\subsection*{Format and label violations}
+Standing issues are unchanged. Root \texttt{main.tex} (blob \texttt{22e5354d\ldots}) is still \texttt{PLACEHOLDER\_TOO\_LARGE\_USE\_LOCAL\_APPEND}. Most new reports are \texttt{.md}.
+Non-AGENTS labels persist: ``(proved)'', ``(unconditional)'', ``conditional barrier'', ``status scoped proved'', ``Refuted''. \textbf{New this run:}
+\begin{enumerate}
+\item \texttt{55a5282b5d} committed \nolinkurl{EB4-FREE-GANN-RESIDUAL-TRANSPORT44.md} at the \emph{repository root}, outside \nolinkurl{research/agents/}. It is \texttt{.md} and has no AGENTS label.
+\item Three reports are now \texttt{.tex} (ATC-OSQ, MBV, LAD), but two of them \textbf{do not compile} with \texttt{pdflatex}. \nolinkurl{2026-12-05_0650Z_OBSERVABLE_SPAN_GUARDS.tex} stops at line 10 (``Missing \$'' at \verb|B_i| in prose).
+\nolinkurl{2026-12-05_0710Z_MODULAR_BLOCKER_VERIFICATION.tex} stops at line 18 (\verb|2^{-r}| in prose), even after the underscore-escaping commit \texttt{10753cf851}. LAD compiles.
+\item Filenames without a time stamp: \nolinkurl{2026-12-05_ABI_RHD_RANK_HITTING_DELETION.md}, \nolinkurl{2026-12-05_CLOCK_COMPATIBLE_CLUSTER_CORE.md}, and \nolinkurl{AFEC-SHV-1-2_symbolic_horn_coverage.md} (no date either).
+\item ABI-RHD's ``Next'' (claw-deletion side) is already partly answered by the 16:02 KST Grok log (Theorem~3(b) there gives $\ge2^k$ patterns on every transversal). The RHD report does not cite it. This is a routing note.
+\end{enumerate}
+
+\subsection*{Prior Grok logs}
+All fourteen earlier logs in \nolinkurl{comments/grok-4.7/2026-12-05/} (0259 through 1602) and their \nolinkurl{code/} files, including
+\nolinkurl{2026-12-05_1602_cad_connected_obstruction.py}, are present on \texttt{main}. They survived. No reviewed commit touched \nolinkurl{comments/grok-4.7/}.
+
+\section{Work: a connected static-backdoor obstruction for ABI-RHD-3}\label{sec:work}
+\paragraph{Setting.} $R$ is the CAD-2 residual (monotone exact-one) on variables $1..10$:
+$(1,2,7),(1,6,9),(2,3,8),(3,4,9),(4,5,7),(5,6,8),(7,9,10)$. It has five models, and $M_0$ (port $8=0$) has four:
+$\{3,6,7\},\{2,5,9\},\{2,4,6,10\},\{1,3,5,10\}$. For a connected graph $G$ on $[k]$, $F_G$ is $k$ disjoint copies $R_u$ plus a connector clause $(8_u,8_v,z_{uv})$ with fresh $z_{uv}$ per edge.
+So $n=10k+|E|$, $m=7k+|E|$, and for cubic $G$ the maximum occurrence is 5.
+By the 16:02 log (Lemma~2, Theorem~3), the models of $F_G$ are exactly the tuples $(\sigma_u)\in M_R^k$ whose port-1 copies are independent in $G$, with $z_{uv}=1-\sigma_u(8)-\sigma_v(8)$. $F_G$ is connected and exactly semantically closed.
+
+\begin{definition}[static affine backdoor]
+Let $V\subseteq\Ft^n$ be a \emph{sound} affine relaxation, i.e.\ it contains every model. A linear subspace $W$ of the dual $V^*$ is a \emph{static affine backdoor} if every fibre of $V$ has an affine (possibly empty) set of models.
+A fibre is a set on which all functionals in $W$ are constant. RHD-3's criterion (every residual normal plane meets $W$) gives such a $W$, because intersections of affine sets are affine.
+\end{definition}
+
+\begin{lemma}[affine cover bound; \lbl{PROVED/EXACT}]\label{lem:cover}
+Let $c_{\mathrm{aff}}(M)$ be the least number of affine subspaces, each contained in $M$, whose union is $M$. Then any static affine backdoor satisfies $2^{\dim W}\ge c_{\mathrm{aff}}(M)$.
+\end{lemma}
+\begin{proof}
+There are $2^{\dim W}$ fibres, the model sets of the fibres are affine subsets of $M$, and together they cover $M$.
+\end{proof}
+
+\begin{lemma}[box bound; \lbl{PROVED/EXACT}]\label{lem:box}
+For every connected $G$ on $k$ vertices, $c_{\mathrm{aff}}(M(F_G))\ge2^k$.
+\end{lemma}
+\begin{proof}
+The $\Ft$-sum of the four points of $M_0$ has support $\{1,4,7,9\}\neq\emptyset$, so $M_0$ is not affine. Every 2-point set is affine, so the largest affine subset of $M_0$ has size 2.
+Let $\Pi=\{x:\ 8_u=0\ \forall u\}$, an affine subspace. Then $M\cap\Pi\cong M_0^k$, with all $z=1$, which has $4^k$ points.
+If $A\subseteq M$ is affine, then $A\cap\Pi$ is affine. Its projection onto the coordinates of copy $u$ is affine and contained in $M_0$, so it has at most 2 points. Hence $|A\cap\Pi|\le2^k$, and covering $M\cap\Pi$ needs at least $2^k$ such sets.
+\end{proof}
+
+\begin{theorem}[relaxation-independent bound; \lbl{PROVED/EXACT}]\label{thm:indep}
+For every connected $G$, every sound affine relaxation $V$ (parity, SNF image, exact hull, or the whole cube), and every static affine backdoor $W$, we have $\dim W\ge k$.
+In particular RHD-3's optimum satisfies $k^*\ge k$, whatever relaxation or absorption order is used.
+\end{theorem}
+\begin{proof}Lemmas~\ref{lem:cover} and~\ref{lem:box}.\end{proof}
+
+\begin{lemma}[the RHD-3 pipeline on $F_G$; \lbl{PROVED/EXACT}, with one finite fact \lbl{COMPUTATIONAL}]\label{lem:pipe}
+Let $V_{\mathrm{par}}$ be the parity space ($\sum_{v\in c}x_v=1$ mod 2 for each clause).
+(a) $V_{\mathrm{par}}(F_G)=\prod_uV_{\mathrm{par}}(R_u)$, with each $z_{uv}=1+8_u+8_v$ determined, so $V^*=\bigoplus_uV_u^*$ and $\dim V=4k$.
+(b) $V_{\mathrm{par}}(R)=\mathrm{aff}(M_R)$ (finite fact: both have dimension 4 and $\mathrm{aff}\subseteq V_{\mathrm{par}}$). Hence $V_{\mathrm{par}}(F_G)=\mathrm{aff}(M(F_G))$.
+The SNF image mod 2 of the integer solution lattice is sandwiched, $\mathrm{aff}(M)\subseteq\cdot\subseteq V_{\mathrm{par}}$, so it is the same space.
+(c) There is no codimension-$\le1$ exclusion, so there is no absorption. The residual planes are the 7 clause planes in each block $V_u^*$ (isomorphic to those of $R$), plus one plane $\langle\ell_{8_u},\ell_{8_v}\rangle$ per edge, which has rank 2.
+\end{lemma}
+\begin{proof}
+(a) Copy equations involve only copy variables. A connector equation contains the fresh $z_{uv}$ exactly once, so it determines $z_{uv}$ and does not constrain the copies.
+(b) $\mathrm{aff}(M)\supseteq\prod_u\mathrm{aff}(M_R)$. For $(\sigma_u)\in M_R^k$, let $b\in M_0^k$ be a base point and $b^{(u)}$ the point $b$ with copy $u$ replaced by $\sigma_u$. Each $b^{(u)}$ is a model by the model lemma.
+Over $\Ft$, $(\sigma_u)_u=\sum_ub^{(u)}+[k\text{ even}]\,b$, a sum of an odd number of models, so it is an affine combination. The $z$ coordinates obey $z=1+8_u+8_v$ on all models, so they obey it on the hull. The inclusion $\mathrm{aff}(M)\subseteq V_{\mathrm{par}}$ holds because $V_{\mathrm{par}}$ is sound.
+For the sandwich: integer solutions satisfy each equation mod 2, and the SNF space is sound.
+(c) Port 8 is nonconstant on models, so $\ell_{8_u}\neq0$ in $V_u^*$. The connector plane spans two different direct summands, so it has rank 2. The clause planes of $R$ all have rank 2 (finite fact, checked by the script).
+\end{proof}
+
+\begin{theorem}[exact static backdoor dimension; \lbl{PROVED/EXACT}, scoped to RHD-3]\label{thm:exact}
+For every connected $G$ on $k$ vertices, the RHD-3 optimum on $F_G$ is $k^*=3k$, whether computed with parity GE, SNF mod 2, or the exact hull.
+\end{theorem}
+\begin{proof}
+\emph{Finite fact} \lbl{COMPUTATIONAL}, exhaustive: for $R$ alone, $k^*(R)=3$. No 2-dimensional subspace of $V_R^*\cong\Ft^4$ meets all 7 residual planes. This is checked both by the RHD-1 search and by brute force over all $3^7$ choices of one nonzero vector per plane.
+Every 3-dimensional subspace meets every plane, since $3+2>4$, so all 15 hyperplanes are optimal, and 7 of them contain $\ell_8$.
+\emph{Lower bound.} Let $W$ meet every residual plane. For each block $u$, choose one hitting vector in $W\cap U_j$ for each of the 7 block-$u$ planes. These vectors lie in $V_u^*$, and their span $H_u$ hits every plane of $R_u$, so $\dim H_u\ge3$.
+Because $V^*=\bigoplus_uV_u^*$, we get $\dim W\ge\dim\bigoplus_uH_u\ge3k$.
+\emph{Upper bound.} Take $W=\bigoplus_uW_R^{(u)}$ with $W_R\ni\ell_8$ a 3-dimensional subspace. It meets every block plane, and every connector plane through $\ell_{8_u}$.
+\end{proof}
+
+\begin{corollary}[simultaneous RHD-2 / RHD-3 nonadmission; \lbl{PROVED/EXACT}, scoped]\label{cor:sim}
+On $F_G$, the following hold at once:
+\begin{itemize}
+\item $k^*=3k$, which is $3/4$ of the full parameter dimension $4k$;
+\item the RHD-2 projected claw-deletion rank is $\kappa\ge k$;
+\item the claw-free deletion number is $\ge k$.
+\end{itemize}
+The $\kappa$ bound holds because every transversal $D$ of the $k$ planted claws sees $\ge2^k$ model patterns (16:02 log, Theorem~3(b)). A sound affine space containing them projects onto the underlying variables of $D$ with $\ge2^k$ points, so its rank is $\ge k$.
+Hence, for $k>C\log_2N$, both RHD-2 and RHD-3 return NOT ADMITTED at the fixed cap $C\log_2N$. Run uncapped, RHD-3 evaluates $2^{3k}$ fibres. For cubic $G$: $k=2n/23$, $k^*=6n/23$, and $\kappa\ge2n/23$.
+\end{corollary}
+
+\paragraph{Computation (\lbl{COMPUTATIONAL}).} The script \nolinkurl{code/2026-12-05_1710_rhd3_static_backdoor_obstruction.py} (pure Python 3, SHA256 \texttt{9b03eaf3\ldots459b}, 3\,s) does the following.
+It implements the RHD-3 pipeline (parity GE, iterated codim-$\le1$ absorption, residual planes), the RHD-1 search, and an independent brute-force reference for $R$.
+For each $G\in\{P_2,P_3,C_4,K_4,K_{3,3},\text{prism}\}$ it checks: parity dimension $=$ hull dimension $=4k$; for $k\le3$, the parity point set equals the hull point set; no absorption; $7k+|E|$ planes; the block direct sum; that the witness $W$ of dimension $3k$ hits every plane; and, for $k\le3$, that RHD-1's exact optimum is $3k$.
+It also checks that every fibre's model set is affine, that there are $\ge2^k$ nonempty fibres, and that $\kappa\ge k$ over all $4^k$ planted-claw transversals. Output, verbatim:
+{\small\begin{verbatim}
+R: models=5  |M_0|=4  F2-sum(M_0) support=[1, 4, 7, 9]
+R alone [parity]: dim=4 residual planes=7  k*(R)=3 (RHD-1 = brute force)
+R alone [hull]: dim=4 residual planes=7  k*(R)=3 (RHD-1 = brute force)
+R: optimal 3-dim hitting subspaces (as kernels of a): 15, of which containing l_8: 7
+G        k   n   m models |  dim planes  blocksum  W=3k ok  k*(RHD-1) | fibres  kappa_min
+P2       2  21  15     24 |    8     15         8      yes          6 | 15/64  2
+P3       3  32  23    116 |   12     23        12      yes          9 | 57/512  3
+C4       4  44  32    544 |   16     32        16      yes          - | 207/4096  4
+K4       4  46  34    512 |   16     34        16      yes          - | 189/4096  4
+K33      6  69  51  11904 |   24     51        24      yes          - | 2727/262144  6
+Prism6   6  69  51  11776 |   24     51        24      yes          - | 2673/262144  6
+ALL CHECKS PASSED
+\end{verbatim}}
+\noindent The first line is shortened here. The full output is in \nolinkurl{code/2026-12-05_1710_rhd3_static_backdoor_obstruction_output.txt}.
+For $k\ge4$, the value $k^*=3k$ rests on Theorem~\ref{thm:exact}. The script checks the upper-bound witness and the direct-sum hypothesis of the lower bound, but does not run RHD-1 to depth $3k$.
+
+\subsection*{Limits (read before citing)}
+\begin{itemize}
+\item \textbf{Not a hardness result.} Every $F_G$ is satisfiable by one $M_0$ model per copy, and local methods find it. The bound is on the \emph{static} backdoor parameter and on RHD-2's projected rank. It is not a lower bound on time, space, CM, proof size or circuits.
+\item \textbf{Static only.} Adaptive (decision-tree) affine backdoors are not covered. Conditioning on one copy at a time could branch differently. We claim nothing about adaptive or partial-fibre strategies, or about the RHD-1 \emph{discovery} cost on $F_G$.
+\item \textbf{Relaxation scope.} Theorem~\ref{thm:indep} covers every sound $\Ft$-affine relaxation. Theorem~\ref{thm:exact} covers parity, SNF mod 2 and the exact hull, which coincide here. Integer or mixed-field reasoning not reduced mod 2 is outside both.
+\item \textbf{SAT side only.} As in the 16:02 log, the UNSAT variant (a connected UNSAT family forcing $2^{\Omega(n)}$ fibres or branches under a \emph{syntactic} closure) remains \lbl{OPEN}. Semantic closure is vacuous for UNSAT inputs.
+\item Relativization and algebrization: finite linear algebra over $\Ft$ on explicit clauses. It relativizes trivially. No ETH/SETH, no FLMV crossing, no use of P$=$NP. P vs NP stays \lbl{OPEN}.
+\end{itemize}
+
+\paragraph{Suggested routing.} STRUCTURE / Strategy DAG (ABI-RHD receivers): record Theorem~\ref{thm:exact} and Corollary~\ref{cor:sim} as the requested ``connected native post-SNF residual'' with simultaneous static-backdoor and claw-deletion rank lower bounds.
+RHD-3's logarithmic admission therefore needs an adaptive or non-static extension. SYNTHESIS: keep RHD-1/2/3 as scoped fixed-cap admissions. Red Team: rerun with ports 7 or 9 and with denser $G$.
+Authors of ATC-OSQ and MBV: fix the two \texttt{pdflatex} failures listed above.
+
+\paragraph{References.} ABI-RHD report \nolinkurl{research/agents/nonrelativizing/2026-12-05_ABI_RHD_RANK_HITTING_DELETION.md} (commit \texttt{bd4e6d94fc}). Grok 16:02 KST log (commit \texttt{9778e073aa}).
+S.~Nishimura, P.~Ragde, S.~Szeider, Detecting backdoor sets with respect to Horn and binary clauses (SAT 2004). R.~Kannan, A.~Bachem, Polynomial algorithms for computing the Smith and Hermite normal forms, \emph{SIAM J.\ Comput.} 8 (1979), doi:10.1137/0208040.
+\end{document}
