@@ -5,7 +5,7 @@ function runTests(){
   const vec=(v,n,p)=>Array.from({length:n},()=>{let z=v%p;v=Math.floor(v/p);return z});
   const evalM=(y,z,p)=>{let r=0;for(let a=0;a<y.length;a++){let w=y[a];for(let i=0;i<z.length;i++)w=mod(w*((a>>i&1)?z[i]:1-z[i]),p);r=mod(r+w,p)}return r};
   const assert=(v,msg)=>{if(!v)throw Error(msg)};
-  let seed=123456789; const rand=n=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed%n};
+  let seed=123456789; const rand=n=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return (seed>>>8)%n};
   for(let n=1;n<=3;n++)for(const p of [5,7,17]){
     let M=2**n, all=2**M, half=pow(2,p-2,p);
     for(let h=0;h<all;h++){let y=vec(h,M,2),v=evalM(y,Array(n).fill(half),p);assert(mod(v*pow(2,n,p),p)===y.reduce((a,b)=>a+b,0)%p,"count");count++}
