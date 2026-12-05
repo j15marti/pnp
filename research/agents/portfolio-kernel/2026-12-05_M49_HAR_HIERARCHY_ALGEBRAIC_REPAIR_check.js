@@ -1,7 +1,7 @@
 // M49-HAR finite controls; not an asymptotic proof or SAT benchmark.
 function runChecks(){
  const P=67, mod=x=>((x%P)+P)%P, pow=(a,n)=>{let v=1;while(n){if(n&1)v=mod(v*a);a=mod(a*a);n>>=1}return v}, inv=a=>{if(!mod(a))throw Error("zero inverse");return pow(mod(a),P-2)};
- let seed=123456789;const rng=n=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed%n};
+ let seed=123456789;const rng=n=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return Math.floor(seed*n/4294967296)};
  const assert=(x,msg)=>{if(!x)throw Error(msg)};
  function solve(A,n){A=A.map(r=>r.map(mod));let j=0,piv=[];for(let i=0;i<n&&j<A.length;i++){let k=j;while(k<A.length&&!A[k][i])k++;if(k===A.length)continue;[A[j],A[k]]=[A[k],A[j]];let t=inv(A[j][i]);A[j]=A[j].map(x=>mod(x*t));for(k=0;k<A.length;k++)if(k!==j&&A[k][i]){let f=A[k][i];A[k]=A[k].map((x,l)=>mod(x-f*A[j][l]))}piv.push(i);j++}for(let k=j;k<A.length;k++)if(A[k].slice(0,n).every(x=>!x)&&A[k][n])return null;let out=Array(n).fill(0);piv.forEach((i,k)=>out[i]=A[k][n]);return out}
  const poly=(a,t)=>a.reduceRight((s,v)=>mod(s*t+v),0);
@@ -15,7 +15,6 @@ function runChecks(){
  function first(init,tab){for(let k=0;k<tab.length;k++){let t=Math.floor(k/width),j=k%width,p=(t-1)*width,w=t===0?init[j]:step(tab[p+(j+width-1)%width],tab[p+j],tab[p+(j+1)%width]);if(tab[k]!==w)return [k,w]}return null}
  for(let trial=0;trial<200;trial++){let init=Array.from({length:width},()=>rng(2)),truth=actual(init),tab=Array.from({length:width*rows},()=>rng(2)),last=-1,f;while((f=first(init,tab))!==null){assert(f[0]>last,"nonmonotone first fault");assert(f[1]===truth[f[0]],"incorrect repair");tab[f[0]]=f[1];last=f[0];patch++}assert(tab.every((v,i)=>v===truth[i]),"not true trace")}
  let init=[1,0,1,1,0],truth=actual(init);for(let k=0;k<truth.length;k++){let fake=truth.slice();fake[k]^=1;assert(first(init,fake)[0]===k,"single fault first");hostile++}
- // A locally consistent output does not certify all earlier cells: a copy chain with wrong initial bit.
  const copy=[0,0,0,0];assert(copy[3]===copy[2]&&copy[0]!==1,"root-local escape");hostile++;
  return {reedSolomon:rs,coordinateAffinity:aff,chronologicalPatches:patch,hostileControls:hostile}
 }
