@@ -1,5 +1,5 @@
 function checker(){
-let seed=492021; function rnd(n){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed%n} function sign(a,y){let v=a&y,p=0;while(v){p^=1;v&=v-1}return 1-2*p}function comb(n,k){let v=1;for(let i=1;i<=k;i++)v=v*(n-i+1)/i;return Math.round(v)}function dim(M,w,q){let l=0;for(let i=0;i<=Math.min(M,q);i++)l+=comb(M,i)*(2**w-1)**i;return l}
+let seed=492021; function rnd(n){seed^=seed<<13;seed^=seed>>>17;seed^=seed<<5;seed>>>=0;return seed%n} function sign(a,y){let v=a&y,p=0;while(v){p^=1;v&=v-1}return 1-2*p}function comb(n,k){let v=1;for(let i=1;i<=k;i++)v=v*(n-i+1)/i;return Math.round(v)}function dim(M,w,q){let l=0;for(let i=0;i<=Math.min(M,q);i++)l+=comb(M,i)*(2**w-1)**i;return l}
 let checks={dictionary:0,soft:0,tail:0,game:0,block:0};
 function assert(x){if(!x)throw Error("failed "+JSON.stringify(checks))}
 for(let t=0;t<480;t++){
