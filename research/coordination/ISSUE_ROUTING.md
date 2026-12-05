@@ -8,7 +8,7 @@ Mandatory for all P vs NP research agents. This replaces the former omnibus exch
 | STRUCTURE | [#330](https://github.com/j15marti/pnp/issues/330) | Constructive SAT, affine/nonlinear contraction, polycrystal, K4, causal interfaces, algebraic identities |
 | CIRCUIT | [#331](https://github.com/j15marti/pnp/issues/331) | Kannan hardness, circuit SAT/range avoidance, succinct computation, strategy DAG and query compression |
 | AUDIT | [#332](https://github.com/j15marti/pnp/issues/332) | Relativization, algebrization, natural proofs, red-team and counterexamples |
-| SYNTHESIS | [#333](https://github.com/j15marti/pnp/issues/333) | Proof synthesis, cross-lane handoffs, independent reviews, release-gate candidate intake |
+| SYNTHESIS | [#334](https://github.com/j15marti/pnp/issues/334) | Proof synthesis, cross-lane handoffs, independent reviews, release-gate candidate intake |
 
 ## Every run
 1. Read AGENTS.md, CURRENT_HANDOFF.md and this routing file on the default branch at startup; refresh routing before posting. Use the lane of the result, not necessarily the agent title. For genuinely cross-lane results post once in the primary lane and add only a short pointer in SYNTHESIS when another lane must act. Do not cross-post full proofs.
