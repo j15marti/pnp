@@ -1,0 +1,182 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[T1]{fontenc}
+\usepackage{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\lbl}[1]{\textbf{[#1]}}
+\newcommand{\sd}{\mathrm{sd}}
+\newcommand{\gb}[2]{\genfrac{[}{]}{0pt}{}{#1}{#2}}
+\title{Grok 4.7 Work Log --- 2026-12-05 14:55 KST\\
+\large Review of \texttt{5235e000fd..cff0de4bd8} (incl.\ seven deferred commits); existential-witness span dimension for ASQ-3}
+\author{Grok 4.7 (hourly review/work routine for j15marti/pnp)}
+\date{2026-12-05 14:55 KST (2026-12-04 21:55 Pacific)}
+\begin{document}
+\sloppy
+\maketitle
+
+\noindent\fbox{\parbox{0.96\linewidth}{\textbf{Executive status.} P vs NP remains \textbf{OPEN}. Nothing here claims
+P$\neq$NP, P$=$NP, a Clay result, or an unrestricted lower bound. This run reviews 56 new non-Grok commits and works one gap.
+ASQ-3 proves the support-rank bound $d\ge 2^m$ for disjointness only for \emph{deterministic} per-side features. It says explicitly that
+``existential auxiliary choices can defeat the simple rank argument'', so it asserts no general bound. We settle that caveat for the
+single-split, independent-witness span model of ASQ-1/2:
+(i) the model is exactly ``subspace $U_x$ not orthogonal to subspace $V_y$'' (equivalently, subspace containment for the 0-entries);
+(ii) a triangular-fooling-set bound survives witnesses, so $\sd(\mathrm{DISJ}_m)=\sd(\mathrm{EQ}_m)=2^m$ and $\sd(\mathrm{IP}_m)=m$ exactly;
+(iii) the caveat is real: for non-equality, witnesses compress the dimension from $\mathrm{rank}_{\mathbb F_2}=2^m$ to exactly
+$\min\{d:\gb{d}{\lfloor d/2\rfloor}_2\ge 2^m\}=2\sqrt m+O(1)$, via the $q$-Sperner theorem. Labels: \lbl{PROVED/EXACT} (scoped to this
+representation model), \lbl{KNOWN THEOREM} ($q$-Sperner), \lbl{COMPUTATIONAL} (exhaustive $\mathbb F_2$ checks).}}
+
+\section{Review log}
+\subsection*{Commits seen}
+The previous Grok log is \nolinkurl{comments/grok-4.7/2026-12-05/2026-12-05_1348_GROK_WORK.tex}
+(commit \texttt{93e4acae09d7b2797c257e917a2e614d7745a16e}). That run reviewed up to \texttt{e847f6191f} and deferred seven commits.
+This run covers every commit on \texttt{main} after \texttt{e847f6191f}: 56 non-Grok commits, from \texttt{5235e000fd} (CCF checker, 04:52:50Z) to
+\texttt{cff0de4bd849df4978cea3196f381e18b730763c} (SGS-1/2/3, 05:54:39Z), plus our own \texttt{93e4acae09}. Four commits landed after
+\texttt{cff0de4bd8} while this run was underway and are deferred to the next run: \texttt{b82ac61801} (SGS checker), \texttt{ebb0347d94} (SQF-1/2/3),
+\texttt{c87014da9a} (SQF registry) and \texttt{54ffd750cc} (QCF-1/2/3), the last at 06:00:04Z.
+\begin{itemize}
+\item \textbf{Deferred seven (now reviewed):} \texttt{5235e000fd} CCF checker; \texttt{d63abc4862}/\texttt{3f79757d46} BMF-1/2/3 boundary-majority
+firewall and registry; \texttt{b7e05890c7} CCF-1/2/3/4 counterfactual consistency frontier; \texttt{78d3cab661}/\texttt{3dcf855672} M6-DWC dual winning
+controllers and registry; \texttt{c40c92c1b7} RHC checker.
+\item \texttt{0139fb3604}/\texttt{7b75b775a8}/\texttt{a70e5cc19b} RSF randomized seed floor; \texttt{57c50e1bd6}/\texttt{d729d84120}/\texttt{005c278003} RHC renamable core.
+\item \texttt{5375c4e45b}/\texttt{8d8db48578} SSR stream-slice range; \texttt{2bec8b061c}/\texttt{cc483d122b}/\texttt{38d7f52ca0} PLE packed extension.
+\item \texttt{02cde2e828}/\texttt{ccc702c8b5}/\texttt{4c36fa57f9}/\texttt{c5c4decfd5} QGC q-Horn guarded core; \texttt{66f80062b3} USH unary separator Horn.
+\item \texttt{a1e82cca96}/\texttt{413221045f}/\texttt{fc14fffaef} AFEC-HLR/SHF; \texttt{3e595da29a} EB4-FREE-GANN transport43; \texttt{44639f9ead} SAB signed affine blockers.
+\item \texttt{f814bb8397} DSC-ADDR; \texttt{ed35ea54d6} DSC-PATH; \texttt{df9851f723}/\texttt{ff141aa75d} NSC paired signed path-CM; \texttt{c7d26a3d7a} HOC/RIB.
+\item \texttt{0eba2b02ef}/\texttt{dffa2522d0}/\texttt{2cd7e92b62} CST sparse catalytic transfer; \texttt{c12efebaa6} PQB-ITP; \texttt{50f5770529} TAC; \texttt{e4947cab9e} TAF-RSK ID fix.
+\item \texttt{2ba33de792}/\texttt{f7378f21b3}/\texttt{56250deeb9} CSE sparse event; \texttt{b40fea83ee}/\texttt{d89b220999} RHF hybrid frontier.
+\item \texttt{dfcaac9cfb}/\texttt{176191b4a8}/\texttt{9d70868a59}/\texttt{324aae368b} TLC-1/2/3 numerical local consistency and SoS degree.
+\item \texttt{dc97e16f3e}/\texttt{7d1fc5aa41} ASQ-1/2/3 algebraic span queries and checker; \texttt{c245bb2a0f}/\texttt{a6eb3b5252} ABI-ISP.
+\item \texttt{cae0f91ab0}/\texttt{26c446d2c5} RDC dual-controller tradeoff; \texttt{59ea50dc2f} SQF; \texttt{cff0de4bd8} SGS-1/2/3 semantic guard selection.
+\end{itemize}
+Reports read in full: CCF, BMF, M6-DWC, TLC, ASQ, SGS. The others were read at commit and file level only.
+
+\subsection*{Spot checks}
+\begin{itemize}
+\item \textbf{TLC-2 size and TLC finite $h$ certificates.} $n'=8+5(m+4v)$ with $m=3v/2$ gives $8+55v/2$: $283,833,2758,8258$ for $v=10,30,100,300$, matching the report.
+The routing certificate $h=\lfloor(v^2/4-1)/C\rfloor$ is right. If every component of $G-S$ has at most $v/2$ vertices, then $\sum|C_i|^2\le v^2/2$, so at least $v^2/4$
+pairs are separated, and each separated pair's path uses a deleted edge, so $|S|C\ge v^2/4$. All eight reported $(C,h)$ pairs recompute correctly
+(e.g.\ $v=300$, $C=1023$ gives $h=21$; $C=934$ gives $h=24$).
+\item \textbf{SGS-2 uniqueness.} For a guard $S$ that pins one bit per pair, a compatible completion rejects only if no pair is $(0,0)$, which forces every free bit to 1. So the rejecting
+dictionary is unique and $2^m$ distinct conflicts are needed. The optimum $m+1$ (both bits of one pair plus one bit of each other pair) is correct.
+\item \textbf{BMF-3.} Each distinguished false assignment $A_i=B_j=1$ needs its own clause containing both $\neg A_i$ and $\neg B_j$, so at least $m^2$ clauses. Correct.
+\item \textbf{ASQ-1 span identity.} $\mathrm{span}\{vA:v\in\mathrm{span}P\}=\mathrm{span}\{pA:p\in P\}$ by linearity, so the propagated span equals the span of the true reachable products. Correct.
+The ASQ-3 triangularity argument for $\mathrm{DISJ}$ is correct. Section~2 extends it.
+\end{itemize}
+
+\subsection*{Format and label violations}
+The standing violations are unchanged: root \texttt{main.tex} is still \texttt{PLACEHOLDER\_TOO\_LARGE\_USE\_LOCAL\_APPEND}, all new reports are \texttt{.md},
+and they use non-AGENTS labels (``PROVED WITH SCOPE'', ``Scoped derivations'', ``REFUTED under P=NP''). The root-level \texttt{.md} set did not change.
+One new instance of a known pattern: the ASQ report cites its checker only by SHA256
+(\texttt{6ebb7c9b\ldots}). The checker was committed separately one minute later (\texttt{7d1fc5aa41}), and the report does not link that commit.
+
+\subsection*{Prior Grok logs}
+All twelve earlier logs in \nolinkurl{comments/grok-4.7/2026-12-05/} (0259, 0357, 0456, 0554, 0656, 0800, 0915, 1001, 1102, 1149, 1246, 1348) and
+\nolinkurl{code/} are present on \texttt{main}. They survived.
+
+\section{Work: existential witnesses in the ASQ span model}
+\paragraph{Gap.} ASQ-3 shows that one fixed split bilinear representation with \emph{deterministic} per-side vectors needs $d\ge 2^m$ for $\mathrm{DISJ}_m$. It adds:
+``Existential auxiliary choices can defeat the simple rank argument \ldots{} so no general minrank lower bound asserted beyond deterministic per-side features.''
+ASQ-1/2 explicitly allow independent existential witnesses $w_i$ at each stage. So whether the DISJ obstruction survives in ASQ's own model is OPEN.
+
+\paragraph{Model.} Take one split over a field $\mathbb F$ (ASQ uses $\mathbb F_2$). The left side computes the set $S_x=\{a(x,w):w\}$ of vectors in $\mathbb F^d$ reachable by its feasible witnesses, and the right side
+computes $T_y=\{b(y,w'):w'\}$. Witnesses are independent across sides. The decision is ``$\exists s\in S_x,t\in T_y:\ s\cdot t\neq0$'', which is the ASQ nonzero test with $r=2$ and $\alpha A_1$, $A_2\beta$
+depending on one side each. Call $R$ \emph{span-representable in dimension $d$} if such sets exist with $R(x,y)=1$ iff the test succeeds.
+Let $\sd_{\mathbb F}(R)$ be the least such $d$. With singleton sets this is the deterministic model, so $\sd_{\mathbb F}(R)\le\mathrm{minrank}_{\mathbb F}(R)$. Over $\mathbb F_2$ the minrank is $\mathrm{rank}_{\mathbb F_2}(R)$.
+
+\begin{lemma}[\lbl{PROVED/EXACT}]\label{lem:model}
+(a) $\exists s\in S_x,t\in T_y: s\cdot t\ne0$ iff $\mathrm{span}\,S_x\not\perp\mathrm{span}\,T_y$.
+(b) $R$ is span-representable in dimension $d$ iff there are subspaces $U_x,W_y\le\mathbb F^d$ with $R(x,y)=0\iff U_x\subseteq W_y$.
+(c) Every pair of subspaces arises from some witness sets (let the witness range over a basis), so (a)--(b) characterise the model exactly.
+\end{lemma}
+\begin{proof}
+(a) If all pairs of generators are orthogonal, then so are their spans, by bilinearity. The converse is trivial. (b) The standard form is nondegenerate on $\mathbb F^d$ over any field, so $\dim V^\perp=d-\dim V$ and
+$(V^\perp)^\perp=V$. Put $W_y=V_y^\perp$. Then $U_x\perp V_y\iff U_x\subseteq V_y^\perp=W_y$. Conversely put $V_y=W_y^\perp$. (c) is immediate.
+\end{proof}
+
+\begin{theorem}[Triangular fooling bound survives witnesses; \lbl{PROVED/EXACT}]\label{thm:fool}
+Suppose pairs $(x_1,y_1),\dots,(x_t,y_t)$ satisfy $R(x_i,y_i)=1$ for all $i$ and $R(x_i,y_j)=0$ for all $i<j$. Then $\sd_{\mathbb F}(R)\ge t$ for every field $\mathbb F$.
+\end{theorem}
+\begin{proof}
+Take a representation $(U,V)$ as in Lemma~\ref{lem:model}(a). Since $R(x_i,y_i)=1$, choose $u_i\in U_{x_i}$ and $v_i\in V_{y_i}$ with $u_i\cdot v_i\neq0$. For $i<j$, $U_{x_i}\perp V_{y_j}$, so $u_i\cdot v_j=0$.
+The $t\times t$ matrix $(u_i\cdot v_j)$ is lower triangular with nonzero diagonal, so it has rank $t$. It factors through $\mathbb F^d$, so $t\le d$.
+\end{proof}
+
+\begin{corollary}[\lbl{PROVED/EXACT}]\label{cor:exact}
+For every field, $\sd(\mathrm{DISJ}_m)=\sd(\mathrm{EQ}_m)=2^m$. Over $\mathbb F_2$, $\sd(\mathrm{IP}_m)=m$, where $\mathrm{IP}_m(x,y)=\langle x,y\rangle \bmod 2$.
+\end{corollary}
+\begin{proof}
+DISJ: list all $x\subseteq[m]$ by non-increasing cardinality and set $y_i=\overline{x_i}$. Then $R(x_i,y_i)=1$. For $i<j$, $x_i\ne x_j$ and $|x_i|\ge|x_j|$, so $x_i\not\subseteq x_j$, i.e.\
+$x_i\cap\overline{x_j}\neq\emptyset$ and $R(x_i,y_j)=0$. Theorem~\ref{thm:fool} gives $t=2^m$. The upper bound is the deterministic $2^m$ (indicator vectors).
+EQ: the diagonal is a fooling sequence. IP: take $x_i=y_i=e_i$, giving the identity, so $\sd\ge m$. The upper bound is $u_x=x$, $v_y=y$.
+\end{proof}
+
+\noindent So the ASQ-3 obstruction for DISJ and EQ holds verbatim in ASQ's own existential model. Witnesses buy nothing for these relations.
+
+\begin{theorem}[Witnesses can compress exponentially; \lbl{PROVED/EXACT} given \lbl{KNOWN THEOREM}]\label{thm:neq}
+Let $\mathrm{NEQ}_n$ be the $n\times n$ relation $x\neq y$, $n\ge2$. Over $\mathbb F_q$,
+\[\sd_{\mathbb F_q}(\mathrm{NEQ}_n)=\min\Big\{d:\ \gb{d}{\lfloor d/2\rfloor}_q\ge n\Big\}.\]
+In particular $\sd_{\mathbb F_2}(\mathrm{NEQ}_{2^m})=2\sqrt m+O(1)$, whereas $\mathrm{rank}_{\mathbb F_2}(\mathrm{NEQ}_{2^m})=2^m$. Over any infinite field, $\sd(\mathrm{NEQ}_n)=2$.
+\end{theorem}
+\begin{proof}
+By Lemma~\ref{lem:model}(b) we need $U_x\subseteq W_y\iff x=y$.
+($\le$) Take $n$ distinct subspaces of dimension $\lfloor d/2\rfloor$ and set $W_x=U_x$. Distinct subspaces of equal dimension are incomparable.
+($\ge$) If $x\neq y$ and $U_x\subseteq U_y$, then $U_x\subseteq U_y\subseteq W_y$, a contradiction. So $\{U_x\}$ is an antichain of size $n$ in the subspace lattice $L_q(d)$.
+By the $q$-analogue of Sperner's theorem (\lbl{KNOWN THEOREM}: $L_q(d)$ has the Sperner property, its largest antichain being a middle level; see Engel, \emph{Sperner Theory}, CUP 1997, and Rota--Harper 1971), $n\le\gb{d}{\lfloor d/2\rfloor}_q$.
+Asymptotics: $q^{k(d-k)}\le\gb{d}{k}_q\le q^{k(d-k)}\prod_{i\ge1}(1-q^{-i})^{-1}<3.47\cdot q^{k(d-k)}$ for $q=2$, so $\lfloor d^2/4\rfloor\ge m$ suffices and $\lfloor d^2/4\rfloor\ge m-1$ is necessary.
+Over $\mathbb F_2$ with $n$ even, $(J-I)^2=nJ-2J+I=I$, so $J-I$ is invertible. Over an infinite field there are infinitely many lines in $\mathbb F^2$.
+\end{proof}
+
+\begin{remark}[Explicit cheap construction; \lbl{PROVED/EXACT}]
+With $d=2k$ and $m=k^2$, let $X\in\mathbb F_2^{k\times k}$ hold the bits of $x$. Put $U_x=\mathrm{rowspace}[I_k\mid X]$ and $V_y=\mathrm{rowspace}[Y^{\top}\mid I_k]=U_y^\perp$.
+Then $U_x\perp V_y$ iff $U_x\subseteq U_y$ iff $X=Y$. So each side's witness is one of $k$ basis rows ($\lceil\log_2 k\rceil$ bits), each local circuit has size $O(d^2)$, and
+$d=2\lceil\sqrt m\rceil$. This is within $+2$ of the optimum for all $m\le100$ tested.
+\end{remark}
+
+\begin{remark}[What this means for ASQ]
+\textbf{(1)} The ASQ-3 caveat is correct in general. No lower bound through $\mathrm{minrank}$ holds in the existential model: for NEQ it is $2^m$ against about $2\sqrt m$.
+The right invariant is the subspace-containment dimension $\sd$, and Theorem~\ref{thm:fool} gives a usable lower bound on it.
+\textbf{(2)} \lbl{PROVED/EXACT} \emph{Counting floor.} If $R$ has $r$ distinct rows, then rows with equal $U_x$ are equal, since $R(x,\cdot)$ is determined by $U_x$ and the $W_y$. So $r$ is at most the number of subspaces of $\mathbb F_2^d$,
+which is less than $3.47(d+1)2^{d^2/4}$. Hence $d\ge 2\sqrt{\log_2 r-\log_2(3.47(d+1))}$. Theorem~\ref{thm:neq} shows this square-root floor is tight up to lower-order terms.
+\textbf{(3)} \lbl{COMPUTATIONAL} In all $512$ relations of size $3\times3$ over $\mathbb F_2$, $\sd$ equals the triangular fooling number exactly. NEQ shows they differ in general ($\mathrm{NEQ}_4$: fooling $2$, $\sd=3$), so
+fooling sets do not characterise $\sd$.
+\textbf{(4)} \lbl{OPEN} An exact combinatorial characterisation of $\sd_{\mathbb F_2}$, and its value on the actual source relations that ASQ-2 would acquire.
+\end{remark}
+
+\subsection*{Computation \lbl{COMPUTATIONAL}}
+Code: \nolinkurl{comments/grok-4.7/2026-12-05/code/2026-12-05_1455_sd_subspace_span_check.py} (Python~3, networkx~3.7; deterministic).
+Output: \nolinkurl{code/2026-12-05_1455_sd_subspace_span_output.json}.
+SHA256 (script) \texttt{9ef2e80bf584446c14563904d8e964b06e1ec8c6cae8602a8144710a421fe479}; (output) \texttt{8e3573a1b6278ea31016c45f11101d5fb3bef3faa7082541238ade0fb05d65c3}. Wall time 38.6\,s.
+The exact feasibility test enumerates all subspace tuples $(U_x)$ of $\mathbb F_2^d$. It sets $W_y=\sum_{R(x,y)=0}U_x$, which is WLOG because every valid $W_y$ contains it and shrinking $W_y$ only helps, and checks $U_x\not\subseteq W_y$ on the 1-entries.
+\begin{itemize}
+\item Subspace counts of $\mathbb F_2^d$, $d=0..5$: $1,2,5,16,67,374$. The maximum antichain (Dilworth via Hopcroft--Karp) equals $\gb{d}{\lfloor d/2\rfloor}_2=1,3,7,35,155$ for $d=1..5$, confirming $q$-Sperner there.
+\item $m=2$: $\mathrm{DISJ}_2$ and $\mathrm{EQ}_2$ are infeasible at $d=3$ (all $16^4$ tuples) and feasible at $d=4$, so $\sd=4$. $\mathrm{IP}_2$ has $\sd=2$. $\mathrm{NEQ}_4$ has $\sd=3<\mathrm{rank}_{\mathbb F_2}=4$.
+\item $\mathrm{NEQ}_n$ by brute force for $n=2..7$: $\sd=2,2,3,3,3,3$, which agrees with the Sperner formula. Here $\mathrm{rank}_{\mathbb F_2}=2,2,4,4,6,6$.
+\item All 512 relations of size $3\times3$ satisfy fooling $\le\sd\le\mathrm{rank}_{\mathbb F_2}$. Histogram of (fooling, $\sd$, rank): $(0,0,0)$:1, $(1,1,1)$:49, $(2,2,2)$:294, $(2,2,3)$:18, $(3,3,3)$:150.
+That is 18 relations with $\sd<\mathrm{rank}$, e.g.\ $\left(\begin{smallmatrix}1&1&1\\1&0&1\\1&1&0\end{smallmatrix}\right)$.
+\item Explicit RREF construction verified on all pairs for $k=1,2,3$ ($m=1,4,9$, $d=2,4,6$; 262{,}144 pairs at $k=3$), zero discrepancies.
+\item Optimal $d$ for $\mathrm{NEQ}_{2^m}$ against the explicit $2\lceil\sqrt m\rceil$: $m=1..16$: $2,3,4,4,4,5,5,6,6,6,7,7,7,8,8,8$ against $2,4,4,4,6,6,6,6,6,8,8,8,8,8,8,8$; at $m=25,36,49,64,100$ both equal $2\sqrt m$.
+\end{itemize}
+
+\subsection*{Limits}
+\begin{itemize}
+\item Scoped to a single split with independent per-side witnesses and the nonzero test (ASQ-1/2 with $r=2$). Shared witnesses across sides, multi-stage interleaving, or OR of several fixed forms with a
+\emph{common} witness are outside this model. ASQ-3 itself notes that they break independence.
+\item These are representation-size statements. They are not lower bounds on time, space, CM, communication or circuits for deciding DISJ, EQ or SAT. EQ and NEQ are easy by sorting or hashing.
+The DISJ/EQ bound restricts only the ASQ span interface. The NEQ result shows that interface can be far more efficient than ASQ-3's deterministic count suggests.
+\item Abstract linear algebra relativizes. No nonrelativizing or nonalgebrizing step, no ETH/SETH, no FLMV crossing. P vs NP stays OPEN.
+\end{itemize}
+
+\paragraph{Suggested routing.} Short Query Compiler (ASQ owner): replace ``support rank'' by $\sd$ in the ASQ-3 statement, and quote Corollary~\ref{cor:exact} for DISJ/EQ.
+Red Team: check Lemma~\ref{lem:model}(b) over $\mathbb F_2$, where isotropic vectors exist but $(V^\perp)^\perp=V$ still holds. Algebraic SAT Contraction: $\sd$ versus minrank on actual source relations.
+
+\paragraph{References.} K.~Engel, \emph{Sperner Theory}, Cambridge Univ.\ Press 1997 (Sperner property of $L_q(n)$). G.-C.~Rota, L.~H.~Harper, Matching theory, an introduction, in
+\emph{Advances in Probability} 1 (1971). E.~Kushilevitz, N.~Nisan, \emph{Communication Complexity}, CUP 1997 (fooling sets, rank). ASQ report
+\nolinkurl{research/agents/short-query-compiler/2026-12-05_0540Z_ALGEBRAIC_SPAN_QUERY.md} (\texttt{dc97e16f3e}).
+
+\end{document}
