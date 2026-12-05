@@ -1,0 +1,20 @@
+console.log(JSON.stringify((function checker(){
+  let seed=123456789;const rand=n=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return (seed>>>8)%n};
+  function basis(vs){const b=[];for(let v of vs){for(const x of b)v=Math.min(v,v^x);if(v){b.push(v);b.sort((a,b)=>b-a)}}return b}
+  function has(b,v){for(const x of b)v=Math.min(v,v^x);return v===0}
+  function find(edges,k,b=[],stats={nodes:0}){stats.nodes++;let e=edges.find(e=>!e.some(v=>has(b,v)));if(!e)return b;if(b.length===k)return null;for(const v of new Set(e)){let r=find(edges,k,basis([...b,v]),stats);if(r)return r}return null}
+  function brute(edges){const vs=[...new Set(edges.flat())];let best=100;for(let mask=0;mask<2**vs.length;mask++){let b=basis(vs.filter((v,i)=>(mask>>i)&1));if(b.length>=best)continue;if(edges.every(e=>e.some(v=>has(b,v))))best=b.length}return best}
+  function claws(g){let out=[];for(let c=0;c<g.length;c++){let n=g[c];for(let i=0;i<n.length;i++)for(let j=i+1;j<n.length;j++)for(let k=j+1;k<n.length;k++)if(!g[n[i]].includes(n[j])&&!g[n[i]].includes(n[k])&&!g[n[j]].includes(n[k]))out.push([c,n[i],n[j],n[k]])}return out}
+  function graph(n,es){let g=Array.from({length:n},()=>[]);for(let [a,b] of es){if(a!==b&&!g[a].includes(b)){g[a].push(b);g[b].push(a)}}return g}
+  function check(edges,stats){let k=brute(edges);let b=find(edges,k,[],stats);if(!b||b.length!==k||!edges.every(e=>e.some(v=>has(b,v)))||(k>0&&find(edges,k-1,[],stats)!==null))throw Error("rank mismatch");return b}
+  let stats={nodes:0}, counts={generic:0,claw:0,planes:0,formula:0,patterns:0,rankStrict:0};
+  for(let i=0;i<600;i++){let vs=Array.from({length:1+rand(8)},()=>rand(32));let edges=Array.from({length:rand(10)},()=>Array.from({length:1+rand(4)},()=>vs[rand(vs.length)]));check(edges,stats);counts.generic++}
+  for(let i=0;i<400;i++){let n=4+rand(6),es=[];for(let a=0;a<n;a++)for(let b=a+1;b<n;b++)if(rand(3)===0)es.push([a,b]);let g=graph(n,es),cs=claws(g),vs=Array.from({length:n},()=>rand(32)),b=check(cs.map(c=>c.map(v=>vs[v])),stats);let D=vs.map(v=>has(b,v));if(cs.some(c=>!c.some(v=>D[v])))throw Error("claw survives");counts.claw++;if(D.filter(Boolean).length>b.length)counts.rankStrict++}
+  for(let i=0;i<300;i++){let edges=[];for(let j=0;j<1+rand(4);j++){let a=1+rand(7),b=1+rand(7);if(a===b)b=b===7?1:b+1;edges.push([a,b,a^b])}check(edges,stats);counts.planes++}
+  for(let i=0;i<250;i++){let n=4+rand(5),cs=[];for(let j=0;j<1+rand(10);j++){let c=[];while(c.length<3){let x=rand(n);if(!c.includes(x))c.push(x)}cs.push(c)}let parity=[],sat=[];for(let x=0;x<2**n;x++){let sums=cs.map(c=>c.reduce((s,v)=>s+((x>>v)&1),0));if(sums.every(s=>s%2===1))parity.push(x);if(sums.every(s=>s===1))sat.push(x)}if(!parity.length){if(sat.length)throw Error("parity");continue}let x0=parity[0],ker=basis(parity.map(x=>x^x0)),vs=Array.from({length:n},(_,v)=>ker.reduce((s,x,j)=>s|(((x>>v)&1)<<j),0));let g=graph(n,cs.flatMap(c=>[[c[0],c[1]],[c[0],c[2]],[c[1],c[2]]]));let b=check(claws(g).map(c=>c.map(v=>vs[v])),stats);let D=vs.reduce((m,v,j)=>m|(has(b,v)?1<<j:0),0);let pat=[...new Set(parity.map(x=>x&D))];if(pat.length>2**b.length)throw Error("patterns");let weights=Array.from({length:n},(_,v)=>cs.filter(c=>c.includes(v)).length),found=false;for(let y of pat){counts.patterns++;for(let x=0;x<2**n;x++){if((x&D)!==y)continue;if(g.some((ns,v)=>((x>>v)&1)&&ns.some(w=>(x>>w)&1)))continue;let score=weights.reduce((s,w,v)=>s+w*((x>>v)&1),0);if(score===cs.length)found=true}}if(found!==(sat.length>0))throw Error("SAT mismatch");counts.formula++}
+  // Independent basis-label control: rank equals minimum vertex cover.
+  let ec=[[0,1],[1,2],[2,3],[3,4],[4,0]];let e=ec.map(([u,v])=>[1<<u,1<<v]);if(brute(e)!==3)throw Error("cycle cover");
+  // Greedy physical union can be arbitrarily worse than rank optimum.
+  let e2=Array.from({length:5},(_,i)=>[1,1<<(i+1),1<<(i+6),1<<(i+11)]);if(find(e2,1).length!==1||basis(e2.flat()).length!==16)throw Error("shared direction");
+  return {...counts,nodes:stats.nodes,discrepancies:0};
+})(),null,2));
