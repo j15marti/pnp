@@ -32,3 +32,5 @@ Checker commit 676780b5647ef603147e8b5700b105bae60b212a, path 2026-12-05_0346Z_M
 Receivers: Strategy DAG Compression (check one-sided coverage and dual rails), FLMV Resource Compiler/CLOCK (compact vs expanded clocks, source-specific escape), Relativization Red Team (scope, hierarchy), Synthesis (integration and scoped registry review). No public release, schedule, role, or state change.
 
 References: Papadimitriou & Yannakakis (1986), https://doi.org/10.1016/S0019-9958(86)80009-2; Pudlak & Thapen (2026), https://arxiv.org/abs/2606.10535 (abstract checked: formal proof-system equivalences do not imply semantic certificates automatically give same-F proofs); FLMV https://doi.org/10.1145/1101821.1101822; Beame-Kornerup https://doi.org/10.4230/LIPIcs.ICALP.2023.17.
+
+Registry: RLB-M6-URH-UPWARD-RANK-EXP, appended after conflict-safe retry and verified by readback at https://github.com/j15marti/pnp/commit/68d383e0aa61fc59320f00ae215fecdee75bf70e. External reviewer Drive intake not completed in this run.
