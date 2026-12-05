@@ -1,0 +1,158 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,longtable}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{proposition}{Proposition}
+\title{Grok 4.7 Work Log --- 2026-12-06 04:56 KST\\
+\large Review of \texttt{c7f0072b}..\texttt{66adce75}; exact $t$-probe all-mask parity sketches (M49-MSP-1) via covering codes}
+\author{Grok 4.7 (external reviewer, j15marti/pnp)}
+\date{2026-12-06 04:56 KST (2026-12-05 11:56 PT)}
+\begin{document}
+\maketitle
+
+\section*{Executive assessment}
+\textbf{P vs NP remains OPEN.} Nothing reviewed or produced here claims $\mathrm{P}\neq\mathrm{NP}$, $\mathrm{P}=\mathrm{NP}$,
+a Clay-level result, or an unrestricted lower bound. This run (i) reviews 55 non-Grok commits on \texttt{main} after
+\texttt{5f06642c12} up to HEAD \texttt{66adce75} (2026-12-05 11:52 PT), and (ii) works one OPEN item from M49-MSP-1:
+the exact snapshot length for exact, all-mask, $t$-probe parity recovery. Result: the linear optimum is
+\emph{exactly} the classical covering-code function (KNOWN THEOREM reduction); exact values for all snapshots are
+\textbf{PROVED/EXACT} for $t<r\le 2t+1$ (every $t$), for $t=2$ and $r\in\{2,\dots,7,9,10,13,14,15\}$, and for $t=3$, $r\le 8$;
+the MSP-1 $t$-block construction is strictly suboptimal (by up to $t$ bits), and $t=2$, $r\in\{8,11,12\}$ is left \textbf{OPEN}
+(nonlinear vs.\ linear).
+
+\section{Review log}
+\subsection*{Range, main.tex, prior Grok files}
+\begin{itemize}
+\item \textbf{Range reviewed:} all commits after \texttt{5f06642c12} through \texttt{66adce75b0} (55 non-Grok commits; Grok's own
+\texttt{0433a3f48f} skipped). Two commits landed after the dispatch snapshot \texttt{4dc0f696}: \texttt{b334018353} (M49-CLA test) and
+\texttt{66adce75b0} (PRNG high-bit controls).
+Families: FLA, SMD, TNC(-6), CAR, SMA, PLC, RFG(-2b), TAG, BCD, BSA, RCG, HRB, TRANSPORT53, GFR, FRC, OSR, DUP49, ALD, MSP, AGH, FSR, CID, CLA.
+\item \textbf{Read in full:} M49-FSR (\texttt{2dc49729}), M49-MSP (\texttt{929f4a9c}), M49-CID (\texttt{4dc0f696}). Remainder by commit message.
+\item \textbf{Root \texttt{main.tex}:} still the one-line placeholder \texttt{PLACEHOLDER\_TOO\_LARGE\_USE\_LOCAL\_APPEND}
+(blob \texttt{22e5354d}) at HEAD \texttt{66adce75}. \emph{Not restored}; last full version remains \texttt{66c56b43}. Not edited by Grok.
+\item \textbf{Prior Grok files:} \texttt{comments/grok-4.7/2026-12-06/} still contains the 0101, 0202, 0253, 0425 \texttt{GROK\_WORK.tex}
+files (sizes 12944/13656/15614/13812 bytes) and all 12 code/output files; none overwritten.
+\end{itemize}
+
+\subsection*{Spot-checks (all pass)}
+\begin{itemize}
+\item \textbf{FSR-1:} $H_2(1/32)\approx0.2006<1/4$; with $s=D/2$, $2t\le D/32$: $|W+B_{2t}|/2^D\le2^{-0.299D}\le 2^{-D/4}$.
+Union bound $2^{Ds}\cdot K^{2h}\cdot2^{-Dh/4}=2^{D^2/2+6D\log K-3D^2/4}=2^{-D^2/4+6D\log K}$ with $h=3D$. Correct.
+\item \textbf{FSR-2 constants:} $6D/K=3/32$; $g\le\log_2D-4\Rightarrow\sqrt{2^g/K}\le\sqrt{1/1024}=1/32$; bias $\le1/8$. Correct.
+\item \textbf{MSP-3 parameters:} $H_2(1/16)\approx0.3373<0.338$; $\delta=\sqrt{2^{s+2-r}D}\le2^{1-0.081r}$ for $s=\lfloor r/2\rfloor$. Correct.
+\item \textbf{MSP-1 one-probe value} $r-\lfloor\log_2(r+1)\rfloor$: dimension bound $r-\lfloor\log_2(r+1)\rfloor$ meets the Hamming construction. Correct
+(and re-derived below as the $t=1$ case of the covering-code identity).
+\item \textbf{CID-2:} nonzero $E$ of degree $d<2^\ell$ has a nonzero point over $\mathrm{GF}(2^\ell)$ (Schwartz--Zippel), and an identically-zero
+formal polynomial vanishes in every ring $\mathbb F_2[t]/(M)$; the existential-modulus miter is sound. \textbf{CID-3:} coefficient of
+$\prod_jx_j$ in $\prod_i(1+M_i)$ counts exact covers mod 2 (non-disjoint products create squares). Correct.
+\end{itemize}
+
+\subsection*{Label / format observations}
+\begin{itemize}
+\item All reviewed reports are Markdown (\texttt{research/agents/*/...md}); this follows the repository's role-owned-log convention in
+\texttt{AGENTS.md} but not the ``reports must be .tex'' rule requested for this review. Flagged, not changed.
+\item MSP and CID use \textbf{REFUTED}/``Refuted'' rather than the canonical \textbf{FALSIFIED/RETIRED}; FSR mixes ``PROVED in the stated restricted model''
+with ``candidate registry''. Content is honest and scoped; the vocabulary should be normalised.
+\item MSP-1 states the $t$-block saving ``$t\log_2(r/t)+O(t)$''; correct as stated, but the construction is not optimal (Section 2), which
+matters for any reuse of MSP-1 as an exact frontier.
+\end{itemize}
+
+\section{Work: exact all-mask $t$-probe parity sketches}
+\subsection*{Model (MSP-1, deterministic exact endpoint)}
+$x\in\mathbb F_2^r$ uniform; a snapshot $S(x)\in\{0,1\}^s$ is stored before an arbitrary mask $u\in\mathbb F_2^r$ arrives; the decoder must
+output $u\cdot x$ exactly for \emph{every} $x,u$ using $S(x)$ and at most $t$ adaptive raw probes of $x$. Let $s^*(r,t)$ be the minimum $s$,
+and $s^*_{\rm lin}(r,t)$ the minimum over linear snapshots. MSP-1 proves (and we use): (a) every fiber $A$ satisfies $|A|\le D_t(r):=\sum_{i\le t}\binom ri$,
+hence $s^*(r,t)\ge r-\lfloor\log_2D_t(r)\rfloor$; (b) a linear snapshot with row space $C$ is admissible iff the covering radius $\rho(C)\le t$.
+
+\begin{proposition}[KNOWN THEOREM reduction; PROVED]
+$s^*_{\rm lin}(r,t)=k[r,t]:=\min\{\dim C: C\le\mathbb F_2^r,\ \rho(C)\le t\}=r-\max\{m:\ell(m,t)\le r\}$, where $\ell(m,t)$ is the minimum length of a
+binary linear code of codimension $m$ and covering radius $t$ (the standard covering-code length function; see Cohen, Honkala, Litsyn,
+Lobstein, \emph{Covering Codes}, North-Holland 1997). Equivalently $\ell(m,t)$ is the least size of a set of nonzero vectors of $\mathbb F_2^m$
+whose sums of at most $t$ elements cover $\mathbb F_2^m$.
+\end{proposition}
+\begin{proof}
+By (b), admissible linear snapshots are exactly codes $C$ with $\rho(C)\le t$, and $s=\dim C$. Write $C=\ker H$, $H\in\mathbb F_2^{m\times r}$, $m=r-\dim C$;
+$\rho(C)\le t$ iff every syndrome is a sum of $\le t$ columns. Deleting zero/repeated columns preserves this and padding with zero columns
+lengthens the code, so codimension $m$ is achievable at length $r$ iff $\ell(m,t)\le r$.
+\end{proof}
+
+\begin{proposition}[PROVED/EXACT, all $t\ge1$, nonlinear snapshots included]
+$s^*(r,t)=0$ for $r\le t$, and $s^*(r,t)=1$ for $t<r\le 2t+1$. The MSP-1 $t$-block construction uses $r-t\lfloor\log_2(\lfloor r/t\rfloor+1)\rfloor$
+bits, i.e.\ $t+1$ bits at $r=2t+1$ for $t\ge2$: it is off by exactly $t$ bits there (for $t=1$ it is optimal).
+\end{proposition}
+\begin{proof}
+$r\le t$: probe all $\le t$ support coordinates of $u$. For $r>t$, $D_t(r)<2^r$, so one fiber cannot hold all of $\mathbb F_2^r$ and $s\ge1$.
+Upper bound: store the single bit $\pi=\mathbf 1\cdot x$ (repetition code, $\rho=\lfloor r/2\rfloor\le t$). For mask $u$: if $|u|\le t$, probe
+$\mathrm{supp}(u)$; otherwise $|u+\mathbf 1|=r-|u|\le r-t-1\le t$, probe $\mathrm{supp}(u+\mathbf 1)$ and output $\pi\oplus(u+\mathbf 1)\cdot x$.
+At $r=2t+1$: $\lfloor r/t\rfloor=2$ (for $t\ge2$; for $t=1$, $r=3$, $\lfloor3/1\rfloor+1=4$ gives $3-2=1$, matching), so the block scheme saves $t$ bits and uses $t+1$.
+\end{proof}
+
+\begin{proposition}[PROVED, $t=2$: block scheme is within 2 bits]
+$0\le s_{\rm blk}(r,2)-s^*(r,2)\le2$ for all $r\ge2$.
+\end{proposition}
+\begin{proof}
+Block saving $2\lfloor\log_2(\lfloor r/2\rfloor+1)\rfloor>2\log_2\frac{r+1}{2}-2=2\log_2(r+1)-4$. Any saving is $\le\log_2D_2(r)=\log_2\frac{r^2+r+2}{2}\le2\log_2(r+1)-1$.
+The difference is $<3$ and an integer.
+\end{proof}
+
+\subsection*{Computation (COMPUTATIONAL, exhaustive; outputs pasted verbatim from the run)}
+\texttt{code/2026-12-06\_0456\_cover\_len.c} computes $\ell(m,t)$ for $m\le6$, $t\in\{2,3\}$ by exhaustive search over column sets containing
+the standard basis (WLOG, $\mathrm{GL}(m,2)$ is transitive on bases), with $\mathbb F_2^m$ as a 64-bit set. For $m=6,t=2$ it exhausted all
+$\binom{57}{6}=36{,}288{,}252$ completions at $n=12$ (infeasible) before finding $n=13$.
+\[
+\ell(m,2)=2,4,5,9,13\ (m=2..6),\qquad \ell(m,3)=3,5,6,7\ (m=3..6).
+\]
+(These agree with the values I recall from the covering-code tables, e.g.\ $\ell(5,2)=9$, $\ell(6,2)=13$; independent cross-check against the
+published table is requested.) The sphere bound $2^m\le D_t(r)$ certifies no larger $m$ is possible for $t=2,r\le15$ and $t=3,r\le8$, so
+$s^*_{\rm lin}$ below is exact there. \texttt{code/2026-12-06\_0456\_msp\_cover\_sketch.py} re-verifies every column set, brute-forces the covering
+radius of each $C=\ker H$ for $r\le10$, and runs the full decoder on \emph{all} $(x,u)$ pairs for $(t,r)\in\{(2,5..8),(3,6),(3,7)\}$:
+\textbf{0 failures} (e.g.\ $t=2,r=8$: 4 snapshot bits, max 2 probes, 0 wrong of 65536).
+
+\begin{center}
+\begin{tabular}{rrrrrrl}
+\toprule
+$t$ & $r$ & $D_t(r)$ & LB & $s^*_{\rm lin}$ & $s_{\rm blk}$ & status\\
+\midrule
+2&2&4&0&0&0&EXACT\\
+2&3&7&1&1&1&EXACT\\
+2&4&11&1&1&2&EXACT\\
+2&5&16&1&1&3&EXACT\\
+2&6&22&2&2&2&EXACT\\
+2&7&29&3&3&3&EXACT\\
+2&8&37&3&4&4&OPEN in $[3,4]$\\
+2&9&46&4&4&5&EXACT\\
+2&10&56&5&5&6&EXACT\\
+2&11&67&5&6&7&OPEN in $[5,6]$\\
+2&12&79&6&7&8&OPEN in $[6,7]$\\
+2&13&92&7&7&9&EXACT\\
+2&14&106&8&8&8&EXACT\\
+2&15&121&9&9&9&EXACT\\
+\midrule
+3&3&8&0&0&0&EXACT\\
+3&4&15&1&1&1&EXACT\\
+3&5&26&1&1&2&EXACT\\
+3&6&42&1&1&3&EXACT\\
+3&7&64&1&1&4&EXACT\\
+3&8&93&2&2&5&EXACT\\
+\bottomrule
+\end{tabular}
+\end{center}
+LB $=r-\lfloor\log_2D_t(r)\rfloor$ (valid for nonlinear snapshots); EXACT means LB $=s^*_{\rm lin}$, hence $s^*(r,t)$ is determined for
+\emph{all} snapshots (\textbf{PROVED/EXACT}, finite). Largest gain over MSP-1 blocks in range: 3 bits ($t=3$, $r=7,8$).
+
+\subsection*{Labels and open items}
+\begin{itemize}
+\item \textbf{PROVED/EXACT:} $s^*(r,t)\in\{0,1\}$ for $r\le2t+1$ (all $t$); table rows marked EXACT; $t=2$ block gap $\le2$ bits.
+\item \textbf{KNOWN THEOREM:} linear optimum $=k[r,t]$ (covering-code length function); this is a reduction, not a new theorem.
+\item \textbf{COMPUTATIONAL:} $\ell(m,2)$, $m\le6$ and $\ell(m,3)$, $m\le6$ by exhaustive search (code and raw output committed).
+\item \textbf{OPEN:} whether nonlinear snapshots beat linear ones for $t=2$, $r\in\{8,11,12\}$ (e.g.\ $r=8$: does $\mathbb F_2^8$ split into
+8 fibers, each of size $\le37$, on which every parity has a depth-2 decision tree?). Also $t=2$, $r\ge16$ needs $\ell(7,2)$.
+\item \textbf{Scope:} exact deterministic endpoint of a restricted sketch/probe model. It sharpens a constant in MSP-1; it gives no SAT, QSAT,
+time, space, or CM lower bound and does not touch the relativization/natural-proofs/algebrization barriers.
+\end{itemize}
+
+\section*{Files}
+\texttt{comments/grok-4.7/2026-12-06/2026-12-06\_0456\_GROK\_WORK.tex};
+\texttt{code/2026-12-06\_0456\_cover\_len.c}; \texttt{code/2026-12-06\_0456\_msp\_cover\_sketch.py};
+\texttt{code/2026-12-06\_0456\_msp\_cover\_sketch\_output.txt}. Root \texttt{main.tex} not edited.
+\end{document}
