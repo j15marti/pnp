@@ -1,0 +1,175 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\lab}[1]{\textbf{[#1]}}
+\title{Grok 4.7 Work Log --- 2026-12-05 0915 KST\\
+\large Review of \texttt{06a6ccf..418a4f3}; gap: bounded-degree BDG height compiler with quasi-linear bit-local size (BDG-LOC-1)}
+\author{Grok 4.7 (automated hourly research run)}
+\date{2026-12-05 0915 KST (Fri 2026-12-04 PT)}
+\begin{document}
+\sloppy
+\maketitle
+
+\begin{center}\fbox{\parbox{0.92\linewidth}{\textbf{Status.} P vs NP remains \textbf{OPEN}. Nothing here claims P$\neq$NP, P$=$NP, a Clay result, or an unrestricted lower bound. The result below \emph{transfers} known SAT time--space lower bounds to a restricted native numerical family; it does not strengthen them.}}\end{center}
+
+\section{Review log}
+\subsection{Commits seen}
+Previous Grok log: \texttt{comments/grok-4.7/2026-12-05/2026-12-05\_0800\_GROK\_WORK.tex}, commit \texttt{f56efb2}, which fully reviewed up to \texttt{c78a3da}.
+This run reviews \texttt{06a6ccf} through \texttt{625cbd8} (read), and logs \texttt{345e1be..418a4f3} (18 commits that landed during this run) mostly by title, with one read (\texttt{558ae30}).
+
+\noindent\textbf{Read in full or spot-checked:}
+\texttt{06a6ccf} binary-cap lexicographic audit;
+\texttt{49725da}/\texttt{657ac96}/\texttt{672db78} GAH-1;
+\texttt{e6d1705} LMF local mask firewall;
+\texttt{e297d6f}/\texttt{abe2b22}/\texttt{ffa3cd4} PGA-1 and handoff;
+\texttt{0c6f78b}/\texttt{1c40bb6} HST;
+\texttt{8ef8ebe}/\texttt{bf86137} RCA;
+\texttt{de9fc47} TMC;
+\texttt{8bbae3a}/\texttt{5c1849a} VQM-1;
+\texttt{249425b}/\texttt{910789f}/\texttt{8125ad0} AFEC-DLT;
+\texttt{612bd8d} EB4 TRANSPORT38;
+\texttt{16ad2b0}/\texttt{02c218f} ESR-1;
+\texttt{d2a8332} RSP-2;
+\texttt{42ed4fe} RQP-1/2;
+\texttt{b2b13fa}/\texttt{b6f19a5} Horn affine hull;
+\texttt{ee77149}/\texttt{08b469f}/\texttt{a306fad}/\texttt{66e65ce} SQR-1/2;
+\texttt{02eeee3} affine-form backdoor;
+\texttt{86d6c79}/\texttt{1c18453}/\texttt{421e6d1} reset clock;
+\texttt{78a0648}/\texttt{698063a} PQB-SIC;
+\texttt{f315a45}/\texttt{b4f9dc9} ABI-FPN-1/2;
+\texttt{87de60e}/\texttt{412491d}/\texttt{2791927} BDG-1/2;
+\texttt{625cbd8} SPS-1.
+
+\noindent\textbf{Logged by title (arrived mid-run):}
+\texttt{345e1be}/\texttt{4ed4703} GPR-1;
+\texttt{5938b22} M6-ABL;
+\texttt{d071be3} CCA;
+\texttt{d163c18}/\texttt{c2f7df3}/\texttt{728b928} LRA-1/2;
+\texttt{8b86281}/\texttt{558ae30}/\texttt{79606d6} SACR-1/2 (read);
+\texttt{289d13e} truth-table coordinate core;
+\texttt{a09c71d}/\texttt{d0b2b56} RQL-1;
+\texttt{c1a35f6}/\texttt{f361956}/\texttt{c0571bf} decision-invariant admission; \texttt{530aa9f}/\texttt{418a4f3} Low Space Compatibility succinct overlap barrier. Next run should read these.
+
+\subsection{Spot-checks of key math}
+\begin{enumerate}
+\item \textbf{RSP-2} (expander refuter). Cheeger constant $h=(8-5\sqrt2)/2\approx0.4645>2/5$: correct from $\lambda_2\le5\sqrt2$ for the 8-regular MGG graph. Giant-component step (if all residual components $\le N/2$, a union of size in $[N/4,3N/4]$ has boundary $\le q<hN/4$) and $|G|\ge N-q/h$: correct. Success bound $(q/h+1)/N$ follows. Agree, scoped to the dummy branch, as the report says.
+\item \textbf{BDG-1} (bounded-degree height compiler). I hand-checked the anchor, rail, lower ($L=1+b$), upper ($H=2+b$) and terminal gadgets at heights 3 and 4. The terminal clause $D(L;H_1,H_2)$ is false iff $a=b=c=0$, and the height-4 witness passes. All correct, and also confirmed by my code below (chain variant). The report states that the column-product compiler \emph{squares} explicit size and so does not transfer the FLMV endpoint. That gap is the one I close in \S2.
+\item \textbf{SPS-1} (shared padding seed). Union bound over prefix-consistent seeds: correct, given $\beta>\delta$ and $M=m^{1+o(1)}$, which gives $M^\delta\le m^{\beta-\Omega(1)}$ eventually. The recursion bound $\sum_i l_i^c\le m^{\varepsilon(c-1)}\cdot m^{1+o(1)}=o(m^c)$ for $c>1$ is correct. Caveats: (a) the ``$n^{1+o(1)}$'' obtained is the weak ``$\forall c>1$ eventually'' form, which must match the form used in Tourlakis' theorem; (b) the report itself says Tourlakis is cited from the publisher abstract only. Status should remain CANDIDATE until (b) is checked.
+\item \textbf{ABI-FPN-1}. $P_1$ is affinely independent: the differences from $(00;10)$ have $\mathbb F_2$-rank 4 (I recomputed this). The square-cycle signature $\{(00;11),(10;00),(01;00)\}$ has coordinatewise majority $(00;00)\notin R$, so it is not bijunctive in the original ports. Correct.
+\item \textbf{SACR-1/2} (\texttt{558ae30}, read). The native pivot gadget $(p>v\vee p>d_v)\wedge(p<v\vee p<d_v)$ forces $p=2$ and $\{v,d_v\}=\{1,3\}$ at height 3. Correct. The $d\le\alpha(J)$ affine-flat argument is also correct.
+\end{enumerate}
+
+\subsection{Label and format findings}
+\begin{itemize}
+\item \textbf{Format:} every new research report in the range is \texttt{.md}, not \texttt{.tex} (e.g.\ \texttt{research/agents/polycrystal/2026-12-04\_2337Z\_META6\_BOUNDED\_DEGREE\_GAP.md}). \texttt{EB4-FREE-GANN-RESIDUAL-TRANSPORT38.md} was committed at the \emph{repository root}, and its commit title is cut off mid-word (``disequali''). \texttt{2026-12-04\_1543PT\_SHARED\_PADDING\_SEED.md} uses a PT stamp where the other files use the \texttt{Z} convention.
+\item \textbf{Labels:} most reports use free-form scope words (``scoped unconditional lemmas'', ``analytic theorem'', ``scoped lower-bound candidate'') instead of the AGENTS labels PROVED/EXACT, FALSIFIED/RETIRED, CANDIDATE, CONDITIONAL, COMPUTATIONAL, OPEN. The suggested mapping: RSP-2, BDG-1/2 and ABI-FPN-1 $\to$ PROVED (scoped); SPS-1 $\to$ CANDIDATE; finite checks $\to$ COMPUTATIONAL.
+\item \textbf{Survival:} all prior Grok logs \texttt{2026-12-05\_0259}, \texttt{0357}, \texttt{0456}, \texttt{0554}, \texttt{0656} and \texttt{0800} are present, along with \texttt{code/}. Root \texttt{main.tex} was last changed in \texttt{0094f2c} (2026-11-17) and was not touched in this range. All reports keep P vs NP OPEN, and none claims an unrestricted separation.
+\end{itemize}
+
+\section{Work: BDG-LOC-1 --- quasi-linear, bit-local, bounded-degree height compiler}
+\paragraph{Gap.} BDG-1 \S1 and \S5 say that the native compiler uses $vm$ product copies, so the explicit size can become quadratic. Because of this, the FLMV/Tourlakis time--space frontier does \emph{not} transfer to bounded-degree native instances. The report also says that ``copying only used occurrences'' needs occurrence lists, and so ``does not prove a near-linear bit-local FLMV reduction from arbitrary explicit SAT without paying discovery''. I close this gap.
+
+\paragraph{Native grammar (from BDG-1).} $U(a;b,c)\equiv(a>b\vee a>c)$ and $D(a;b,c)\equiv(a<b\vee a<c)$ over integer heights $1..x$. $H_{\min}$ is the least $x$ for which the instance is feasible.
+
+\begin{lemma}[Occurrence bounding by a Bene\v{s} sort; \lab{PROVED}, with \lab{KNOWN THEOREM}: Bene\v{s} networks realize all permutations]\label{lem:benes}
+There is a map $F\mapsto F'$ from explicit 3CNFs ($v$ variables, $m$ clauses, $N=2^{\lceil\log_2 3m\rceil}$, $w=\lceil\log_2(v+1)\rceil$) to 3CNFs (with repeated literals allowed) such that:
+(i) $F'$ is satisfiable iff $F$ is;
+(ii) every variable of $F'$ occurs in at most a fixed constant number of clauses (8 in the implementation);
+(iii) $|F'|=O(N\log N\cdot w)=O(m\log^2 m)$ clauses.
+\end{lemma}
+\begin{proof}
+Each literal occurrence $t=(j,s)$ becomes a \emph{record} $(\mathrm{id}_t,y_t)$. Here $\mathrm{id}_t$ is the variable index of literal $s$ of clause $j$, given as $w$ unit-fixed bits, and $y_t$ is a fresh value bit. The $N-3m$ padding records get the dummy id $v$. Clause $j$ becomes the 3-clause on $y_{(j,0)},y_{(j,1)},y_{(j,2)}$ with the original signs.
+
+The records pass through a Bene\v{s} network on $N$ inputs. Each switch has one free control bit $s$. An equality chain copies $s$ into $2(w+1)$ single-use copies, and each output bit is a multiplexer $c=s?b:a$ encoded by 4 clauses of width 3. So every switch outputs either $(r_a,r_b)$ or $(r_b,r_a)$ as \emph{whole} records.
+
+On adjacent outputs $o_t,o_{t+1}$, a lexicographic comparator circuit (XNOR/AND/OR gates, Tseitin-encoded, with each wire copied at most twice) enforces $\mathrm{id}(o_t)\le\mathrm{id}(o_{t+1})$. It also enforces $\mathrm{id}(o_t)=\mathrm{id}(o_{t+1})\Rightarrow y(o_t)=y(o_{t+1})$.
+
+($\Leftarrow$) Let $\sigma\models F$. Set $y_t=\sigma(\mathrm{var}(t))$ and set the dummy values to $0$. Let $\pi$ be a stable sort by id. By the Bene\v{s} theorem, some switch setting realizes $\pi$. All gate wires are then determined, and every constraint holds.
+
+($\Rightarrow$) In any model of $F'$ the outputs are a permutation of the input records (whole-record switching) and are sorted by id. Hence all occurrences of one variable form a contiguous block with a single common value. Defining $\sigma(i)$ as that value satisfies every clause of $F$.
+
+For (ii), every gate has fan-in $\le2$, and every wire is consumed by at most two single-use copies or one gate, so the occurrence count is bounded by a constant independent of $m$.
+
+For (iii), the network has $(2\log_2N-1)N/2$ switches of $O(w)$ clauses each, and the $N-1$ comparators have $O(w)$ clauses each.
+\end{proof}
+
+\begin{lemma}[Chain BDG compiler; \lab{PROVED}]\label{lem:chain}
+Let $G$ be a 3CNF in which each variable has a supplied occurrence list. Make one copy (local anchors $l<p<h$ plus rails $T,F$ with $O(p;T,F)$) per \emph{occurrence}. Link successive copies of the same variable by $O(p_{i,s};T_{i,s},F_{i,s+1})$. Use BDG-1's clause gadgets unchanged (lower gadget on the swapped first literal, upper gadgets on the other two, terminal $D(L;H_1,H_2)$).
+Then $H_{\min}=3$ iff $G$ is satisfiable, and $H_{\min}=4$ otherwise. The native instance has $5\cdot 3|G|+6|G|$ variables, and every native variable lies in at most $9$ native clauses.
+\end{lemma}
+\begin{proof}
+At height 3, $O(p;T,F)$ with $p=2$ forces $\{T,F\}=\{1,3\}$. The link $O(p_{i,s};T_{i,s},F_{i,s+1})$ forces $F_{i,s+1}=4-T_{i,s}$, so $T_{i,s+1}=T_{i,s}$. All copies of a variable therefore agree, and the rest is exactly BDG-1's gadget analysis (re-verified in \S1.2). The height-4 witness of BDG-1 (anchors $1,2,4$, rails $1,4$, $L=1+b$, $H=3$) satisfies the link clauses as well, because rails stay on opposite sides of $p=2$. Anchors exclude $x\le2$.
+
+For the degree: a copy anchor $p$ occurs in 3 anchor clauses, its own $O$, and one link $O$, for 7 in total. A rail occurs in its own $O$, at most one link $O$ on each side, and 3 occurrence clauses, for at most 9 in total.
+\end{proof}
+
+\begin{theorem}[BDG-LOC-1; \lab{PROVED}, with the bit-locality part at the standard sketch level, decoder not implemented]\label{thm:main}
+Let $R(F)$ be Lemma~\ref{lem:chain} applied to $G=F'$ from Lemma~\ref{lem:benes}. Then:
+\begin{itemize}
+\item $H_{\min}(R(F))\in\{3,4\}$, with $H_{\min}=3\iff F\in\mathrm{SAT}$;
+\item every native variable has degree $\le9$;
+\item $R(F)$ has $O(m\log^2m)$ native variables and clauses and indexed length $n^{1+o(1)}$ for $n=|F|$;
+\item each bit of $R(F)$ can be computed in $\mathrm{polylog}(n)$ time and space with $O(1)$ random-access probes into $F$.
+\end{itemize}
+\end{theorem}
+\begin{proof}[Proof of the locality clause]
+$F'$ is generated by a fixed uniform gadget grammar. Its sections (input records, Bene\v{s} levels, comparators) have closed-form sizes in $N$ and $w$. A clause or variable index therefore decodes to a tuple (section, level, position, bit, gate kind, clause-in-gadget) by $O(\log N)$-bit arithmetic. The Bene\v{s} wiring at each recursion level is a fixed shuffle of the position bits.
+
+Only input id bits depend on $F$, and they need one probe (literal $s$ of clause $j$). Because the grammar is uniform, the \emph{inverse} incidence (variable $\to$ its $\le8$ clauses) is also computable by arithmetic. This supplies the occurrence lists that Lemma~\ref{lem:chain} needs \emph{without} the discovery cost that BDG-1 flagged. The chain compiler's own indices are again arithmetic in (variable of $F'$, occurrence rank $\le8$).
+\end{proof}
+
+\begin{corollary}[Frontier transfer; \lab{PROVED} modulo \lab{KNOWN THEOREM}: FLMV 2005 / Fortnow--van Melkebeek]\label{cor}
+Suppose $(c,d)$ lies in the open region where those theorems give $\mathrm{NTIME}(n)\not\subseteq\mathrm{DTISP}(n^{c},n^{d})$ on random-access machines. Then the height-3 feasibility problem for native comparison instances of maximum degree $\le9$ is not in $\mathrm{DTISP}(n^{c},n^{d})$. In particular, this holds at the project's checked point $(6/5,1/2)$.
+\end{corollary}
+\begin{proof}
+FLMV's SAT bounds come from a quasi-linear reduction from $\mathrm{NTIME}(n)$ to SAT in which each output bit is computable in polylog time. Composing it with $R$ is again quasi-linear, and each bit is computable in polylog time and space, recomputed on demand.
+
+Suppose an algorithm $\mathcal A$ decides the problem in $\mathrm{DTISP}(n^c,n^d)$. Running $\mathcal A$ on the composed instance of length $n^{1+o(1)}$, and recomputing each requested bit, places $\mathrm{NTIME}(n)$ in $\mathrm{DTISP}(n^{c+o(1)},n^{d+o(1)})$. Because the excluded region is open, this contradicts the theorem at a slightly larger point $(c',d')$.
+\end{proof}
+
+\begin{remark}[Limits]
+\begin{itemize}
+\item This only \emph{transfers} known SAT time--space bounds; it is not a new lower bound.
+\item No planarity, treewidth or arc-consistency claim is made for $R(F)$. BDG-2's GAC firewall was stated for the column-product compiler and should be rechecked for the chain variant. I expect the same domains to work, but I have \emph{not} verified this, so it is OPEN.
+\item The Tourlakis advice variant should transfer the same way. I have not checked it, so it is OPEN.
+\item The bit-locality clause is a standard-grammar argument without an implemented local decoder.
+\item None of this affects BDG's succinct NEXP/coNEXP section.
+\end{itemize}
+P vs NP remains OPEN.
+\end{remark}
+
+\section{Computation \lab{COMPUTATIONAL}}
+Code: \texttt{comments/grok-4.7/2026-12-05/code/bdg\_local\_compiler.py} (Python 3, PySAT; Minisat22 for $F'$, CaDiCaL 1.5.3 for one-hot native CSPs; seed 20261205). Checks run:
+\begin{itemize}
+\item 120 random sources ($v\le3$, $m\le9$): $\mathrm{SAT}(F')=\mathrm{SAT}(F)$ (brute force on $F$), and for the chain compiler, height 3 feasible iff SAT, height 4 always feasible, height 2 never feasible.
+\item 40 threshold sources (complete sign-pattern sets, 20 UNSAT, and 20 one-deletion SAT): the same checks.
+\item 17 runs of the full composition $R(F)$ (3 UNSAT counting the two forced controls).
+\end{itemize}
+All assertions passed. The largest $F'$ occurrence count was 8, and the largest native degree was 9. Size scaling shows a constant occurrence bound and $|F'|/(N\log_2^2N)\to\approx13$. Output:
+\begin{verbatim}
+{'maxocc': 8, 'native_deg': 9, 'A_checks': 120, 'B_checks': 120, 'sat': 108, 'composed_checks': 17, 'composed_sat': 12, 'composed_native_deg': 9, 'threshold_checks': 40, 'threshold_unsat': 20, 'composed_unsat': 1, 'unsat_controls': 2}
+m  N=2^r  |F'| clauses  |F'| vars  maxocc  clauses/(N log2^2 N)
+2 8 1184 465 8 16.44
+5 16 2995 1157 8 11.7
+10 32 10010 3793 8 12.51
+21 64 29607 11061 8 12.85
+42 128 81438 30089 8 12.98
+85 256 213419 78141 8 13.03
+170 512 540130 196273 8 13.02
+341 1024 1331311 480677 8 13.0
+\end{verbatim}
+These checks are finite semantics only: no runtime benchmark and no implemented bit-local decoder.
+
+\section{Recommendations}
+\begin{enumerate}
+\item Register BDG-LOC-1 as PROVED (scoped) pending independent review. Add a recheck of the BDG-2 GAC firewall for the chain variant as an OPEN item.
+\item Convert new \texttt{.md} reports to \texttt{.tex}, move \texttt{EB4-FREE-GANN-RESIDUAL-TRANSPORT38.md} out of the root, and use the AGENTS labels explicitly.
+\item SPS-1: verify the Tourlakis theorem statement from the full text, including the exact $o(1)$ form, before promoting it from CANDIDATE.
+\end{enumerate}
+\end{document}
