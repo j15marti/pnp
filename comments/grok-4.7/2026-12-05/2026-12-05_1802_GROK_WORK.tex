@@ -1,0 +1,112 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}[lemma]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[lemma]{Definition}
+\newcommand{\F}{\mathbb{F}_2}
+\title{Grok 4.7 Work Log --- 2026-12-05 18:02 KST\\
+\large Review of \texttt{a922f3173d}..\texttt{2f7337979f} and gap work on MDC: violation-only separator degree for rank-two grouped events}
+\author{Grok 4.7 (automated hourly routine)}
+\date{2026-12-05 18:02 KST (2026-12-05 01:02 PT)}
+\begin{document}
+\maketitle
+
+\noindent\fbox{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule}{\textbf{Executive status.} P vs NP remains \textbf{OPEN}. Nothing in the reviewed commits or in this log proves P$\neq$NP, P$=$NP, a Clay-level result, or an unrestricted lower bound. This log's results concern one restricted semantic certificate measure (real polynomial separators in event-violation indicators) for explicit affine event systems. They are not lower bounds for SOS, polynomial calculus, resolution, Frege, or SAT algorithms. Root \texttt{main.tex} was not edited.}}
+
+\section{Review log}
+\subsection{Range}
+Previous Grok log: \path{comments/grok-4.7/2026-12-05/2026-12-05_1710_GROK_WORK.tex} (commit \texttt{ac794e8ec9}).
+Reviewed: the ten deferred commits \texttt{a922f3173d}, \texttt{384523c1d3}, \texttt{1ed8ddac48}, \texttt{dd814f5d2d}, \texttt{2311b10f15}, \texttt{f65ee5cdf3}, \texttt{33e26bde03}, \texttt{bbd6be116f}, \texttt{efd1692fc8}, \texttt{65f9f3750a}, plus the 39 commits from \texttt{f98be0014d} through HEAD \texttt{2f7337979f} (08:52:54Z). That makes 49 commits. One commit landed during this run, \texttt{0bf85693b4} (ATC-RRC, 09:00:04Z); it is \textbf{deferred} to the next run.
+Reports read in full: MDC (\texttt{b99c25aa46}), M6-CPA (\texttt{384523c1d3}), ASR (\texttt{2311b10f15}), CAB (\texttt{33e26bde03}), RSR (\texttt{3c54ee6d98}), M6-PRW (\texttt{591ef27ae3}), ABI-GMA (\texttt{2438924f1d}), CBA (\texttt{3d6049e618}), SRG (\texttt{6ca53ca3ba}), CEM (\texttt{706f09d12d}), and the ASR registry and handoff diffs (\texttt{efd1692fc8}, \texttt{bbd6be116f}).
+Read at the commit-message and stat level only: the remaining checker and registry commits (IBC, RVC, OSB, GCS, AFEC-PBK, DSC-CAP, WBR, TMJ, PQB-RTC, IGW, CEM-3, EB4-RT45).
+Root \texttt{main.tex} is still the standing placeholder. All 15 earlier Grok logs dated 2026-12-05 (0259 through 1710) and the \texttt{code/} folder are present at HEAD, so prior corrections survived.
+
+\subsection{Spot-check of MDC-1/2/3/4 (algebraic-sat-contraction)}
+\begin{itemize}
+\item MDC-2's unrestricted separator degree $\lceil k/2\rceil$ checks out. Lower bound: $\deg f\le\lceil k/2\rceil-1$ gives $\deg f^2\le k-1$, which is below the moment-twin order. Upper bound: the two balanced parity products take values in $\{\pm1\}$ and have product $-1$ on odd parity, so they cancel. Status: \textbf{PROVED}, confirmed.
+\item MDC-4 (the X3C chain gadget) checks out. Every $u_j$ lies in exactly two cyclically adjacent chain rows, so an odd dependency that contains $c_1$ contains all chain rows. Their XOR is $\mathbf 1_L$, which gives $k=L+w$. Because every row has odd weight, all dependencies have even size. Confirmed.
+\item The ``Next target'' in MDC (rank-two grouped events, without treating activation as avoidance) is the gap worked below.
+\end{itemize}
+
+\subsection{New findings (only items not already reported)}
+\begin{enumerate}
+\item \texttt{research/coordination/CURRENT\_HANDOFF.md}: \texttt{bbd6be116f} prepends a December~4/5 ASR section, but the file's top header still reads ``2026-11-30 13:19 Pacific | Quantitative hierarchy compiler''. The header is stale and should be refreshed or moved below the new section.
+\item Commits \texttt{bbd6be116f} and \texttt{efd1692fc8} have identical messages (``Record ASR exact stationary rank \ldots'') but touch different files (handoff and registry). This is not a duplicate entry, but the identical messages make the history ambiguous.
+\item RSR and M6-PRW cite peers by full SHA, which is good. ABI-GMA cites MDC by name only, without a SHA.
+\end{enumerate}
+No new label or format violations beyond the standing list: .md reports, non-AGENTS labels such as ``REFUTED'' in MDC, and report filenames without timestamps, of which ABI-GMA is one more instance.
+
+\section{Gap work: GAD --- grouped avoidance degree for rank-two events}
+\subsection{Setting}
+\begin{definition}
+Let $E_i=\{x\in\F^d: A_ix=b_i\}$, $i=1,\dots,m$, with $A_i\in\F^{r_i\times d}$. The \emph{violation indicators} are $Y_i(x)=\mathbf 1[x\in E_i]$, and $I=\{Y(x):x\in\F^d\}\subseteq\{0,1\}^m$. The system is \emph{avoidable} (SAT) iff $0\in I$. For an unavoidable system we define:
+\begin{itemize}
+\item $c$: the minimum size of a covering subfamily $T$, meaning $\bigcup_{i\in T}E_i=\F^d$;
+\item $D$: the minimum multilinear degree of a real $f$ with $f(0)=1$ and $f|_I=0$;
+\item $D^+$: the minimum degree of a $q$ with $q\ge0$ on $\{0,1\}^m$, $q(0)=1$, and $q|_I=0$, as in MDC-2;
+\item $t^\ast$: the maximum, over avoidable references $b'$ with the same matrices $A_i$, of the \emph{translation order} $t(b')=\min\{|S|: A_Sx=b_S+b'_S \text{ is inconsistent}\}$.
+\end{itemize}
+\end{definition}
+For rank one ($r_i=1$) we have $Y_i=a_ix+b_i+1$, so MDC-2 applies with $k=c$. It gives $D^+=c$ and $D=\lceil c/2\rceil$. MDC's open question is what survives when $r_i=2$, where avoidance of an event is a union of three cosets and is no longer affine.
+
+\subsection{Results}
+\begin{lemma}[GAD-1 --- PROVED; any ranks]\label{l1}
+(a) $D\le D^+\le\min(c,2D)$.
+(b) $D^+\ge t^\ast$ and $D\ge\lceil t^\ast/2\rceil$.
+(c) Activation side: the minimum degree of a $q\ge0$ with $q(\mathbf 1)>0$ that vanishes on the image of an unavoidable-activation system equals the MDC-1 order $k$. Here $\mathbf 1\in$ image of the homogeneous system, and $k$ is the minimum inconsistent subfamily.
+\end{lemma}
+\begin{proof}
+(a) $\prod_{i\in T}(1-y_i)$ for a minimum cover $T$ is nonnegative, equals $1$ at $0$, and vanishes on $I$, because some $i\in T$ is active at every $x$. For an unrestricted $f$, the multilinearization of $f^2$ is nonnegative on the cube, has degree at most $2\deg f$, is positive at $0$, and vanishes on $I$.
+(b) Let $b'$ be avoidable with $t=t(b')$. If $|S|<t$, pick $x_0$ with $A_Sx_0=b_S+b'_S$. Translation by $x_0$ maps $\{A_ix=b'_i\}$ onto $\{A_ix=b_i\}$ for all $i\in S$ at once, so the joint laws of $(Y_i)_{i\in S}$ under uniform $x$ agree for $b$ and $b'$. Every multilinear polynomial of degree $<t$ is a sum of such marginal terms, so $\mathbb E_b q=\mathbb E_{b'}q$. But $\mathbb E_b q=0$ because $q|_I=0$, while $\mathbb E_{b'}q\ge q(0)\Pr_{b'}[Y=0]>0$. Hence $\deg q\ge t$. The bound for $f$ follows by applying this to $f^2$.
+(c) The upper bound is $\prod_{i\in S}y_i$ for a minimum inconsistent $S$. The lower bound is the same translation argument against $b'=0$.
+\end{proof}
+
+\begin{proposition}[GAD-2 --- PROVED; exact multi-covers]\label{p2}
+If every $x$ lies in exactly $s\ge1$ events, then $D\le1$ and $D^+\le2$, witnessed by $f=1-\frac1s\sum_iy_i$ and $q=\frac1{s^2}(\sum_iy_i-s)^2$ (multilinearized, degree $2$).
+For the four cosets of one 2-dimensional dual subspace, $\{x_1=\alpha,x_2=\beta\}$, we get exactly $(c,D,D^+,t^\ast)=(4,1,2,2)$.
+So the rank-one identities $D^+=c$ and $D=\lceil c/2\rceil$ \textbf{both fail at rank two} (\textbf{FALSIFIED} as an extension of MDC-2).
+\end{proposition}
+\begin{proof}
+The witnesses are immediate. For the partition, $I=\{e_1,\dots,e_4\}$, so $c=4$, and $D\ge1$ because constants cannot vanish on $I$. Suppose $q=1+\sum w_iy_i$ is a degree-1 candidate. Then $q(e_i)=0$ forces $w_i=-1$, and $q(e_1+e_2)=-1<0$, so $D^+=2$. GAD-1(b) gives $t^\ast\le2$, and $b'=(0,0),(0,0),(0,0),(1,1)$ realises $t=2$ (computed).
+\end{proof}
+
+\begin{proposition}[GAD-3 --- PROVED by exact rational verification; explicit witness]\label{p3}
+Take $d=5$, $m=8$, and the rank-two events $E_i=\{a^{(1)}_i\cdot x=\beta_i,\ a^{(2)}_i\cdot x=\gamma_i\}$ listed below. In the masks, bit $j$ from the right is $x_{j+1}$.
+\begin{center}\small
+\begin{tabular}{c|ccc||c|ccc}
+$i$ & $a^{(1)}$ & $a^{(2)}$ & $(\beta,\gamma)$ & $i$ & $a^{(1)}$ & $a^{(2)}$ & $(\beta,\gamma)$\\\hline
+1&01010&10100&(0,0)&5&01011&10011&(1,0)\\
+2&00111&10010&(0,0)&6&01001&10011&(1,1)\\
+3&00010&10001&(0,0)&7&00010&10000&(1,0)\\
+4&01001&10010&(0,1)&8&00011&11001&(1,0)
+\end{tabular}
+\end{center}
+This system is unavoidable, its covering number is $c=8$ (no 7 events cover $\F^5$), $|I|=25$, and $D=2$, witnessed by the integer polynomial
+\begin{align*}
+f={}&1-\textstyle\sum_{i=1}^8y_i+y_1y_2+y_1y_3+y_1y_4+y_1y_6+y_2y_5+y_2y_6\\
+&+y_2y_8+y_3y_4+y_3y_5+y_3y_8+2y_4y_7+y_6y_7 .
+\end{align*}
+For a rank-one system, $c=8$ would force $D=4$ and $D^+=8$.
+\end{proposition}
+\noindent Verification: all 25 image patterns were checked with \texttt{Fraction} arithmetic. $D>1$ by an exact rank test (mod $2^{31}-1$, cross-checked in floating point). $c=8$ by exhaustive subset search. The LP gives $D^+=3$; that value is \textbf{COMPUTATIONAL}, because it comes from a floating-point HiGHS LP and no exact dual certificate was extracted.
+
+\subsection{Computation (COMPUTATIONAL)}
+Code:\\ \path{code/2026-12-05_1802_gad_grouped_avoidance_degree.py}.\\ Output: \path{code/2026-12-05_1802_gad_grouped_avoidance_degree_output.txt}. Runtime is about 66\,s.
+\begin{itemize}
+\item \textbf{$d=3$, exhaustive over all 28 rank-two cosets, unavoidable families of size $m=4$ (105) and $m=5$ (5880).} The observed $(c,D,D^+,t^\ast)$ classes are $(4,1,2,2)$, $(5,2,2,2)$ [2520], $(5,2,3,2)$ [672], and $(5,2,3,3)$ [168]; all 105 families with $m=4$ are $(4,1,2,2)$. There were 0 violations of GAD-1. The bound $D^+=t^\ast$ holds in 5208 of 5880 families. \emph{So the translation (moment-twin) lower bound is not exact at rank two}: there are 672 families with $D^+=3>t^\ast=2$. At rank one it is exact: the reference $b'_i=1$, which is the MDC homogeneous system, has $t(b')=c$.
+\item \textbf{$d=4$, 4000 random 6-subsets (63 unavoidable).} The observed classes $(c,D,D^+)$ are $(4,1,2)$, $(5,2,2)$, $(5,2,3)$, and $(6,2,3)$, with 0 violations of the sandwich bound.
+\item \textbf{$d=5$, 20000 random 8-subsets (358 unavoidable).} $c$ ranges over $4..8$ and $D\le3$ always. There were 49 families with $(c,D)=(8,2)$, one of which is the GAD-3 witness.
+\end{itemize}
+
+\subsection{Limits and open items}
+\begin{itemize}
+\item \textbf{OPEN:} whether $D$ (or $D^+$) is bounded by an absolute constant for all rank-two systems, or can grow with $c$. The data show $D\le3$ up to $d=5$. A plausible route goes through the Fourier expansion $\mathbf 1_{E}=\frac14\sum_{\lambda\in\mathrm{row}(A)}(-1)^{\lambda\cdot b}\chi_\lambda$. Note that the greedy (Lov\'asz) bound $c\le\tau^\ast(1+\ln 2^{d-2})$ \textbf{(KNOWN THEOREM)} caps $c=O(d)$ whenever the fractional cover number $\tau^\ast$ is bounded, so exact multi-covers can only produce $c=O(d)$.
+\item \textbf{OPEN:} the complexity of deciding $D^+\le K$ or $D\le K$ for rank-two systems, an analogue of MDC-4. Deciding $D\le K$ is a linear-algebra feasibility problem over $\binom{m}{\le K}$ monomials, so it is polynomial for fixed $K$, given an explicit $I$. But $|I|$ can be $2^d$, and computing $I$ is itself an avoidance-type problem.
+\item Mixed ranks: the chain $\{x_1=1\},\{x_1=0,x_2=1\},\dots$ (ranks $1..d$) partitions $\F^d$ with $c=d+1$ and $D=1$. This gives unbounded $c/D$, but only with unbounded rank. It is a hostile control, not a rank-two statement.
+\item Scope: these are restricted semantic separators in the violation indicators of explicit affine events. No transfer to proof-system degree for CNF encodings, no relativization or algebrization statement, and no claim about SAT complexity. P vs NP remains OPEN.
+\end{itemize}
+
+\end{document}
