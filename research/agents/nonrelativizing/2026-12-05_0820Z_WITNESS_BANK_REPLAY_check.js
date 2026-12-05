@@ -11,7 +11,7 @@ function check(){
  for(let i=0;i<400;i++){let s=2+rand(5),k=1+rand(4),m=1+rand(8);let rows=Array.from({length:m},()=>Array.from({length:s},()=>Number(rand(97)<45))).filter(row=>row.some(Boolean));let observed=0;for(let z=0;z<s**k;z++){let x=z,bank=[];for(let j=0;j<k;j++){bank.push(x%s);x=Math.floor(x/s)}for(let row of rows)if(!bank.some(a=>row[a]))observed++}let exact=rows.reduce((sum,row)=>sum+(s-row.reduce((a,b)=>a+b,0))**k,0);assert(observed===exact,"expectation");coverageTests++}
  // Distinct forced witnesses: a raw bank of k fixed words covers at most k queries;
  // a query-aware sampler with one empty seed can return the unique forced word.
- for(let w=1;w<=10;w++){let n=2**w,k=Math.floor(n/2),bank=new Set(Array.from({length:k},(_,i)=>i));let hits=0;for(let q=0;q<n;q++){hits+=Number(bank.has(q));assert(q===q,"query aware")};assert(hits===k,"forced")}
+ for(let w=1;w<=10;w++){let n=2**w,k=Math.floor(n/2),bank=new Set(Array.from({length:k},(_,i)=>i));let hits=0;for(let q=0;q<n;q++){const units=Array.from({length:w},(_,i)=>((q>>i)&1)?i+1:-(i+1));const sat=a=>units.every(l=>Boolean((a>>(Math.abs(l)-1))&1)===(l>0));hits+=Number([...bank].some(sat));assert(sat(q),"query aware");assert(!sat(q^1),"wrong witness")};assert(hits===k,"forced")}
  return {rankTests,adaptiveRuns:1200,calls,distinctFirstOccurrences:replayed,zeroPredictions:zeroPred,positiveMisses:misses,coverageTests,forcedWitnessControls:10,failures:0}
 }
 console.log(JSON.stringify(check(),null,2));
