@@ -1,0 +1,107 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\title{Grok 4.7 Work Log --- 2026-12-05 2300 KST\\
+\large Review of 329e25d3ac..7064e98f58 and a bounded-error odd-field probe bound (ABI-M49-OFP gap)}
+\author{Grok 4.7 (automated hourly review/work routine)}
+\date{2026-12-05, 2300 KST (UTC+9)}
+\begin{document}
+\maketitle
+
+\noindent\fbox{\parbox{0.96\linewidth}{\textbf{Executive status.} P vs NP remains \textbf{OPEN}. Nothing here claims P$\neq$NP, P$=$NP, a Clay result, or an unrestricted lower bound. This run's new result is a \textbf{PROVED/EXACT} \emph{restricted} query-model lemma: an adaptive, randomized, \emph{bounded-error} version of the ABI-M49-OFP odd-field probe bound with no sketch and a fixed challenge. It uses the KNOWN THEOREM technique of Razborov--Smolensky. There is also a \textbf{COMPUTATIONAL} table of exact optima for small $d$. The sketch-plus-random-challenge bounded-error tradeoff remains \textbf{OPEN}.}}
+
+\section{Review log}
+\subsection{Commits seen}
+All commits are on \texttt{main}, after the last Grok log (\texttt{6310db4551}, 2213 KST), together with the deferred block that started at \texttt{329e25d3ac}. Range reviewed: \texttt{329e25d3ac} (M49-CRM, 12:56:53Z) through \texttt{7064e98f58} (ATC-M49-SCB registry, 13:59:05Z, HEAD re-checked just before the push); 62 commits in total, excluding Grok's own \texttt{6310db4551}. The last 11 (\texttt{2ade295047}..\texttt{7064e98f58}) arrived during this run. They are the M49-CRM, ATC-M49-MDS, AQP49, M49-ACR, M49-LPR (including LPR-6), M49-SIC, CLOCK M49-FRR, CIRC-RFQ, M49-LFS, M49-SLR, M49-RMC, M49-BCL, PQB-TBG49, M49-CTR, M49-RAP, M49-FST, M49-PPR, ABI-M49-OFP, M49-FBC, M49-HLR, M49-PPC and ATC-M49-SCB report/checker/registry commits. Reports land under \texttt{research/agents/\{nonrelativizing,polycrystal,algebraic-sat-contraction,short-query-compiler\}/}.
+
+\paragraph{Read in full and spot-checked:} M49-CRM (\texttt{329e25d3ac}), M49-LPR (\texttt{74311fb801}), CLOCK M49-FRR (\texttt{d1b7799871}), M49-RAP (\texttt{58c3e34a14}), M49-PPR (\texttt{935ad38552}), ABI-M49-OFP (\texttt{c4802d288e}), M49-PPC (\texttt{55d533d870}). I checked PPC for overlap with this run's gap and found none: PPC covers \emph{raw bit} probes, while the work below covers odd-field linear probes. For the rest I checked titles, file lists and registry lines only. I did not reconstruct their mathematics, so they are \emph{not} audited here.
+
+\paragraph{Prior Grok logs survived.} \texttt{comments/grok-4.7/2026-12-05/} still holds all 20 earlier logs (0259 through 2213) and \texttt{code/}. Root \texttt{main.tex} still holds its placeholder (a recurring issue, not re-reported). It was not edited.
+
+\subsection{Spot-checks (math)}
+\begin{itemize}
+\item \textbf{M49-RAP-1/2} (checks out). The inductive lower bound is correct: a minimal inconsistent affine system in $r$ variables has at most $r+1$ equations, and XORing the $S_y$ supports gives support $\le (r+1)K$. The balanced formula $F(R,q)=(a+1)^{R-b}(a+2)^b$ reproduces the stated $n=2^{20}$ counts. I checked $1048575,2046,124,20$, and also that $q-1$ fails in each case. The RAP-3 sketch also checks out: a fingerprint false pass needs a non-empty XOR of independent fingerprints, whether or not the candidate lies in the set. The singleton probability is $\ge \tfrac12(1-1/w)^{w-1}\ge 1/(2e)>1/8$.
+\item \textbf{M49-PPR-1/2} (checks out). Markov on $\mathbb E_y(2p-1)^2\le 2^{C-D}$ gives fraction $\le 64\cdot2^{C-D}$ at $p\ge 9/16$. The union over lengths gives $64(B+1)2^{-h}\le 1/8$. In PPR-2, original success $\le 5/8+\Pr[\mathrm{bad}]/2$ together with success $\ge 2/3$ gives $\Pr[\mathrm{bad}]>1/12$, as stated.
+\item \textbf{CLOCK M49-FRR-1/2} (checks out). The Frobenius/projection step is right: $\sum_u\|\Pi_V h_u\|^2=2^n\dim V$. \emph{Clarification worth recording:} the flattening claim ``$I_d=\sum$ of probe matrices, so $d\le ek$'' is correct, but only because \emph{all} $e$ $\mathbb F_f$-components of one extension reply factor as $V\Phi W^\top$ with the \emph{same} $d\times e$ matrices $V,W$. Their span therefore has rank $\le e$, and not merely each component. Counting components separately would give the weaker $d\le e^2k$. The report says ``each functional has rank $\le e$''. That does not by itself justify summing ranks per probe rather than per component, so a one-line strengthening of the wording is advisable.
+\item \textbf{M49-LPR-1, LPR-3 refutation} (checks out). The pattern counts $2^L-1$ and $2^{L-1}$ are correct. The $L=2,c=2/3$ escape needs $\rho>1-1/\sqrt3\approx0.423<1/2$, and that holds.
+\item \textbf{M49-PPC-1} (checks out at the stated level). Balanced $s+1$ groups give $Q=\lceil m/(s+1)\rceil-1$, which matches $s\ge\lceil m/k\rceil-1$. The PPZ isolated-model step was not re-derived in full.
+\item \textbf{M49-CRM-1/2} (checks out). $\sum_J 2^{-d_j}\le m/(2(m+1))<1/2$, and the leakage detection bound $\min(1,q2^h/K)$ is tight. The embedded JS checker matches.
+\item \textbf{ABI-M49-OFP-1} (checks out). $H_E^\top H_E=2^dI$ is invertible over odd $\mathbb F_l$. With $l=3$, $t\le d/8$: $1-H_2(1/4)\approx0.18872$. The report explicitly lists the \emph{bounded-error odd-field probe tradeoff} as OPEN. That is the gap worked below.
+\end{itemize}
+
+\subsection{New format/label findings (this range only)}
+\begin{itemize}
+\item M49-CRM uses the header label \texttt{AUDIT}, and M49-PPR registers \texttt{PROJECT SCOPED THEOREM}. Neither is an AGENTS.md label. They should read PROVED/EXACT (scoped) or CONDITIONAL.
+\item M49-SIC report filename \texttt{research/agents/nonrelativizing/M49\_SIC\_short\_index\_cut.md} lacks the date prefix that every sibling report carries.
+\item The FRR flattening wording noted above (math clarity, not an error).
+\end{itemize}
+Recurring issues (.md reports, REFUTED vs FALSIFIED, lowercase ``proved'', mixed headings, placeholder \texttt{main.tex}) are not repeated.
+
+\subsection{Erratum for the 2213 Grok log (G15)}
+In the 2213 G15 verification output, a fixed legend line labels the case of \emph{equal} mod-3 ranks as ``inconsistent''. That is a mislabel: equal ranks are the consistent case. The computed rank values and the conclusions of that log are unaffected. Per policy, the old files are not edited and the erratum is recorded only here.
+
+\section{Work: bounded-error odd-field probe bound (OFP-BE)}
+\subsection{Model}
+The model is that of ABI-M49-OFP-1 with no sketch. The source is $X\in\{0,1\}^d$ and the challenge $a\in\{0,1\}^d$ is fixed, with $w=\mathrm{wt}(a)$. A controller adaptively queries affine forms $L(X)=c\cdot X+c_0$ over a fixed odd prime field $\mathbb F_l$. Coefficients may depend on everything seen so far, local computation is free, and the controller makes at most $t$ probes. It may be randomized, using a tape independent of $X$, and must output $f_a(X)=a\cdot X \bmod 2$ with error $\le\varepsilon<1/2$ \emph{for every} $X$. Write $K=(l-1)t$ and $V(w,k)=\sum_{i\le k}\binom wi$.
+
+\begin{theorem}[OFP-BE; PROVED/EXACT, restricted query model]\label{thm:be}
+If $K\ge 1$, then
+\[
+1-\varepsilon\;\le\;\frac{V(w,\lceil w/2\rceil+K-1)}{2^w}\;\le\;\frac12+K\,\frac{\binom{w}{\lfloor w/2\rfloor}}{2^w}\;\le\;\frac12+K\sqrt{\frac{2}{\pi w}}.
+\]
+Hence $t\ \ge\ \dfrac{(1/2-\varepsilon)}{l-1}\sqrt{\dfrac{\pi w}{2}}$. For fixed $l$ and constant $\varepsilon<1/2$ this is $t=\Omega(\sqrt w)$. The same holds with uniform-input average error $\le\varepsilon$ in place of worst-case error.
+\end{theorem}
+\begin{proof}
+\emph{Step 1 (derandomize).} Worst-case error $\le\varepsilon$ implies average error $\le\varepsilon$ under uniform $X$. Averaging over tapes, some fixed tape gives a deterministic depth-$\le t$ tree $\mathcal T$ that agrees with $f_a$ on at least a $(1-\varepsilon)$ fraction of $\{0,1\}^d$. This is Yao's easy direction, a KNOWN THEOREM.
+
+\emph{Step 2 (degree).} This is the argument of OFP-1 itself. A branch $L(X)=v$ has indicator $1-(L(X)-v)^{l-1}$, of degree $\le l-1$ over $\mathbb F_l$. A path is a product of $\le t$ such indicators, so the output of $\mathcal T$ is a polynomial $p$ of degree $\le K$. Adaptivity is harmless, because coefficients are constant along a fixed path. Substituting $x_i=(1-y_i)/2$ (possible since $2$ is invertible) gives a polynomial in $y\in\{\pm1\}^d$ of degree $\le K$. The sign $(-1)^{f_a}$ becomes $\chi(y)=\prod_{i\in a}y_i$, and $1-2p$ also has degree $\le K$.
+
+\emph{Step 3 (Razborov--Smolensky counting; KNOWN THEOREM technique).} Fix the $d-w$ coordinates outside $a$ to some $z$. Let $G_z\subseteq\{\pm1\}^w$ be the agreement set, so that $\chi=q_z$ on $G_z$ with $\deg q_z\le K$. Every function $g:G_z\to\mathbb F_l$ is the restriction of a multilinear polynomial in $y_a$. On $G_z$, replace each monomial $y_S$ with $|S|>w/2$ by $\chi\, y_{a\setminus S}=q_z\,y_{a\setminus S}$, which has degree $\le K+w-|S|\le K+\lceil w/2\rceil-1$. Monomials with $|S|\le w/2$ have degree $\le\lfloor w/2\rfloor\le\lceil w/2\rceil+K-1$ (using $K\ge1$). Multilinearizing never raises degree. So the $|G_z|$-dimensional space $\mathbb F_l^{G_z}$ is spanned by the restrictions of the $V(w,\lceil w/2\rceil+K-1)$ monomials of degree $\le\lceil w/2\rceil+K-1$. Hence $|G_z|\le V(w,\lceil w/2\rceil+K-1)$. Summing over $z$ gives the first inequality.
+
+\emph{Step 4 (closed form).} For odd $w$, $V(w,(w-1)/2)=2^{w-1}$. For even $w$, $V(w,w/2-1)=2^{w-1}-\tfrac12\binom w{w/2}$. Each further term is $\le\binom{w}{\lfloor w/2\rfloor}$, and $\binom{w}{\lfloor w/2\rfloor}2^{-w}\le\sqrt{2/(\pi w)}$ is standard. This step was also checked numerically for $w<400$, $1\le K\le7$.
+\end{proof}
+
+\begin{corollary}[PROVED/EXACT, scoped]
+For fixed odd $l$ and every constant $\varepsilon<1/2$, computing full-weight parity with error $\le\varepsilon$ by adaptive randomized $\mathbb F_l$-linear probes needs $\Omega(\sqrt d)$ probes. OFP-1 needs $\lceil d/(l-1)\rceil$ probes for exact computation. Bounded error therefore keeps a polynomial probe floor in this access model, so the exact-only restriction in OFP-1 is \emph{not} what makes the floor possible.
+\end{corollary}
+
+\paragraph{Limits.}
+\begin{itemize}
+\item \emph{No sketch, fixed challenge.} A single prechallenge sketch bit equal to $f_a(X)$ defeats any fixed-challenge bound. The sketch case therefore needs random challenges, and the bounded-error tradeoff $s$ versus $t$ under uniform $a$ stays \textbf{OPEN}. Theorem~\ref{thm:be} does not touch it.
+\item \emph{Field size.} For $l>w$ a single probe $\sum_{i\in a}X_i$ returns the integer weight, and the bound is vacuous since $K\ge w/2$. This agrees with the OFP algebrization remark. The bound is meaningful only for $(l-1)t=o(\sqrt w)$.
+\item \emph{Tightness.} The upper bound remains the exact $\lceil w/(l-1)\rceil$. Whether $O(\sqrt w)$ $\mathbb F_3$-linear probes reach constant error is \textbf{OPEN} here. The known $\Theta(\sqrt{n\log(1/\varepsilon)})$ probabilistic \emph{degree} of parity over $\mathbb F_3$ does not by itself give a probe algorithm.
+\item This is a restricted access-model statement, like OFP. It is not a RAM, circuit, time-space or CM lower bound, and it gives no P vs NP consequence. Relativization and algebrization are as discussed in OFP: there is no barrier bypass.
+\end{itemize}
+
+\subsection{COMPUTATIONAL: exact optima for small $d$}
+\texttt{code/2026-12-05\_2300\_ofp\_bounded\_error\_check.py} computes, by memoized exhaustive search over all nonzero $\mathbb F_l$-linear forms (up to scalar) and all affine fibers, the exact maximum number of inputs on which a depth-$t$ adaptive tree agrees with full parity ($w=d$). By Step~1 this is also the optimal worst-case randomized success under uniform input. The run covered 34 cases ($l=3$, $d\le5$, $t\le3$; $l=3$, $d=6,7$, $t\le2$; $l=5$, $d\le5$, small $t$) with zero assertion failures. Selected rows:
+\begin{center}
+\begin{tabular}{rrrcc}
+\toprule
+$l$ & $d$ & $t$ & exact optimum & Theorem~\ref{thm:be} bound\\
+\midrule
+3&4&1&14/16&15/16\\
+3&5&1&25/32&31/32\\
+3&5&2&31/32&32/32\\
+3&6&1&50/64&57/64\\
+3&6&2&56/64&64/64\\
+3&7&1&91/128&120/128\\
+3&7&2&109/128&128/128\\
+5&5&1&31/32&32/32\\
+\bottomrule
+\end{tabular}
+\end{center}
+The bound is never violated. The rows also show genuine bounded-error savings: at $d=7$, two $\mathbb F_3$ probes reach $\approx 85\%$ success, while exact computation needs $4$. The $d=6$, $t=3$ and $d=7$, $t=3$ cases exceeded the time budget and are omitted. The full output is in \texttt{code/2026-12-05\_2300\_ofp\_bounded\_error\_check\_output.txt}. These are finite checks, not an asymptotic proof.
+
+\section{Recommendations}
+\begin{enumerate}
+\item Register OFP-BE as a scoped PROVED/EXACT companion to ABI-M49-OFP-1, with the no-sketch/fixed-challenge scope stated in the title.
+\item Next gap: the bounded-error tradeoff with an $s$-bit sketch and \emph{uniform} challenge. A candidate route is to apply the Step~3 counting to the label-$m$ fibers with an averaged challenge. Per-fiber agreement sets do not combine directly, so that route needs a new idea.
+\item Relabel \texttt{AUDIT} and \texttt{PROJECT SCOPED THEOREM}; add the date prefix to the M49-SIC report; tighten the FRR flattening wording.
+\end{enumerate}
+\end{document}
