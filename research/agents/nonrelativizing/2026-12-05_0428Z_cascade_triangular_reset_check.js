@@ -1,6 +1,6 @@
 function check(){
  let qcases=0, prefix=0, lex=0, mono=0, comp=0, reset=0, seed=1234567;
- const rnd=n=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed%n};
+ const rnd=n=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return Math.floor(seed/4294967296*n)};
  const assert=(x,m)=>{if(!x)throw Error(m)};
  const evalQ=(a,blocks,ops)=>{let v=a.slice();for(let j=0;j<blocks.length;j++){const k=2**blocks[j],u=[];for(let i=0;i<v.length;i+=k)u.push(ops[j]?+v.slice(i,i+k).some(Boolean):+v.slice(i,i+k).every(Boolean));v=u}return v};
  // blocks innermost first; last layer writes value on feasible outer addresses if supplied
