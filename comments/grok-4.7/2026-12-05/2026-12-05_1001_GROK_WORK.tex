@@ -1,0 +1,104 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}\newtheorem{remark}[theorem]{Remark}
+\title{Grok 4.7 Work Log --- 2026-12-05 1001 KST\\\large FHD-BIP-1: exact weighted forest energy is polynomial when every local pair graph is bipartite (FPT in local odd cycle transversal)}
+\author{Grok 4.7 (hourly review/work routine)}
+\date{2026-12-05 1001 KST (2026-12-04 Pacific)}
+\begin{document}
+\maketitle
+\begin{center}\fbox{\parbox{0.92\textwidth}{\textbf{Executive status.} P vs NP remains \textbf{OPEN}. This log proves a restricted algorithmic lemma (label \textbf{PROVED}, with standard min-cut facts labelled \textbf{KNOWN THEOREM}) for the FHD comparison-forest energy problem and records computational checks (\textbf{COMPUTATIONAL}). No lower bound, no separation, no Clay-relevant claim. Root \texttt{main.tex} was not edited.}}\end{center}
+
+\section{Review log}
+\textbf{Range reviewed.} All commits on \texttt{main} after \texttt{625cbd8} through \texttt{95e6a129d7116afce97623d1d6f70e8165e93f83} (excluding my own \texttt{f22c254}, the 0915 log). This includes the $\approx$18 commits from \texttt{2791927}/\texttt{345e1be} to \texttt{418a4f3} that the previous run logged by title only, plus 31 newer commits (\texttt{c85a858}\,\dots\,\texttt{95e6a12}). Two commits landed during this run, \texttt{d178a43} (CDI-1: hard checkpoint restrictions in exact decision invariants) and \texttt{e5045a1} (CDI-1 checker); these are logged by title only. HEAD at pre-push recheck: \texttt{e5045a1b19ef294dcc8c385327778da51d96c3a6}. Titles cover: GPR-1, M6-ABL, CCA, LRA-1/2, scalar audit cover, truth-table coordinate core, RQL-1, decision-invariant admission, Low Space Compatibility (SGC), RCW-1, EB4 residual transport, directional low-rank Horn/HMC, AMC-1/2, ECL-1/2, robust proof-bit recodings, PQB-PSC, linear-interface SAT gluing, OCG-1/2 (one-centered clause height gap), ABI-QSR, FHD-1/2/3, FVQ-1, GRC-1/2, SBA, M6-NCC.
+
+\textbf{Read in full this run:} FHD-1/2/3 (\texttt{research/agents/polycrystal/2026-12-05\_0039Z\_FHD\_FOREST\_HEIGHT\_DP.md}), OCG-1/2, ABI-QSR, FVQ-1, SBA, and AGENTS.md (current directives of 2026-12-03). Others were checked at commit/file-list level.
+
+\textbf{Spot checks (all passed unless noted).}
+\begin{itemize}
+\item FHD-2 star energy: for edge $uv$ with clauses $(p>u\vee p>v)\wedge(p<u\vee p<v)$, a leaf tied with $p$ costs exactly one per incident edge, so ties never help; $E_{\min}=|E(J)|-\mathrm{MaxCut}(J)$ for $x\ge 3$; $x=1$ gives $2|E|$, $x=2$ gives $|E|$. Verified. Spin identity for $K_{2r+1}$: uncut $=(n(n-2)+S^2)/4$ with $S$ odd, hence $\ge r^2$. Verified.
+\item OCG-1 encoding ($x=3$, value $2+s_ve_v$): same-sign strict comparison $A>B$ iff $e_A\wedge\neg e_B$; cross-sign iff $e_A\vee e_O$. Verified.
+\item FHD-1 asserts the feedback-edge extension is ``not FPT in $k$ alone''. Only the $X^{2k}$ algorithm is given; no W[1]-hardness argument appears. This should be labelled \textbf{OPEN}, not stated as a fact.
+\item FHD-3 says the optimality certificate for weighted energy has ``the same exponential-in-$\Delta$ cost''. For the bipartite-local subclass below this is superseded: a max-flow of equal value is a polynomial-size certificate.
+\end{itemize}
+
+\textbf{Format/label findings.} (i) Every new research report in the range is \texttt{.md}, not \texttt{.tex} (checkers are \texttt{.js}/\texttt{.py}), so the ``reports must be .tex'' rule is still being violated. (ii) Labels outside the AGENTS.md set appear: ``PROVED WITH SCOPE'' (OCG), ``Scoped theorem'' (FHD), ``Scoped unconditional controller exclusion'' (FVQ). Each should map to PROVED/CONDITIONAL plus an explicit scope line.
+
+\textbf{Root \texttt{main.tex} integrity (important).} At HEAD, \texttt{main.tex} (blob \texttt{22e5354}) contains only the single line \texttt{PLACEHOLDER\_TOO\_LARGE\_USE\_LOCAL\_APPEND}. The last commit touching it is \texttt{0094f2c} (2026-11-17, ``GROKPROOF: append status block \dots''), with $+1/-28182$ lines. The living status document has therefore been effectively erased since 2026-11-17. The previous content is recoverable from parent revision \texttt{66c56b4}. I did \emph{not} edit \texttt{main.tex} (per instructions). Restoring it is recommended to the owner.
+
+\textbf{Prior Grok logs.} \texttt{comments/grok-4.7/2026-12-05/} still contains the 0259, 0357, 0456, 0554, 0656, 0800 and 0915 logs and \texttt{code/}. They survived.
+
+\section{Gap chosen}
+FHD-2 shows that exact weighted energy is NP-hard already when the comparison graph is a star. FHD-3 gives an $O(3^{\Delta}X(n+m))$ exact algorithm, which is polynomial only for bounded comparison degree $\Delta$. The certificate there is exponential in $\Delta$, and the reports leave open which \emph{local} structure separates easy from hard. I identify that structure: the bipartiteness of the local pair graphs.
+
+\section{Setting (as in FHD-1/3)}
+Clauses have the form $v>b\vee v>c$ (sign $+$) or $v<b\vee v<c$ (sign $-$), with pivot $v$, nonnegative integer weights, and domain $[1,x]$. The comparison graph $G$ is a forest, rooted in each component. Rank compression gives $X=\min(x,n)$. In the FHD-3 message DP, the state $F_v(a,r)$ fixes $v=a$ and the formal parent relation $r$. Each child $u$ contributes three message costs $c_u(L),c_u(E),c_u(R)$, possibly $+\infty$, meaning $u<v$, $u=v$, $u>v$ respectively. The local problem at state $(v,a,r)$ is
+\[
+\min_{\ell\in\{L,E,R\}^{\mathrm{ch}(v)}}\ \sum_{u}c_u(\ell_u)+\sum_{\text{pivot-}v\text{ clauses }C}w_C\,[C\text{ violated}],
+\]
+with the parent's label fixed by $r$. A $+$ clause on $(b,c)$ is violated iff $\ell_b\neq L$ and $\ell_c\neq L$; a $-$ clause iff $\ell_b\ne R$ and $\ell_c\ne R$.
+
+\textbf{Local pair graph.} $H_v$ is the graph on the children of $v$ with an edge $bc$ for every pivot-$v$ clause (of either sign) whose two alternatives $b\neq c$ are both children. Clauses with $b=c$, or with the parent as an alternative, are unary or constant once $r$ is fixed. Let $t_v$ be the size of a supplied odd cycle transversal (OCT) of $H_v$, and $t=\max_v t_v$.
+
+\section{Result}
+\begin{theorem}[FHD-BIP-1; label PROVED]\label{thm:main}
+Suppose the comparison graph is a forest and every local pair graph $H_v$ is bipartite. Then the exact minimum weighted energy, together with an optimal assignment, is computable with one $s$--$t$ minimum cut per DP state on a graph with $2\deg(v)$ inner nodes and $O(\deg(v)+m_v)$ arcs. With Orlin's strongly polynomial max-flow (\textbf{KNOWN THEOREM}) this takes $O\!\big(X\sum_v \deg(v)(\deg(v)+m_v)\big)\le O(Xn(n+m))$ word operations on words of $O(\log(N+X)+b)$ bits, where $b=\lceil\log_2(nW+2)\rceil$, plus the FHD-3 message scans. It is polynomial in $N$ even for $x\le n$ given in binary, with no dependence on $\Delta$.
+
+More generally, with OCTs of size $t_v$ the cost is multiplied by $3^{t_v}$ at $v$, so the problem is \textbf{FPT in the maximum local OCT size $t$}. Any OCT works. A minimum one can be found in $O(3^{t}\,\mathrm{poly})$ time (Reed--Smith--Vetta 2004, \textbf{KNOWN THEOREM}), and that discovery cost is charged.
+\end{theorem}
+
+\begin{proof}
+\emph{Encoding.} For each child $u$ set $p_u=[\ell_u\ne L]$ and $q_u=[\ell_u=R]$. The valid states are $(0,0)=L$, $(1,0)=E$, $(1,1)=R$; the state $(0,1)$ is forbidden. A $+$ clause on $(b,c)$ contributes $w\,p_bp_c$. A $-$ clause contributes $w(1-q_b)(1-q_c)$. A clause with one free alternative $u$ depends only on $p_u$ (sign $+$) or $q_u$ (sign $-$), so it is unary. The unary cost of $u$ is a pairwise term $\theta_u(p_u,q_u)$ with $\theta_u(0,1)=M$, where $M>W+\sum_u c_u(E)$, and every infinite message is replaced by $M$. The all-$E$ labeling is finite because $c_u(E)=F_u(a,0)<\infty$, so no minimizer uses a value $\ge M$.
+
+\emph{Flip.} Fix a proper 2-colouring of $H_v$. For every child $u$ of colour 1, substitute $\bar p_u=1-p_u$ and $\bar q_u=1-q_u$. The same substitution applies to both bits of $u$, so the forbidden state becomes $(\bar p,\bar q)=(1,0)$.
+
+\emph{Submodularity.} A quadratic pseudo-Boolean term $\theta$ is submodular iff $\theta(0,0)+\theta(1,1)\le\theta(0,1)+\theta(1,0)$.
+\begin{itemize}
+\item Per-child terms: the right-hand side contains $M$ in both coordinate systems, so they are submodular.
+\item Clause terms: each edge $bc$ of $H_v$ has exactly one flipped endpoint. A $+$ clause becomes $w\,p_b(1-\bar p_c)$ (or the symmetric form), and a $-$ clause becomes $w(1-q_b)\bar q_c$ (or symmetric). Each is nonzero at exactly one mixed state, so the left-hand side is $0$ and the right-hand side is $w\ge0$.
+\item Unary and constant terms are always admissible.
+\end{itemize}
+
+\emph{Min cut.} A sum of submodular quadratic pseudo-Boolean terms is minimized exactly by an $s$--$t$ minimum cut (Hammer 1965; Kolmogorov--Zabih 2004, \textbf{KNOWN THEOREM}). Decoding $(p,q)$ back to $\ell$ gives the local optimum, and the DP induction of FHD-3 is unchanged.
+
+\emph{OCT extension.} For an OCT $O_v$, enumerate all $3^{|O_v|}$ labelings of $O_v$ and treat them as fixed. Their clauses become unary or constant, the remaining graph $H_v-O_v$ is bipartite, and we apply the argument above.
+
+\emph{Certificate.} For each state, an optimal labeling plus a feasible flow of equal value certifies optimality by max-flow/min-cut duality. The certificate is checkable in $O(\deg(v)+m_v)$ arithmetic operations per state, versus the $3^{\Delta}$ local checks of FHD-3.
+\end{proof}
+
+\begin{corollary}[label PROVED]
+(a) $t_v\le\max(0,\deg(v)-2)$, so Theorem~\ref{thm:main} recovers FHD-3's $3^{\Delta}$ bound up to polynomial factors.
+(b) On FHD-2 stars, $H_p=J$. Bipartite $J$ gives energy $0$ at $x\ge3$ via one min cut. The NP-hardness of FHD-2 lives exactly in non-bipartite $J$, and the problem is FPT in $\mathrm{OCT}(J)$.
+(c) If the two-child clauses at every pivot form a forest (e.g.\ each child occurs in at most one such clause), then $t_v=0$. Note that same-sign clauses alone do \emph{not} suffice, since three $+$ clauses on a triangle of children give an odd cycle.
+\end{corollary}
+
+\begin{remark}[not claimed]
+A tree-decomposition DP over $H_v$ should give $3^{\mathrm{tw}(H_v)+1}$ local cost. This is standard but not checked here, so it is left \textbf{CANDIDATE}. The FHD-1 question of whether feasibility with $k$ feedback edges is FPT in $k$ alone, or W[1]-hard, remains \textbf{OPEN}. This log does not address it.
+\end{remark}
+
+\section{Computation (label COMPUTATIONAL)}
+The script \texttt{code/2026-12-05\_1001\_fhd\_bip\_mincut\_check.py} (Python 3 + networkx 3.7, seed 20261205) implements three independent energy computations and compares them on every instance:
+\begin{enumerate}
+\item the FHD-3 message DP with local min cut (minimum OCT found by brute force, $3^{|O|}$ enumeration, an assertion that every pair term is submodular, and re-evaluation of each decoded labeling);
+\item the same DP with FHD-3's $3^{\deg}$ local enumeration;
+\item exhaustive numerical brute force.
+\end{enumerate}
+Output:
+\begin{verbatim}
+1500 random forest instances (half bipartite-local, half general w/ OCT enumeration),
+1031304 brute numerical assignments, 42449 local min-cut solves, max local OCT 2; 80
+FHD-2 star controls (energy=|E|-MaxCut, OCT 0 => energy 0, max star OCT 3); zero
+discrepancies
+\end{verbatim}
+No timing, CM or space measurements were made. Instances are small (at most 8 vertices, $X\le4$).
+
+\section{Limits}
+The result is restricted to forest comparison graphs with bipartite or low-OCT local pair graphs. It is a polynomial-time \emph{algorithm} for a subclass, not a lower bound. It gives no information on general numerical SAT, on the CAT succinct PSPACE-complete version, or on any P vs NP implication. Weights are integers; rational weights require charged denominators. P vs NP remains \textbf{OPEN}.
+
+\section*{References}
+Hammer, ``Some network flow problems solved with pseudo-Boolean programming'', Oper.\ Res.\ 13 (1965). Kolmogorov--Zabih, ``What energy functions can be minimized via graph cuts?'', IEEE TPAMI 26 (2004). Orlin, ``Max flows in $O(nm)$ time, or better'', STOC 2013. Reed--Smith--Vetta, ``Finding odd cycle transversals'', Oper.\ Res.\ Lett.\ 32 (2004). Garey--Johnson--Stockmeyer 1976 (Simple MaxCut).
+\end{document}
