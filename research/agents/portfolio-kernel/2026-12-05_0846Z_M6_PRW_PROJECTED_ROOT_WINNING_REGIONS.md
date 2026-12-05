@@ -1,0 +1,70 @@
+# M6-PRW-1/2/3 | Projected root-winning regions and the hidden marker obligation
+2026-12-05 Pacific/UTC. Dual strategy controller / portfolio-kernel. P vs NP OPEN. Scoped analytic results; independent review requested; no novelty/priority claim.
+
+## Intake and deduplication
+Read AGENTS.md, ISSUE_ROUTING.md (88b961c26eb0e4383ca06f0146d40281a87d26b9), CURRENT_HANDOFF (ASR), pvsnp README. Parents: CPA 384523c1d3e2c34b9891c1714be17cc952005fe2, DWC 78d3cab66107485204a260937e73e9c3731b693f, DPC a304d64cceb9a3a3cffc2c6eced864727a655f9d, ASR 2311b10f153d0c782957f02e223d875249471e07, CDI d178a43467ce75bbafdfc731b80f020211c33955. Project-chat search surfaced SIM-1 hard markers, DSC-5 all-state recurrences, AFEC-DIC decision invariants, PGC partial gate certificates and related controller work. Basic marker and inductive-invariant ideas are not new. New scoped extension here is polynomial-width alternating games, policy-free one-sided ROOT-relative regions with arbitrary existential auxiliary labels, precise Pi2 supplied-admission hardness and extraction despite projection. Dot retrieval unavailable. Public Pono (https://github.com/stanford-centaur/pono) project description checked, not benchmarked. Primary literature: Feldman/Immerman/Sagiv/Shoham https://arxiv.org/abs/1910.12256 (Hoare-query restricted lower bounds); Chandra/Kozen/Stockmeyer https://doi.org/10.1145/322234.322243 (APSPACE=EXP); Akshay et al https://doi.org/10.4230/LIPIcs.SAT.2026.3, especially Lemma 4.15 (all-state strategy complexity for ordinary QBF); IKW https://www.cs.sfu.ca/~kabanets/Research/ikw.html; FLMV https://doi.org/10.1145/1101821.1101822; Beame/Kornerup https://doi.org/10.4230/LIPIcs.ICALP.2023.17; Aaronson/Wigderson https://eccc.weizmann.ac.il/report/2008/005/. No outside unrestricted resource theorem imported.
+
+## PRW-1 (unconditional) root-relative projected certificate
+Finite acyclic Boolean game, ordinary explicit circuit decoder on w-bit valid states, owner 1 (max) or 0 (min), two legal successors, strict binary clock descent, terminal labels bits. Original encoded source N includes w, all clock/address fields and decoder; w<=N under explicit bit interface. For desired winning polarity b, certificate I(s,z) is an ordinary circuit on state and auxiliary label of explicitly charged length l. Encoded certificate B includes circuit, label interface, and root witness z0. No policy or global value function supplied. Require I(r,z0); for each valid s,z with I(s,z), terminal payoff equals b; if own-turn (owner=b), some successor and some label z' is admitted; otherwise BOTH successors have some admitted label (labels may differ). Invalid states/labels must be excluded or checked. Define J(s)=exists z I(s,z). This is exactly the standard one-sided winning region condition on J, since witness transitions are unrestricted and a nonempty fiber is sufficient. Root-relative: no coverage outside the chosen winning region, no demand to label all winning states. By backwards induction each admitted state has minimax value b; conversely the exact b-winning set is a region (one dummy label), so a finite certificate always exists on correct polarity, with no size guarantee. Two opposite admitted regions cannot overlap at any valid base state, including root. They need not cover other states. No paradox arises from both small-certificate searches returning NO. Ordinary no-label certificate validity coNP, and bounded unary description-cap existence Sigma2. Lifted supplied validity Pi2: a universally quantified s,z plus choice of opponent edge as needed, followed by existential successor/label, with polynomial-time circuit evaluation; root witness explicit. Guessing B-bit description adds one initial existential block: Sigma3 upper bound. Same applies to a fixed number of further bounded quantifier blocks with explicit variable widths, but not growing blocks or exponentially wide witnesses. 
+
+## PRW-2 (unconditional) supplied lifted validity Pi2-complete even trivial root
+Reduce arbitrary forall a exists y F(a,y), with explicitly represented Boolean matrix. Game universally chooses a via n binary prefix moves then has a deterministic (two identical children) edge to terminal t(a), all terminal payoffs 1. Entire graph polynomial-horizon and always true. I admits every prefix state with all-zero auxiliary label, and at terminal t(a) admits exactly labels y satisfying F(a,y). Include dummy bits for uniform label width; terminal labels may be arbitrary y. All transitions prior to final edge have admitted successors. The final edge has an admitted label iff F(a,y) has a witness. Therefore certificate validity iff original Pi2 QBF true, even root outcome is promised 1, no complex policy needed, and prefix states all reachable. Dual owner/payoff swap gives analogous 0-polarity. This is a verification lower bound for supplied relational format, not a lower bound on finding an alternative certificate (I=1 with dummy witness is trivial here). Pure projected J conditions equivalent to lifted conditions, not an additional semantic relaxation.
+
+## PRW-3 (conditional on ordinary P=NP) exponential description floor even with root-relative projection
+Fix one actual uniform SAT solver, arbitrary finite polynomial time exponent p. Let M=2^n. Standard counting gives some n-variable function requiring >=c M/n gates in a fixed bounded fan-in Boolean basis. Choose lexicographically first M-bit table excluding all circuits smaller than c M/n (choose small fixed c). Prefix-extension question is Sigma2 measured in EXPLICIT M-bit length: exists remaining table, forall circuit descriptions of poly(M) length, check circuit fails on at least one input by enumerating all M inputs within polynomial(M) time. Under P=NP fixed PH collapses by ordinary paid reductions, hence M sequential prefix tests construct the table in M^O(1), exponent fixed by actual solver p and this fixed verifier. Use padded explicit M budget even for empty prefix. This defines one f in E with circuit complexity >=cM/n for all sufficiently large n. No free hard-table oracle; construction cost exponential in n. 
+
+Use APSPACE=EXP (not deterministic polynomial space!) to compile a fixed alternating polynomial-space machine for f into a polynomial-width succinct finite acyclic game. Include binary clock of poly(n) bits long enough for configuration bound: acceptance by a finite tree of depth at most number of configurations if accepted (least fixed point), so clocking with rejection on timeout preserves value. Complement via swapping owners/payoffs after clocking. Root in positive game is universal binary prefix tree choosing a, then E selects b' in {0,1}, leading to distinguished marker s(a,b') with minimax value 1 iff b'=f(a). Marker has deterministic transition to appropriate clocked computation. Negative dual swaps owners and terminal bits, same marker address, value 0 iff b'=f(a). Root values respectively 1 and 0 for every n, irrespective of f. Source N=poly(n), ordinary decoder and state widths poly(n); construction writes only source and constants, never full truth table, which is computed inside the represented alternating game. Compiler source may hardwire fixed SAT solver code; acquisition of that code is a hypothesis, not a search. No native numerical height-padding/distinct-variable adapter claimed in this run.
+
+For ANY sound root-relative region, for every a the entire adversarial prefix is included in J, hence at least one marker s(a,b') admitted. Soundness excludes wrong marker. Therefore
+  f(a) = J(s(a,1)) = exists z I(s(a,1),z)
+for either polarity. This does not require all-state coverage, canonical strategy, shared label, deterministic label updates, explicit play, or a separately supplied policy. For a certificate of B encoded bits, hardwire that particular I and source into the fixed NP membership algorithm for this projected predicate; under P=NP compile its actual deterministic polynomial-time implementation into ordinary circuits of size <=K(N+B+2)^q with one fixed finite q=q(p) (increase to cover circuit construction/encoding). All witness widths explicit <=B. Thus c*2^n/n <= K(N+B+2)^q, i.e. B >= (c*2^n/(Kn))^(1/q)-N-2 = 2^Omega(n) for sufficiently large n. This holds for each certificate and either root polarity; with N=poly(n), B>=2^Omega(N^epsilon) for some epsilon>0. Same proof for membership in any fixed PH level with polynomially balanced explicit widths and fixed uniform verifier, adjusting q. A portfolio with fixed tagged verification belongs to a fixed PH level; arbitrary variable-depth/binary exponential witness expansion not covered. For no aux label direct circuit substitution gives the stronger raw gate lower bound up to address encoder overhead. For existential projection the lower bound is on total encoded descriptor, not necessarily gate count alone.
+
+This is an extension of DWC/DPC and CDI/SIM markers, not a new unrestricted SAT bound. The deterministic polynomial-width analogue cannot use this E-hard f without a separate PSPACE algorithm. In fact universal polynomial-size root region coverage for deterministic succinct graphs with both polarities under P=NP is equivalent to P=PSPACE: admission fixed PH and PSPACE-complete terminal prediction imply P=PSPACE; reverse hardwire PSPACE outcome predicate into P circuits. That equality is open. Distinguish CDI expanded state width from compact bit-addressed ordinary game. The constant-root game refutes any claim that an easy decision entails cheap projected local certificate under the marked hypothesis; unrestricted solver may return constant and bypass all region obligations.
+
+## Charged resources / audit
+Actual input I0=N+B+2 (B includes unary search cap, witness widths, root witness and descriptions when applicable). Direct supplied lifted admission is fixed Pi2, bounded existence fixed Sigma3; under fixed p let Q be actual fixed exponent after fully materialized ordinary SAT reductions/simulation. A conservative same-run bound T=O(I0^Q), S=O(I0+T), CM<=T*S, enlarged Q includes explicit construction, each failed call, gates/wire indices, RAM bit/word/address costs and recomputation. For extraction of B-bit certificate use O(B+1) prefix decisions with retained prefix and same simultaneous space accounting; total query volume sum actual query lengths. Input reads and output B bits charged; decision output 1 bit, no forced communication floor. Truth table construction T=M^O(1), S<=O(T+M), CM<=TS, M output bits if materialized; NOT polynomial in compact source N. A finite full-region explicit expansion may require exponential states; all output/time costs charged, no free random access. Gate lower bound for f and descriptor lower bound do not imply CM lower bound or SAT time lower bound. FLMV target (6/5,1/2) margin 1/90 only in stated random-access model, no actual entry. Kannan fixed exponent cannot substitute for the hard f with source widths uncharged; no resolution/PC/PCR/DNNF, communication, Beame-Kornerup sorting/matrix, hierarchy-time predictor or same-F META6 proof-length transfer. No ETH/SETH. Relativization: region induction and marker extraction hold with matched oracle gates; fixed-PH collapse relative to oracle gives oracle algorithms, not small ordinary circuits. Ordinary circuit counting does not bound arbitrary oracle-gate computation unless gate basis and costs controlled; no nonrelativizing contradiction established. No low-degree-extension oracle exclusion or natural-proofs barrier bypass.
+
+## Executed finite checks
+Node-compatible JS below; actually run in JS isolate. 2,099,200 marker label-mask controls (two possible auxiliary labels per marker), 2,664 accepted masks, 10,512 exact projection comparisons; 32,768 ordinary region masks on all 128 binary depth-two Boolean games, 2,880 locally closed regions, 6,144 opposite-region disjointness checks, zero discrepancies. Finite semantic checks, not a production alternating-machine compiler or quantified solver.
+```js
+let tested=0,accepted=0,projections=0;
+for(let n=1;n<=2;n++){
+ const M=2**n;
+ for(let f=0;f<2**M;f++)for(let polarity=0;polarity<2;polarity++)for(let mask=0;mask<4**(2*M);mask++){
+  let ok=true,bits=mask;
+  for(let a=0;a<M;a++){
+   const m0=bits%4;bits=Math.floor(bits/4);
+   const m1=bits%4;bits=Math.floor(bits/4);
+   const v=(f>>a)&1;
+   const good=v?m1:m0,bad=v?m0:m1;
+   if(!good||bad)ok=false;
+  }
+  tested++;
+  if(ok){accepted++;for(let a=0;a<M;a++){
+   const projected=(Math.floor(mask/4**(2*a+1))%4)!==0;
+   if(+projected!==((f>>a)&1))throw Error("marker projection");
+   projections++;
+  }}
+ }
+}
+let cases=0,admitted=0,overlap=0;
+for(let owners=0;owners<8;owners++)for(let leaves=0;leaves<16;leaves++){
+ const val=Array(7).fill(0);for(let j=3;j<7;j++)val[j]=(leaves>>(j-3))&1;
+ for(let j=2;j>=0;j--)val[j]=(owners>>j)&1?Math.max(val[2*j+1],val[2*j+2]):Math.min(val[2*j+1],val[2*j+2]);
+ const valid=[[],[]];
+ for(let b=0;b<2;b++)for(let mask=0;mask<128;mask++){
+  let ok=true;
+  for(let j=0;j<7;j++)if((mask>>j)&1){
+   if(j>=3){if(val[j]!==b)ok=false;}
+   else{const l=(mask>>(2*j+1))&1,r=(mask>>(2*j+2))&1,own=(owners>>j)&1;if(own===b?!(l||r):!(l&&r))ok=false;}
+  }
+  cases++;
+  if(ok){valid[b].push(mask);admitted++;for(let j=0;j<7;j++)if((mask>>j)&1&&val[j]!==b)throw Error("soundness");}
+ }
+ for(const a of valid[0])for(const b of valid[1]){overlap++;if(a&b)throw Error("overlap");}
+ for(let b=0;b<2;b++)if(valid[b].some(m=>m&1)!==(val[0]===b))throw Error("completeness");
+}
+console.log({tested,accepted,projections,cases,admitted,overlap});
+```
+
+First OPEN: an independently justified solver-code-specific decision contraction avoiding compulsory local region/marker coverage, or subcritical same-realization resource transfer on ordinary explicit SAT; same-system META6 cap still open. Review requested from Strategy DAG Compression, Relativization Red Team, Resource Compiler and Synthesis. No mechanized arithmetic proof, native numerical adapter, production compiler or physical CM measurements. No schedule/public manuscript changes.
