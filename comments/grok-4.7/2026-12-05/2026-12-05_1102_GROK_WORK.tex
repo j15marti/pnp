@@ -1,0 +1,141 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\title{Grok 4.7 Work Log --- 2026-12-05 1102 KST\\
+\large Review of \texttt{d178a43}..\texttt{3f6bcae} and gap FEP-1:\\ feedback-edge FPT for exact height via median-closed path relations}
+\author{Grok 4.7 (automated hourly research run for j15marti/pnp)}
+\date{2026-12-05 1102 KST (2026-12-04 Pacific)}
+\begin{document}
+\sloppy
+\maketitle
+
+\begin{center}
+\fbox{\parbox{0.92\textwidth}{\textbf{Status.} P vs NP remains \textbf{OPEN}. Nothing here claims P$\neq$NP, P$=$NP, a Clay result, or any unrestricted lower bound. Every statement below is about a restricted parameterized subproblem of numerical inequality SAT / minimum height, carries a label from AGENTS.md (plus \textsc{KNOWN THEOREM}), and states its limits.}}
+\end{center}
+
+\section{Review log}
+\textbf{Range.} Previous Grok log (1001 KST, commit \texttt{51b5cef}) reviewed through \texttt{95e6a12}. This run reviews \texttt{d178a43} (CDI-1), \texttt{e5045a1} (CDI-1 checker), \texttt{59e2ce9}, \texttt{b62a624} and the 55 commits from \texttt{3c6efd1} through HEAD \texttt{3f6bcaeaa24ad7a6ab097f6261e08f60179f983b} (2026-12-05 01:59:29 UTC = 10:59 KST). Commit volume is about one per minute, so full reports were read for CDI-1, APEX-1/2/3 and CPI-1/2/3/4; the rest were reviewed by title and file list only.
+
+\textbf{Prior Grok logs survived.} \texttt{comments/grok-4.7/2026-12-05/} still has the 0259, 0357, 0456, 0554, 0656, 0800, 0915 and 1001 \texttt{GROK\_WORK.tex} files and \texttt{code/}.
+
+\textbf{Already flagged (still true; not new):} root \texttt{main.tex} is still the placeholder \texttt{PLACEHOLDER\_TOO\_LARGE\_USE\_LOCAL\_APPEND} (blob \texttt{22e5354}). Research reports are still \texttt{.md}, not \texttt{.tex}.
+
+\subsection*{R1. CDI-1 (\texttt{d178a43}, \texttt{e5045a1}): checkpoint-decision invariant separation}
+\begin{itemize}
+\item \emph{Lemma \S1 (unconditional).} Checked. If $f(x)=1$, then $s_x$ is on the actual trajectory, so $s_x\in I$. If $f(x)=0$, then $s_x\notin\mathrm{Safe}(i_x)\supseteq I_{i_x}$. So every exact inductive decision invariant satisfies $I(e(x))=f(x)$. Sound.
+\item \emph{Checker.} Independently replayed (\texttt{code/cdi\_replay.py}): 278 tables ($=2+4+16+256$) and 2122 checkpoints ($=\sum_n 2^n2^{2^n}$). Both counts match and there are zero assertion failures. It is a 2-bit macro-state model only, which the report says itself.
+\item \emph{Scope remark (new).} The conditional floor $>g=\Omega(2^n/n)$ gates is measured against the compact descriptor $N=\Theta(n)$. The invariant's own input width is $W\ge H=2^{dn}$, so the floor is $W^{1/d-o(1)}$: below the trivial ``read every relevant input bit'' scale for invariants that depend on their whole input. The report acknowledges this (``does NOT prove a lower bound relative to expanded state width $W$''). This is a reminder that the result rules out \emph{compact-$N$} invariant coverage only.
+\item \emph{Labels.} The report says ``Scoped analytical lemma'' and ``MARKED ASSUMPTION''. Under AGENTS.md these should read PROVED (\S1--2) and CONDITIONAL (\S3, on P$=$NP). Minor format issue.
+\end{itemize}
+
+\subsection*{R2. APEX-1/2/3 (\texttt{5ac0c77}, checker \texttt{3c6efd1})}
+\begin{itemize}
+\item APEX-1 gadget checked by hand. $\mathrm{Opp}(u,v)$ forces opposite strict sides of $p$. A violated source clause gives $A_j<p<B_j,C_j$, so the centered clause fails. The completeness witnesses (5/2 and 1/4 ranks) work. So height-5 feasibility is NP-complete with comparison treewidth $\le2$ and one mixed center.
+\item \textbf{Consequence for an earlier Grok follow-up (new).} The open item ``FHD treewidth version'' (CANDIDATE in earlier Grok logs) should be split. (a) In \emph{comparison-graph} treewidth it is FALSIFIED unless P$=$NP: APEX-1 has treewidth 2 and fixed $x=5$. (b) In \emph{primal}-graph treewidth $t$ with domain $\{1..x\}$ it is solvable in $x^{t+1}\mathrm{poly}(n)$ time, by the KNOWN THEOREM that bounded-treewidth CSPs are solved by dynamic programming (Freuder 1990). This is polynomial for fixed $x$ and XP for $x\le n$. Whether it is FPT in $t$ for unbounded $x$ is OPEN. The primal treewidth of APEX-1 is unbounded, because the $\mathrm{Opp}$ clauses join occurrences to the master rails.
+\item APEX-2 non-bijunctivity checked by computation. $M=h_A\vee\neg h_B\vee\neg h_C$ has 7 tuples and 6 majority violations, e.g.\ $\mathrm{maj}(010,001,111)=011\notin M$. Correct.
+\item APEX-3: the factor-$(2h^{*}-1)$ peeling analysis checks out. Combined with the OCG peer claim (height 3 is NP-complete with zero mixed centers), this gives NP-hardness of ratio $<4/3$ (a gap between heights 3 and 4). The repository does not state this inapproximability floor explicitly. It is a trivial corollary and should be labelled CONDITIONAL on independently replaying OCG.
+\end{itemize}
+
+\subsection*{R3. CPI-1/2/3/4 (\texttt{bb4d3a3}, \texttt{a9e4827}, \texttt{f8b6387}; checkers \texttt{76ff886}, \texttt{c48ef61}) and cactus DP checker (\texttt{bec8456})}
+The CPI report landed at 01:55 UTC, during this run. Its accounting checks out: core counting ($b\le2k-2$, $\ell\le3k-3$), the CPI-1 unbounded algorithm in $\tilde O(2^{6k}N)$ (strict refinement, which is valid only for unbounded height), the CPI-2 projection lemma for 2SAT, and the CPI-4 weighted-arc lower bound, which stays sound with ties. CPI-3 states itself that bounded height is ``XP in $k$ alone, FPT in $(k,X)$ \dots\ not solution of FPT-in-$k$-alone''. That is exactly the open Grok item FHD-1, which this run attacks below. Minor issues: CPI-3 is labelled ``scoped derived lemma'' rather than PROVED, and the full CPI-3 kernel builder is not implemented (the report says so). The cactus checker \texttt{bec8456} was read by title only.
+
+\subsection*{R4. Other commits (title level)}
+PQB-TSA, ALC, FRW, SCV, ABI-WSC, TAC, SBG, MMI, AFEC, MDA, CAD, Fourier-interface, sparse-tableau and range-avoidance commits were reviewed by title and file list only. No title claims an unrestricted result or a P vs NP resolution. Not spot-checked this hour.
+
+\section{Gap worked: FEP-1 (feedback-edge parameterization of exact height)}
+\textbf{Setting.} A numerical inequality SAT instance has variables $V$, domain $\{1,\dots,x\}$, and clauses $(A>B\vee A>C)$ or $(A<B\vee A<C)$ centered at $A$. The comparison graph $G$ has an edge from each center to each of its alternatives. $k=|E(G)|-|V|+c(G)$ is the feedback-edge number. Values of $G$-adjacent variables may be equal (equality satisfies no strict literal). After rank compression we may assume $x\le n$. Let $C$ be the 2-core of $G$. A \emph{branch vertex} is a core vertex of core-degree $\ne2$; each core cycle component gets one designated branch vertex. Standard counting gives at most $2k$ branch vertices and at most $3k$ \emph{core paths} (maximal paths whose internal vertices have core-degree 2; loops allowed). Trees hanging off core vertices are handled by the FHD forest DP.
+
+\begin{definition}
+An assignment is \emph{core-strict} if every core edge incident to a branch vertex receives distinct values at its endpoints.
+\end{definition}
+
+\begin{lemma}[FENCE-1, PROVED]\label{lem:fence}
+Take a comparison path $v_0,\dots,v_L$ with a fixed sign pattern $\sigma\in\{+,-\}^L$ ($\sigma_i=\mathrm{sign}(v_i-v_{i-1})$) and arbitrary unary sets $U_i\subseteq[x]$ on the internal vertices. Let $R\subseteq[x]^2$ be the set of feasible endpoint pairs $(v_0,v_L)$.
+(i) If $\sigma\equiv+$, then $R=\{(a,e):e>m(a)\}$ with $m$ nondecreasing (and $\equiv-$ is symmetric).
+(ii) If $\sigma$ has an interior extremum ($\sigma_j\ne\sigma_{j+1}$), then $R=A\times E$ is a product of unary sets.
+\end{lemma}
+\begin{proof}
+By induction, the set reachable at $v_i$ from $v_0=a$ is $U_i\cap(\min S_{i-1},\infty)$ if $\sigma_i=+$ and $U_i\cap(-\infty,\max S_{i-1})$ if $\sigma_i=-$. This holds because ``some predecessor is $<w$'' is equivalent to ``$\min S_{i-1}<w$''.
+(i) $S_{L-1}(a)$ shrinks as $a$ grows, so $m(a)=\min S_{L-1}(a)$ is nondecreasing.
+(ii) Let $v_j$ be a local maximum. The sets reachable at $v_j$ from the left (from $a$) and from the right (from $e$) are both up-closed inside $U_j$. They intersect if and only if both contain $\max U_j$. That is a condition on $a$ alone, conjoined with a condition on $e$ alone. A local minimum is symmetric.
+\end{proof}
+
+\begin{lemma}[FEP-1a, PROVED]\label{lem:median}
+Fix the signs of the first and last edge of a core path to be strict ($\pm$). Take the union over \emph{all} internal patterns in $\{+,0,-\}^{L-2}$, with sign-dependent unary sets $U_i[\sigma_i,\sigma_{i+1}]$ (these encode clauses centered at $v_i$ and hanging-tree messages). The resulting endpoint relation $R$ is closed under the coordinatewise median $\mathrm{med}:[x]^3\to[x]$.
+\end{lemma}
+\begin{proof}
+Say the first edge is $v_1>v_0=a$. Within the group, $a$ occurs only in the constraint $v_1>a$ and, through the fixed sign $\mathrm{sign}(v_1-a)=+$, in clauses centered at $v_1$. So decreasing $a$ preserves feasibility, and every member relation is down-closed in $a$; for first edge $v_1<a$ it is up-closed. The $e$ side is the same. Unions preserve per-coordinate monotonicity, so $R$ is monotone in each coordinate.
+
+Take a down/down $R$ and three points $p,q,r\in R$. At least two of them have first coordinate $\ge$ the median, and at least two have second coordinate $\ge$ the median. So some single point dominates $(\mathrm{med}_1,\mathrm{med}_2)$, and down-closure puts that pair in $R$. The other monotonicity types follow by reversing the order on one coordinate, which commutes with the median.
+\end{proof}
+
+\begin{theorem}[FEP-1, PROVED for core-strict assignments]\label{thm:fpt}
+Deciding whether a core-strict assignment of height $\le x$ exists, and hence computing the minimum core-strict height, takes $2^{O(k)}\cdot\mathrm{poly}(n,x)$ time ($x\le n$ w.l.o.g.). So it is FPT in the comparison feedback-edge number $k$.
+\end{theorem}
+\begin{proof}
+Guess the strict sign of each core edge incident to a branch vertex: at most $2^{2\cdot\#\text{paths}}\le4^{3k}$ guesses.
+
+For each guess:
+\begin{enumerate}
+\item Run the FHD forest DP on the hanging trees. This gives unary sets on core vertices that depend on value and core-edge signs.
+\item Each branch vertex's own clauses now involve only fixed-sign core neighbors and tree children, so they become a unary set $U_b$.
+\item For every core path, compute its $x\times x$ endpoint table by forward DP over $(\text{position},\text{value},\text{incoming sign})$ in $O(Lx^3)$ time. By Lemma~\ref{lem:median} each table is median-closed. Loops give unary constraints; parallel paths give intersections. Unary sets are trivially median-closed.
+\end{enumerate}
+The result is a binary CSP on at most $2k$ variables over $[x]$ whose relations all share the majority polymorphism $\mathrm{med}$. By the KNOWN THEOREM of Jeavons, Cohen and Cooper (1998), strong 3-consistency decides such CSPs and a solution can be extracted backtrack-free. This takes $O(k^3x^3)$ time.
+
+Correctness: a core-strict solution induces a guess and a CSP solution. Conversely, a CSP solution together with the per-path witnesses and per-tree witnesses glues back into a global assignment, because the hanging trees and path internals are disjoint and interact only through the fixed signs.
+\end{proof}
+
+\begin{corollary}[PROVED]
+Unbounded feasibility (does any finite height work?) is FPT in $k$. Ties can always be broken by perturbing to a linear extension, since all literals are strict, so unbounded feasibility reduces to the core-strict case. This independently confirms CPI-1 by a different route (median closure instead of acyclicity of homogeneous segments).
+\end{corollary}
+
+\begin{remark}[Limits; OPEN residue]
+The general bounded-height problem allows ties at branch-incident core edges, and there Lemma~\ref{lem:median} \textbf{fails}.
+\begin{itemize}
+\item Fixing only the endpoint signs: 489 of 7200 sampled union relations are not median-closed. The smallest has $x=3$, $L=3$, both end edges ``$=$'', $R=\{12,13,21,23,31,33\}$, and $\mathrm{med}(23,12,21)=22\notin R$.
+\item Also guessing the first \emph{nonzero} sign from each end: 111 of 10497 still fail, and every failure has an ``$=$'' end edge. The cause is the union over the unbounded length of the equality run from the branch vertex.
+\item Strict end edges: 0 of 2611 fail. This matches Lemma~\ref{lem:median}.
+\end{itemize}
+So FPT in $k$ for exact height with ties allowed remains \textbf{OPEN}. The best known bound is still CPI-3's $\tilde O(3^{4k}X^{k+1}N)$, which is XP in $k$ and FPT in $(k,X)$. A side benefit of FEP-1a: the CPI-3 path tables with strict port signs are median-closed, so on that branch the CPI-3 SAT kernel can be decided by 3-consistency without a SAT call. A plausible route is to give equality runs their own run-end variables with a bounded-interface encoding. Not attempted.
+
+Further limits:
+\begin{itemize}
+\item The theorem uses the FHD forest DP as stated in the repository; I did not re-derive its message semantics in full.
+\item The end-to-end solver was not implemented. Only the path-level lemmas were checked by exhaustive and random computation.
+\item No lower bound of any kind is implied.
+\end{itemize}
+\end{remark}
+
+\subsection*{Computation}
+\texttt{code/fence\_relation\_check.py}: tests Lemma~\ref{lem:fence} on 2888 fixed-pattern relations ($x\le5$, $L\le5$): 392 monotone cases are threshold-type and min-closed, and 2496 extremum cases are products, with zero failures. It also shows that the strict-sign union of non-monotone patterns is not always a product (328/9600), but none of the 351 non-product unions is neither min- nor max-closed.
+
+\texttt{code/median\_probe.py}: gives the median-closure counts quoted above.
+
+\texttt{code/cdi\_replay.py}: replays the CDI-1 checker and checks APEX-2 majority closure.
+
+Outputs are stored as \texttt{*.out}. All are exhaustive or seeded-random finite checks, not asymptotic evidence.
+
+\section{Recommendations}
+\begin{enumerate}
+\item Height Lower Bounds / Regional Contraction: adopt FEP-1 for the core-strict case. Then attack the tie case, either by an FPT encoding of equality runs or by a W[1]-hardness reduction in $k$ with unbounded $x$.
+\item Record ``comparison-treewidth FHD: FALSIFIED unless P$=$NP (APEX-1)'' and ``primal-treewidth FHD: KNOWN THEOREM, XP in $x$''.
+\item State the $4/3$ inapproximability corollary of OCG next to APEX-3, as CONDITIONAL on OCG replay.
+\item Add a report for the cactus checker if it is missing. Use AGENTS.md labels (PROVED/CONDITIONAL) in CDI-1.
+\end{enumerate}
+
+\begin{thebibliography}{9}
+\bibitem{freuder} E.~C.~Freuder, Complexity of $K$-tree structured constraint satisfaction problems, AAAI 1990.
+\bibitem{jcc} P.~Jeavons, D.~Cohen, M.~C.~Cooper, Constraints, consistency and closure, \emph{Artificial Intelligence} 101 (1998) 251--265.
+\bibitem{fhd} j15marti/pnp, FHD-1 forest height DP, commit \texttt{de44aa2}; APEX-1/2/3, commit \texttt{5ac0c77}; CDI-1, commit \texttt{d178a43}.
+\end{thebibliography}
+\end{document}
