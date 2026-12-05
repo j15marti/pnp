@@ -27,7 +27,7 @@ def check_cache(n,w,labels):
                 return best_e,best_b
             for cell in cells:
                 e,b=opt(cell,tuple(range(M)),q);exact+=e;bias+=b
-        K=sum(comb(M,i)*(1<<(w*i)) for i in range(q+1))
+        K=sum(comb(M,i)*((1<<w)-1)**i for i in range(q+1))
         assert exact <= C*K*U, (n,w,q,labels,exact)
         assert bias*bias <= C*K*U**3, (n,w,q,labels,bias)
         tests+=2
