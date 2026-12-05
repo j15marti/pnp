@@ -1,5 +1,5 @@
 function checker(){
-  let seed=20261205;const rnd=n=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed%n}, bit=(x,i)=>(x>>>i)&1, pc=x=>{let s=0;while(x){x&=x-1;s++}return s}, par=x=>pc(x)&1;
+  let seed=20261205;const rnd=n=>{seed^=seed<<13;seed^=seed>>>17;seed^=seed<<5;return (seed>>>0)%n}, bit=(x,i)=>(x>>>i)&1, pc=x=>{let s=0;while(x){x&=x-1;s++}return s}, par=x=>pc(x)&1;
   const n=7,m=4,Umax=1<<n,Ymax=1<<m;
   const cols=[1,2,3,4,5,6,7], code=[];for(let u=0;u<Umax;u++){let h=0;for(let i=0;i<n;i++)if(bit(u,i))h^=cols[i];if(h===0)code.push(u)}
   let span=[0], basis=[];for(const c of code)if(!span.includes(c)){basis.push(c);span=span.concat(span.map(x=>x^c))}
