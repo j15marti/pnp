@@ -3,7 +3,7 @@ console.log(JSON.stringify((function checker(){
   function basis(vs){const b=[];for(let v of vs){for(const x of b)v=Math.min(v,v^x);if(v){b.push(v);b.sort((a,b)=>b-a)}}return b}
   function has(b,v){for(const x of b)v=Math.min(v,v^x);return v===0}
   function find(edges,k,b=[],stats={nodes:0}){stats.nodes++;let e=edges.find(e=>!e.some(v=>has(b,v)));if(!e)return b;if(b.length===k)return null;for(const v of new Set(e)){let r=find(edges,k,basis([...b,v]),stats);if(r)return r}return null}
-  function brute(edges){const vs=[...new Set(edges.flat())];let best=100;for(let mask=0;mask<2**vs.length;mask++){let b=basis(vs.filter((v,i)=>(mask>>i)&1));if(b.length>=best)continue;if(edges.every(e=>e.some(v=>has(b,v))))best=b.length}return best}
+  function brute(edges){const vs=[...new Set(edges.flat())];let best=100;for(let mask=0;mask<2**vs.length;mask++){let closure=new Set([0]);for(let i=0;i<vs.length;i++)if((mask>>i)&1)for(const x of [...closure])closure.add(x^vs[i]);let dim=Math.log2(closure.size);if(dim>=best)continue;if(edges.every(e=>e.some(v=>closure.has(v))))best=dim}return best}
   function claws(g){let out=[];for(let c=0;c<g.length;c++){let n=g[c];for(let i=0;i<n.length;i++)for(let j=i+1;j<n.length;j++)for(let k=j+1;k<n.length;k++)if(!g[n[i]].includes(n[j])&&!g[n[i]].includes(n[k])&&!g[n[j]].includes(n[k]))out.push([c,n[i],n[j],n[k]])}return out}
   function graph(n,es){let g=Array.from({length:n},()=>[]);for(let [a,b] of es){if(a!==b&&!g[a].includes(b)){g[a].push(b);g[b].push(a)}}return g}
   function check(edges,stats){let k=brute(edges);let b=find(edges,k,[],stats);if(!b||b.length!==k||!edges.every(e=>e.some(v=>has(b,v)))||(k>0&&find(edges,k-1,[],stats)!==null))throw Error("rank mismatch");return b}
