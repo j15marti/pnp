@@ -46,9 +46,9 @@ function check(){
         // M = numerator of weighted signed short-event mass / (den*R).
         let M=0;
         for(const x of promise)for(const o of res[z][x])if(q===n||o.q<=q)M+=w[z][x]*(o.g===parity(o.a&x)?1:-1);
-        // M^2 <= N D_q J, with restoration radius 0 and raw full parity family.
+        // M^2 <= N D_q J R, with restoration radius 0 and raw full parity family.
         // Derivation: (M/(den R))^2 <= (Wz/den) D_q [J/(Wz R^2)] N/(P C).
-        // den=P C R, giving RHS numerator D_q J N R? recompute below.
+        // den=P C R, giving RHS numerator as below.
         // (den R)^2 RHS = D_q J N * den/(P C) = D_q J N R.
         assert(M*M<=D[q]*Jz*N*R,"weighted cap");counts.cap++;
       }
