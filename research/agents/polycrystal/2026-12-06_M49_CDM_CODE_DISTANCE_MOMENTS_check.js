@@ -60,7 +60,7 @@ function run(){
    if(k===3)assert(score===18&&linear===16,"three-bit sharp example");counts.majority+=1<<k;
  }
  // Pairwise-separated dependent masks do not give higher-order independence.
- let dep=[0b0011,0b1100,0b1111];assert(dep[0]^dep[1]^dep[2]===0,"dependency"); // separate check with parentheses below
+ let dep=[0b0011,0b1100,0b1111];// Dependency is checked with explicit parentheses below.
  assert((dep[0]^dep[1]^dep[2])===0&&rank(dep)===2,"dependent code");
  for(let x=0;x<16;x++)assert(parity(syn(dep,x))===0,"dependent outputs");
  // fixed canonical saddle predicate (unique feasible row), invalid b wins for existential.
