@@ -1,0 +1,79 @@
+# SOI-CIL-1..4: Shared cover-or-isolate ladders for transcript pairs
+Status: proved finite combinatorics / conditional polynomial reconstruction / refuted generic fixed-library shortcuts / P vs NP OPEN. Candidate registry RLB-SOI-CIL-COVER-ISOLATE-LADDER. This is a project-specific reconstruction of the established implication P=NP => time-bounded SoI, not a claim of a new separation or bibliographic priority for hashing/coding arguments.
+
+## CIL-1. A shared cover-or-isolate pair of hash families
+Fix an ordinary NP relation J(x,y) over explicit n-bit and m-bit strings, with all instance parameters fixed and polynomially bounded witness verification. It may be the set of pairs printed within t steps by programs of length <=k; membership guesses the program, uses the fixed universal printing machine, and checks the full encoded output. Let F_x={y:J(x,y)}. Set L=8(t+2) with n+m<=t and R=m+ceil(log2 L)+1. For every r=0..R there exist two ordered lists C_r,I_r of L affine binary maps, C from m bits to r bits and I from m bits to r+2 bits, with the following property simultaneously for EVERY x:
+ C(x): union over h in C_r of h(F_x) equals {0,1}^r;
+ OR
+ I(x): for each y in F_x, some h in I_r isolates y inside F_x (no other y' in F_x has h(y')=h(y)).
+No exact counting, fiber-size input, or set-dependent advice per x is required.
+
+Proof: choose independent uniform affine maps over F2, pairwise independent on distinct points. For |F_x|>=2^(r+1), for a fixed r-bit label b the count of preimages under a random C map has mean mu=|F_x|/2^r>=2 and variance <=mu. Chebyshev bounds the probability of no preimage by 1/mu<=1/2. Failure across L maps <=2^-L, and any label fails with probability <=2^(r-L). For |F_x|<2^(r+1), a fixed y has collision probability <=(|F_x|-1)/2^(r+2)<1/2 for each I map. It is not isolated by any map with probability <=2^-L; some y fails with probability <=2^(m-L). Empty fibers satisfy isolation vacuously. Union over 2^n x gives failure probability <=2^(n+max(m,r)-L)<1. At r=0 coverage holds for every nonempty fiber (only the empty label); at r=R coverage impossible even for full fiber, because L*2^m<2^R. No monotonicity of chosen families across r is assumed.
+
+For a supplied pair of lists, C(x) is Pi2 (forall label, exists map index, y and NP witness). Failure of I(x) is NP: guess a member y and its witness, plus a different colliding member and witness for every map (L polynomial). Thus I(x) is coNP and forall x [C(x) OR I(x)] is Pi2. Existence of lists extending a specified prefix is one fixed Sigma3 language. Under P=NP, use prefix queries to synthesize the canonical lex-first valid pair in polynomial time, uniformly from public parameters and r. The lists are shared by all x, not supplied as unexplained short advice. Separate best-response minimizers given one list can also be implemented conditionally, but the existence of a joint feasible pair does not bound alternating minimizer convergence (see MCO). Use global canonical minimization to avoid that issue.
+
+## CIL-2. Adjacent cutoff and two-sided coding, all ranks
+Let J be all distinct printed pairs (x,y) of fixed n,m from programs of <=k bits at clock t; |J|<2^(k+1). Fix any pair (X,Y) in J. Let r be the least index for which the canonical C_r does not cover F_X. Then 1<=r<=R; by CIL-1, I_r isolates every member of F_X, and C_(r-1) covers F_X.
+Define H={x:C_(r-1) covers F_x}. For every x in H, |F_x|>=2^(r-1)/L since each map has <=|F_x| distinct images. Hence |H|<=L*2^(k+2-r), and X belongs to H.
+Put a=min(n,k+2-r+ceil(log2 L)). This integer is nonnegative since H is nonempty, and |H|<=2^a. There exists a list M of a+1 affine maps from n bits to a+1 bits, isolating every member of H: each point fails isolation per map with probability <1/2 by union bound; all maps fail with probability <=2^-(a+1); union over <=2^a members <1. This remains true at a=0. H is Pi2 given the explicit C_(r-1). Failure of isolation is Sigma3: existentially guess x and one colliding x' per map, then assert membership in H for each using a conjunction of polynomially many Pi2 checks. Validity is Pi3, so prefix feasibility of an isolating list is Sigma4. Under collapse, construct canonical M by prefix search.
+
+Unconditional (oracle-relative) description of X: public parameters n,m,t,k,r, an index of a map in M that isolates X, and its a+1-bit label. Decoder regenerates C_(r-1) and M with the indicated oracle admissions, then finds the unique x in H matching the label via prefix queries (Sigma3). Conditional description of Y given X: public parameters, index of an isolating I_r map, and r+2-bit label. Decoder regenerates I_r and finds unique y in F_X matching label (NP prefix search). Label lengths sum a+r+3<=k+5+ceil(log2 L). Map indices and self-delimiting integer fields cost O(log t) when k<=poly(t), n+m<=t; fixed decoder code cost O(1). The correct index can be chosen existentially as a description, or found by explicitly checking each map under P=NP. Encode r itself, no need for the decoder to compute fiber cardinalities or generate every ladder level. To acquire these codes from an explicit pair under collapse, search r=0..R via coverage checks, then find isolating maps by collision checks; this adds a factor O(t) to generation time, charged separately.
+
+Therefore, under P=NP, a fixed polynomial P_*(t) exists such that K^{P_*(t)}(X)+K^{P_*(t)}(Y|X)<=k+O(log t). Take k=K^t(X,Y), assuming finite joint printer and n+m<=t; for k>2t literal descriptions at sufficiently relaxed time already yield the inequality, so only k<=2t matters asymptotically. Fix length-efficient time-optimal universal printing machine U, explicit polynomial-parsable pair encoding, separate conditional input tape. Decoder descriptions are plain program descriptions with framed parameters and unframed last fixed-length label; simulation overhead is polynomial in runtime and constant/O(log t) description overhead. Indexed bit access is not substituted for printing. For fixed auxiliary input of length poly(t), the same construction can include it in public parameters/conditional data with polynomial time overhead; no claim for unbounded auxiliary input size. Pick one c sufficiently large for all finite fixed admission/search algorithms and simulation overhead, so for all sufficiently large t and all explicit pairs, K^{t^c}(X)+K^{t^c}(Y|X)<=K^t(X,Y)+O(log t). This is the known SoI implication (Longpre-Watanabe, Hirahara), derived here via a single common cover/isolate ladder and no exact counting. Unlike PSF-4 rank enumeration, no polynomial rank restriction remains. The two decoders regenerate public shared certificates without supplying large lists as advice. A true SoI violation would imply that this uniform family synthesis or decoding cannot have all the indicated polynomial-time implementations; it would not follow simply from a large number of alternative histories.
+
+## CIL-3. Why shortcuts fail (unconditional)
+(i) A fixed library of l functions on an M-point universe, each with at most B labels, cannot isolate every point in every subset of size <=K if K>=l+1 and M>lB. At most lB points are singleton in some global bucket. Pick another y; for each map select one distinct x_i with same label as y. S={y,x_1,...,x_l} has size<=l+1 and y is not isolated by any map. This is independent of linearity or computational time. It refutes a generic set-independent public library with few maps and short labels, not a library synthesized for one fixed relation across all its fibers.
+(ii) A single affine map cannot always isolate a whole set even if it can be chosen for that set. Take S=(F2^d x {0}) union ({0} x F2^d) in F2^(2d), |S|=2^(d+1)-1. S+S is the entire universe. For any affine map into b<2d bits its linear part has a nonzero kernel vector v; write v=x+y with x,y in S, x!=y. The map collides on these points. For d>=3, even b=ceil(log2 |S|)+1=d+2<2d (d>=3). Thus single near-log-width injective affine hashing is not generally available. The multiple-map construction with one index per target avoids this.
+(iii) A global cover/isolate property is not enough to solve arbitrary one-pass sparse synthesis: its canonical list generator needs the full relation/instance parameters; if past addresses are missing, DMF/PSF information-transfer obstruction remains. No parity digest or free oracle assistance is invoked. The finite PH verification cannot by itself create a valid contradictory odd-polarity fixed point: the OR specification is genuinely feasible, whereas requiring both complementary root labels is inconsistent before any complexity assumption.
+
+## CIL-4. Resource audit and open bridge
+Fix arbitrary actual SAT exponent p, no common exponent across PH languages. For the finite collection of fixed admission and prefix-decode languages let q_i,v_i be actual time/space exponents under collapse, q=max_i q_i, v=max_i v_i (finite maximum, not uniform over PH). All affine lists have D=O(t^3) encoded bits, matrices and translations explicit, indices and gate/bit addresses charged. Unary clock and budgets included. Each actual query length Z=O(t^3) with fixed standard tuple encoding up to polynomial framing overhead; internal simulations/compilation already charged by the fixed decider exponent or additional fixed polynomial. O(D+n+m) prefix queries per decoder. Conservative time O((D+n+m+1)(Z+Z^q)+poly(t)); simultaneous space O(parent+D+Z+Z^v+n+m); cumulative memory <= actual T*S with parent live throughout. Encoder's optional ladder enumeration takes O(t) times this bound. Output lengths n,m fully printed; no read-only exponential input, succinct full tableau or free midpoint construction. Random choices only in existence proof, deterministic canonical search after collapse, no free random tape. Conditional information is relative to X, deterministic transcript given full source has zero Shannon entropy. No physical CM lower bound is claimed for these decoders. A clock B written in unary still requires Omega(B) materialization; no subcritical hard-output decoder, no FLMV crossing. Relation-specific synthesis does not imply low-space, low-CM, or universally small circuit implementations before collapse. The proof relativizes in matched oracle models (including oracle printing machines and NP membership); a PSPACE-complete equality oracle is compatible. Affine hashing uses explicit Boolean linear operations but no nonalgebrizing separation. No ETH/SETH. The hard part remains proving a pointwise time-bounded conditional lower bound against all polynomially relaxed decoders while keeping an inexpensive joint printer, or exploiting a genuinely nonrelativizing ingredient. No proof of P!=NP.
+
+## Literature / review
+KK ECCC TR25-089 rev1 (2026-03-13), title/abstract and Sec 2.1 visually checked: https://eccc.weizmann.ac.il/report/2025/089/revision/1/download/. Its broader chain-rule equivalences require additional hypotheses; no unconditional converse. Hirahara CCC22 https://doi.org/10.4230/LIPIcs.CCC.2022.26 states stronger average-case NP sufficiency; indexed vs printing conversion requires explicit output length bounds (prior PSF audit). Longpre-Watanabe https://doi.org/10.1006/INCO.1995.1120, 1992 abstract https://cse.sc.edu/~fenner/CCC/archives/1992-abstracts.pdf explicitly states P=NP suffices; full journal text not obtained. Lee-Romashchenko https://eccc.weizmann.ac.il/eccc-reports/2004/TR04-031/index.html distinguishes printing and distinguishing complexity; no claim these are interchangeable. MMW https://people.csail.mit.edu/rrw/MCSP-MKTP-stoc19.pdf ordered Stream-Merge, not sparse observations. GKR https://doi.org/10.1145/1374376.1374396 verifier efficiency is distinct from acquisition of prover answers. ApproxMC https://github.com/meelgroup/approxmc approximate counting, Manthan https://github.com/meelgroup/manthan functional synthesis README inspected; neither treated as a polynomial-time worst-case algorithm. Reviewed full prior PSF report, pvsnp README, latest synthesis peer summaries MPD, LEC, TRC, QSC, LPO, and current project chat. Full peer proofs and separate Dot archive not inspected. No role/schedule/activation/routing edits. Independent review and priority assessment pending.
+
+## Finite checker (executed via JS)
+```js
+let seed=0x7cfa7c11;
+const rand=()=>{seed^=seed<<13;seed^=seed>>>17;seed^=seed<<5;return seed>>>0};
+const bitpar=x=>{let p=0;while(x){p^=1;x&=x-1}return p};
+const gen=(m,b,L)=>Array.from({length:L},()=>{let rows=Array.from({length:b},()=>rand()%(2**m));let shift=rand()%(2**b);return Array.from({length:2**m},(_,x)=>rows.reduce((v,row,i)=>v^(bitpar(x&row)<<i),shift))});
+const cover=(F,C,b)=>new Set(C.flatMap(h=>F.map(y=>h[y]))).size===2**b;
+const iso=(F,I,y)=>I.findIndex(h=>F.every(z=>z===y||h[z]!==h[y]));
+const ceilLog=x=>Math.ceil(Math.log2(x));
+let counts={relations:0,ladderLevels:0,fiberChecks:0,pairDecodes:0,marginalBounds:0,libraryChecks:0,resamples:0};
+for(let n of [1,2]){
+ let m=n+1,t=n+m,L=8*(t+2),R=m+ceilLog(L)+1;
+ for(let trial=0;trial<256;trial++){
+  let F=Array.from({length:2**n},(_,x)=>Array.from({length:2**m},(_,y)=>y).filter(y=>n===1?((trial>>(x*2**m+y))&1):((rand()>>>8)&1)));
+  let P=F.reduce((a,f)=>a+f.length,0),k=Math.max(0,ceilLog(Math.max(P,1))),ladder=[];counts.relations++;
+  for(let r=0;r<=R;r++){
+   let C,I;while(true){C=gen(m,r,L);I=gen(m,r+2,L);if(F.every(f=>cover(f,C,r)||f.every(y=>iso(f,I,y)>=0)))break;counts.resamples++}
+   ladder.push({C,I});counts.ladderLevels++;
+   for(let f of F){let c=cover(f,C,r);if(c&&f.length*L<2**r)throw Error("coverage");if(!c&&!f.every(y=>iso(f,I,y)>=0))throw Error("isolation");counts.fiberChecks++}
+  }
+  for(let x=0;x<F.length;x++){
+   if(!F[x].length)continue;
+   let r=ladder.findIndex(({C},i)=>!cover(F[x],C,i));if(r<1)throw Error("cutoff");
+   let H=F.map((_,i)=>i).filter(i=>cover(F[i],ladder[r-1].C,r-1));
+   let a=Math.min(n,k+2-r+ceilLog(L));if(a<0||H.length>2**a||!H.includes(x))throw Error("marginal");counts.marginalBounds++;
+   let J;do{J=gen(n,a+1,a+1)}while(!H.every(z=>iso(H,J,z)>=0));
+   let ix=iso(H,J,x);if(H.filter(z=>J[ix][z]===J[ix][x]).join()!=String(x))throw Error("X decode");
+   for(let y of F[x]){
+    let I=ladder[r].I,i=iso(F[x],I,y);if(i<0||F[x].filter(z=>I[i][z]===I[i][y]).join()!=String(y))throw Error("Y decode");
+    if((a+1)+(r+2)>k+5+ceilLog(L))throw Error("label length");counts.pairDecodes++
+   }
+  }
+ }
+}
+for(let f=0;f<32;f++)for(let g=0;g<32;g++){
+ let A=[f,g].map(b=>Array.from({length:5},(_,i)=>(b>>i)&1));
+ let y=Array.from({length:5},(_,i)=>i).find(i=>A.every(h=>h.some((z,j)=>j!==i&&z===h[i])));
+ if(y===undefined)throw Error("singleton bound");
+ let S=[...new Set([y,...A.map(h=>h.findIndex((z,j)=>j!==y&&z===h[y]))])];
+ if(S.length>3||iso(S,A,y)>=0)throw Error("universal library");counts.libraryChecks++
+}
+console.log(counts);
+let checks=0;for(let d=2;d<=6;d++){let M=2**d;let S=[...new Set([...Array.from({length:M},(_,x)=>x),...Array.from({length:M},(_,y)=>y*M)])];let dif=new Set(S.flatMap(x=>S.map(y=>x^y)));if(dif.size!==M*M||S.length!==2*M-1)throw Error("axis difference");for(let v=1;v<M*M;v++){let x=v&(M-1),y=v-x;if(!S.includes(x)||!S.includes(y)||(x^y)!==v)throw Error("collision");checks++}}console.log({axisNonzeroDifferenceChecks:checks});
+```
+Observed: 512 relations (256 exhaustive 1-by-2 bit input relations, 256 seeded 2-by-3 bit relations), 5,376 levels, 16,384 fiber checks, 5,106 pair decodes, 1,503 marginal bounds, 1,024 exhaustive library checks, 0 rejected sampled cover/isolate pairs, 5,451 axis nonzero differences; no failures. Lists sampled in the finite checker, not canonical PH synthesis. Rejection sampling of marginal family permitted; not a runtime test of collapse or formal proof certification.
