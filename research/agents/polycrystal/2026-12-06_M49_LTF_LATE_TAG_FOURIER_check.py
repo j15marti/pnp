@@ -81,14 +81,16 @@ def main():
         v=[i for i in range(3) if not (r>>i&1)]
         idx=((x>>v[0])&1)|(((x>>v[1])&1)<<1)
         return mask>>idx&1
-    valid_graphs=0;flat_checks=0
+    valid_graphs=0;flat_checks=0;hull_checks=0
     for masks in it.product(range(16),repeat=3):
         F=[sum(component(masks[i],x,1<<(2-i))<<i for i in range(3)) for x in range(8)]
         if not all(parity(b&(F[x]^F[x^(((b&1)<<2)|(b&2)|((b&4)>>2))]))==(b==7) for b in range(1,8) for x in range(8)):continue
         valid_graphs+=1
+        points=[x|(F[x]<<3) for x in range(8)]
+        assert len(span([v^points[0] for v in points]))==64;hull_checks+=1
         assert all((F[0]^F[u]^F[v]^F[u^v])==(Q(0)^Q(u)^Q(v)^Q(u^v)) for u in range(8) for v in range(8))
         for x in range(8):
             for u,v in it.combinations(range(1,8),2):
                 assert F[x]^F[x^u]^F[x^v]^F[x^u^v];flat_checks+=1
-    print(json.dumps({'graph_candidates':4096,'valid_graphs':valid_graphs,'affine_flat_checks':flat_checks,'local_decoder_rows':local,'full_correctness_checks':full,'linear_section_constraints':checks,'successful_three_bit_late_linear_sections':good,'static_escape_probe_counts':witness,'groups':{b:{'support':sorted(S),'base_columns':L,'tag_columns':[H(1<<i) for i in range(6)]} for b,(S,L) in groups.items()},'static_helper_coefficients':[a,c]},indent=2))
+    print(json.dumps({'graph_candidates':4096,'valid_graphs':valid_graphs,'affine_flat_checks':flat_checks,'full_hull_checks':hull_checks,'local_decoder_rows':local,'full_correctness_checks':full,'linear_section_constraints':checks,'successful_three_bit_late_linear_sections':good,'static_escape_probe_counts':witness,'groups':{b:{'support':sorted(S),'base_columns':L,'tag_columns':[H(1<<i) for i in range(6)]} for b,(S,L) in groups.items()},'static_helper_coefficients':[a,c]},indent=2))
 if __name__=='__main__':main()
