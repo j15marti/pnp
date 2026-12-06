@@ -1,7 +1,7 @@
 // M49-HSC finite checker. Run with node. Exhaustive small-word tests, not SAT acquisition or physical benchmarks.
 function checker(){
   let seed=490061, tests={machines:0,schur:0,rank:0,field:0,boolean:0,equality:0,matching:0};
-  const rand=n=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed%n};
+  const rand=n=>{seed^=seed<<13;seed^=seed>>>17;seed^=seed<<5;return (seed>>>0)%n};
   const assert=(v,msg)=>{if(!v)throw Error(msg)};
   const mul=(a,b)=>{let x=0;while(b){if(b&1)x^=a;b>>=1;a<<=1;if(a&4)a^=7}return x};
   const dot=(a,b)=>a.reduce((s,v,i)=>s^mul(v,b[i]),0);
@@ -21,8 +21,8 @@ function checker(){
       layers.push({P,S,dict:span(P.map(p=>S.map(s=>f(p+s))),S.length)});
     }
     const mats=[];
-    for(let t=0;t<L;t++){let {P,S,dict}=layers[t],next=layers[t+1];let rows=Array.from({length:S.length},()=>[]);
-      for(let l=0;l<A;l++) {const mat=Array.from({length:S.length},(_,j)=>{let e=Array(S.length).fill(0);e[j]=1;let c=dict.get(e.join(""));return next.S.map(s=>P.reduce((v,p,i)=>v^((c>>i&1)?f(p+String(l)+s):0),0))});rows[0];if(l===0)mats[t]=[];mats[t].push(mat)}
+    for(let t=0;t<L;t++){let {P,S,dict}=layers[t],next=layers[t+1];
+      for(let l=0;l<A;l++) {const mat=Array.from({length:S.length},(_,j)=>{let e=Array(S.length).fill(0);e[j]=1;let c=dict.get(e.join(""));return next.S.map(s=>P.reduce((v,p,i)=>v^((c>>i&1)?f(p+String(l)+s):0),0))});if(l===0)mats[t]=[];mats[t].push(mat)}
     }
     return z=>{let u=layers[0].S.map(s=>f(s));for(let t=0;t<L;t++){let v=Array(layers[t+1].S.length).fill(0);for(let l=0;l<A;l++){let w=z[l>>1]^(l%2?0:1);for(let j=0;j<v.length;j++)v[j]^=mul(w,dot(u,mats[t][l].map(row=>row[j])))}u=v}return u[0]??0}
   }
