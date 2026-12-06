@@ -1,7 +1,7 @@
 function check(){
  let checks={plane:0,anchors:0,decoder:0,coeff:0,fullLine:0,counts:0};
  function ok(x,k){if(!x)throw Error("failed "+k);checks[k]++}
- let seed=17039; function rnd(m){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed%m}
+ let seed=17039; function rnd(m){seed^=seed<<13;seed^=seed>>>17;seed^=seed<<5;return (seed>>>0)%m}
  function parity(x){let r=0;while(x){r^=x&1;x>>>=1}return r}
  for(const [b,mod,n] of [[2,7,2],[3,11,2],[3,11,3],[4,19,4],[5,37,5]]){
  const q=1<<b,K=1<<n;
@@ -21,10 +21,11 @@ function check(){
  function D(d,x){if(d){let [A,B]=projection(d,x);return E(A,B)}let z=1;for(let v of x)z=mul(z,1^v);return z&1}
  for(let d=0;d<K;d++)for(let v=0;v<K;v++)ok(D(d,vec(v))===Number(d===v),"anchors");
  function decode(x){let out=[];for(let j=0;j<n;j++){if(!x[j])continue;let B0=0,k=0,vars=[];for(let i=0;i<n;i++)if(i!==j){let v=beta[k++];B0^=mul(v,x[i]);if(i>j)vars.push([i,v])}
- // Small-fixture linear solve by building a table of all linear combinations.
- // Production uses Gaussian elimination in b binary coordinates.
- let dictionary=new Map([[0,0]]);for(const [i,v] of vars){for(const [s,d] of [...dictionary])dictionary.set(s^v,d|(1<<i))}
- for(const B of [0,mul(x[j],ia),mul(x[j],ib)]){let d=dictionary.get(mul(B^B0,inv(x[j])));if(d!==undefined)out.push(d|(1<<j))}
+ // Binary Gaussian elimination with a coefficient mask.
+ let basis=Array(b).fill(null);
+ for(const [i,v0] of vars){let v=v0,d=1<<i;for(let k=b-1;k>=0;k--)if(v&(1<<k)){if(basis[k]){v^=basis[k][0];d^=basis[k][1]}else{basis[k]=[v,d];break}}}
+ function solve(v){let d=0;for(let k=b-1;k>=0;k--)if(v&(1<<k)){if(!basis[k])return undefined;v^=basis[k][0];d^=basis[k][1]}return d}
+ for(const B of [0,mul(x[j],ia),mul(x[j],ib)]){let d=solve(mul(B^B0,inv(x[j])));if(d!==undefined)out.push(d|(1<<j))}
  }return out.sort((a,b)=>a-b)}
  let directions=q**n,exhaustive=directions<=512,iterations=exhaustive?directions-1:180;
  let counts=Array(K).fill(0);
