@@ -54,3 +54,6 @@ Williams: https://arxiv.org/abs/2502.17779
 Pudlak-Thapen: https://arxiv.org/abs/2606.10535
 Aaronson-Wigderson: https://www.scottaaronson.com/papers/alg.pdf
 Public repo controls: https://github.com/berkeley-abc/abc and https://github.com/lonsing/depqbf
+
+## Framing clarification
+A b-bit helper has at most 2^b distinguishable reply symbols, including all framing, termination and observable timing information. A variable-length unframed binary string of length <=b is not automatically such an alphabet: its length must be encoded/charged or included in the alphabet cardinality A, replacing 2^b by A. Raw bit probes likewise have exactly two possible symbols. The constructive schedule has explicit preprocessing O(m) source reads, challenge scanning O(m) per invocation, and helper physical work charged separately (at most the sum of their chosen support sizes in direct raw reads, with rereads counted, plus local logic and addresses). The capacity W is an analytic width, not a physical resource expenditure.
