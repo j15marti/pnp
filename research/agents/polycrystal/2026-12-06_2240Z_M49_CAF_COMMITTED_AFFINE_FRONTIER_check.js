@@ -24,6 +24,6 @@ console.log(checker());
 function extra(){
 let tests={height:0,rankGrowth:0};function check(x,k){if(!x)throw Error(k);tests[k]++}function par(x){let p=0;while(x){p^=1;x&=x-1}return p}function U(a,b,c){return a>b||a>c}
 for(let K=1;K<=4;K++)for(let bad=0;bad<=1;bad++){let sat=false;for(let a=1;a<=K;a++)for(let b=1;b<=K;b++)for(let c=1;c<=K;c++)for(let d=1;d<=K;d++)for(let e=1;e<=K;e++){let ok=U(a,b,c)&&U(c,a,b)&&(!bad||(U(b,d,e)&&U(e,b,d)));check(!ok||a>b&&(!bad||b>d),"height");sat||=ok}check(sat===(K>=2+bad),"height")}
-for(let m=1;m<=8;m++)for(let y=0;y<(1<<m);y++){let rows=[],rhs=[],remaining=Array.from({length:1<<m},(_,i)=>i);for(let j=0;j<m;j++){let d=remaining.find(x=>x!==y)^y;let a=d&-d;rows.push(a);rhs.push(par(a&y));remaining=remaining.filter(x=>par(a&x)===par(a&y));check(remaining.length===2**(m-j-1),"rankGrowth")}check(remaining[0]===y,"rankGrowth")}
+for(let m=1;m<=8;m++)for(let y=0;y<(1<<m);y++){let rows=[],rhs=[],remaining=Array.from({length:1<<m},(_,i)=>i);for(let j=0;j<m;j++){let d=remaining[0]^remaining[1];let a=d&-d;rows.push(a);rhs.push(par(a&y));remaining=remaining.filter(x=>par(a&x)===par(a&y));check(remaining.length===2**(m-j-1),"rankGrowth")}check(remaining[0]===y,"rankGrowth")}
 return tests}
 console.log(extra());
