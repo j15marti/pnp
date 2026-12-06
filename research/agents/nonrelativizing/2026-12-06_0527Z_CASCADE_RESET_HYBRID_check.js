@@ -1,6 +1,6 @@
 /* M49-RHY finite integer controls; run node 2026-12-06_0527Z_CASCADE_RESET_HYBRID_check.js */
 function check(){
- let seed=49127,checks=0;function rnd(n){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed%n}function ok(x){checks++;if(!x)throw Error("assertion "+checks)}
+ let seed=49127,checks=0;function rnd(n){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return (seed>>>8)%n}function ok(x){checks++;if(!x)throw Error("assertion "+checks)}
  const pol=Array.from({length:4},(_,i)=>[i&1,(i>>1)&1]);
  for(let trial=0;trial<512;trial++){
   // r is hidden tape, local observations o,p. Child payoff z; a bounds |z| (acceptance envelope).
