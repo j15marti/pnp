@@ -53,3 +53,22 @@ function checkBDQ(){
  return counts;
 }
 console.log(JSON.stringify(checkBDQ()));
+
+function packetControls(){
+ const wt=x=>{let n=0;while(x){x&=x-1;n++}return n};
+ const hist=new Map(),N=16,c=4,q=3,d=2,e=1,B=8;
+ for(let y=0;y<2**N;y++){
+   let code=0;for(let a=0;a<c;a++){let z=0;for(let x=0;x<N;x++)z+=((y>>x)&1)*((wt(a&x)&1)?-1:1);code=4*code+((z%q)+q)%q}
+   hist.set(code,(hist.get(code)||0)+1);
+ }
+ const entries=[...hist],sets=Array.from({length:2**B},(_,u)=>entries.map(([z])=>wt(u^z)<=e));
+ const cap=2**N*((1+2**(1-N/c))/q)**c,V=1+B;
+ let count=0,max=0;
+ for(let u=0;u<2**B;u++)for(let v=0;v<2**B;v++){
+   let mass=0;for(let i=0;i<entries.length;i++)if(sets[u][i]||sets[v][i])mass+=entries[i][1];
+   if(mass>2*cap*V+1e-8||2*cap*V>=2**N)throw Error("nontrivial packet bound");
+   count++;max=Math.max(max,mass);
+ }
+ return {count,max,upper:2*cap*V,sourceCount:2**N};
+}
+console.log(JSON.stringify(packetControls()));
