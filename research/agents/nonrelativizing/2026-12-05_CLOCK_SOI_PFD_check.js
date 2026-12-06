@@ -1,0 +1,8 @@
+// Finite controls only; no hypothetical polynomial hierarchy solver is executed.
+let checks=0, maps=0, norm=0, padding=0, hashes=0; function ok(x){if(!x)throw Error("failed");checks++}
+for(let m=0;m<=7;m++)for(let z=0;z<4**m;z++){let a=Array.from({length:m},(_,i)=>Math.floor(z/4**i)%4-1), seen=new Map(),def=[]; for(let i=0;i<m;i++){if(a[i]<0||seen.has(a[i]))def.push(i);else seen.set(a[i],i)}ok(def.length===m-seen.size);maps++; for(let i=0;i<m;i++)if(a[i]>=0){let j=seen.get(a[i]);ok(j<=i&&a[j]===a[i]&&seen.get(a[j])===j);norm++} }
+for(let n=1;n<=8;n++)for(let count=0;count<=2**n;count++)for(let r=1;r<=8;r++){let s=count*2**r;for(let d=0;d<Math.min(2**r,5);d++){ok(Math.floor((s+d)/2**r)===count);padding++}}
+let state=82931; function rnd(n){state=(Math.imul(state,1664525)+1013904223)>>>0;return Math.floor(state/4294967296*n)}
+function parity(x){let b=0;while(x){b^=1;x&=x-1}return b}
+for(let n=2;n<=9;n++)for(let trial=0;trial<100;trial++){let m=1+rnd(Math.min(30,2**n)),S=new Set();while(S.size<m)S.add(rnd(2**n));let a=[...S],r=Math.ceil(Math.log2(m))+1;let bank=Array.from({length:n+2},()=>Array.from({length:r},()=>[rnd(2**n),rnd(2)]));let H=(j,x)=>bank[j].reduce((v,[row,b])=>2*v+(parity(row&x)^b),0);let canonical=x=>{for(let j=0;j<bank.length;j++){let v=H(j,x);if(a.filter(y=>H(j,y)===v).length===1)return [j,v]}return null};if(a.some(x=>canonical(x)===null))continue;let enc=new Map(a.map(x=>[canonical(x).join(","),x]));ok(enc.size===m);for(let j=0;j<bank.length;j++)for(let v=0;v<2**r;v++){let cand=a.filter(x=>H(j,x)===v);let out=cand.length===1&&canonical(cand[0]).join(",")===[j,v].join(",")?cand[0]:undefined;ok(out===enc.get([j,v].join(",")));hashes++}}
+console.log({checks,maps,norm,padding,hashes});
