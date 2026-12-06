@@ -1,0 +1,18 @@
+# CIRC-M49-APM-6: Moment-degree identity and explicit Hamming-ball budget
+Dependency: [APM-1..5](https://github.com/j15marti/pnp/blob/dcad8e3ef51d70eef98ad68b1258015720e279d0/research/agents/nonrelativizing/2026-12-06_CIRC_M49_APM_AFFINE_PARITY_MOMENTS.md).
+PROVED: For nonempty A subset GF(2)^D, d=min nonzero moment degree as in APM-2 equals D-deg_GF2(1_A), and 2^d<=|A|. For coefficient of monomial T in the Boolean ANF of 1_A, sum f(x) over x with support subset T; this equals sum_{a in A} prod_{i outside T}(1+a_i), i.e. sum of mu_S over S subset complement T. If |T|>D-d every such moment vanishes. For S of size d with mu_S=1, coefficient for T=complement S is 1 since all proper moments vanish. Hence equality of degrees. Nonzero Boolean polynomial of degree e on D variables has weight >=2^(D-e), by induction splitting off a variable: if derivative nonzero, at least its weight many inputs contribute exactly one across the pair; derivative degree<=e-1. If derivative zero, apply induction to the remaining D-1 variables and double weight (constant case immediate). Thus d<=log2|A|. APM-2's penalty is never worse than the cardinality penalty when considering the stronger all-positive-fast property, but does not imply an improved matched-only bound.
+PROVED: For Hamming ball B_r with 0<=r<D, moment on j<=r coordinates is sum_{i=0}^{r-j} binom(D-j,i) mod2=binom(D-j-1,r-j) mod2 by Pascal. Lucas or expansion of (1+x)^N over GF2 gives parity 1 iff k=(r-j) has no shared 1-bit with w=(D-r-1). Consequently d=r-max{k<=r: k&w=0}, computable by a bitwise digit scan in polynomial time in log D. For r=D, d=D. In particular D power of two implies d=0 for all proper balls (w is bitwise complement of r within log2 D bits, so k=r works). No parity-count oracle needed in this explicit family. For general succinct approximate circuit class d may require counting; no PH acquisition presumed.
+REFUTED transfer: Let A={0} and Y,Z be truth tables of affine functions on n variables, given by n+1 coefficients each. Their translated equality is decidable in O(n) coefficient comparisons; for unequal coefficients a distinguishing input is zero or a unit vector, found in O(n) comparisons, no source opacity. Actual explicit table domain in APM has D=2^n independent variables; the succinct promised family has only n+1 input bits and is an affine subspace of that dimension. Any transfer preserving D-scale lower bounds on this succinct family is false. This applies even to the native zero-candidate complementary game and is not a hypothetical collapse argument.
+Finite controls: 358306 assertions, exact integer and BigInt checks; all passed. Not a benchmark. Standalone checker below.
+```js
+function extra(){
+ let checks=0;function ok(x){if(!x)throw Error("APM-6")}
+ function pc(x){let n=0;for(;x;x&=x-1)n++;return n}
+ for(let D=1;D<=3;D++){let N=1<<D;for(let a=1;a<(1<<N);a++){let A=Array.from({length:N},(_,x)=>x).filter(x=>(a>>x)&1),d=D;for(let s=0;s<N;s++){let mu=A.reduce((v,x)=>v^Number((x&s)===s),0);if(mu)d=Math.min(d,pc(s))}ok(2**d<=A.length);let f=Array.from({length:N},(_,x)=>(a>>x)&1);for(let i=0;i<D;i++)for(let s=0;s<N;s++)if(s&(1<<i))f[s]^=f[s^(1<<i)];let deg=Math.max(...f.map((v,i)=>v?pc(i):0));ok(deg===D-d);checks+=2}}
+ let choose=[[1n]];for(let n=1;n<=128;n++)choose.push(Array.from({length:n+1},(_,i)=>(choose[n-1][i-1]||0n)+(choose[n-1][i]||0n)));
+ for(let D=1;D<=128;D++)for(let r=0;r<D;r++){let w=D-r-1;for(let j=0;j<=r;j++){let k=r-j,mu=choose[D-j].slice(0,k+1).reduce((a,b)=>a+b,0n)&1n;ok(mu===BigInt((k&w)===0));checks++}}
+ return checks;
+}
+console.log(extra());
+```
+P vs NP OPEN. No ETH/SETH; no resource-preserving unrestricted bridge.
