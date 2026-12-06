@@ -1,0 +1,23 @@
+// M49-SDM finite checks; not proof of asymptotic theorems.
+console.log((function check(){
+ let seed=123456789, rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed}, pop=x=>{let p=0;while(x){x&=x-1;p++}return p}, parity=x=>pop(x)&1;
+ let counts={modular:0,sparse:0,planted:0,divisibility:0};
+ function assert(a,m){if(!a)throw Error(m)}
+ function linCount(forms,N){let b=Array(N).fill(0),rank=0,mask=(1<<N)-1;for(let f of forms){let x=(f&mask)|((1^((f>>N)&1))<<N);for(let j=N-1;j>=0;j--)if(x&(1<<j)){if(b[j])x^=b[j];else{b[j]=x;rank++;x=0;break}}if(x&(1<<N))return 0}return 2**(N-rank)}
+ function evalF(n,gates,outs,x){let N=n+gates.length,z=x|(1<<N);gates.forEach(([a,b],i)=>{if(parity(a&z)&parity(b&z))z|=1<<(n+i)});return outs.reduce((v,f,i)=>v|(parity(f&z)<<i),0)}
+ function moment(n,gates,outs,A,h){let g=gates.length,N=n+g,mod=2**h,k=pop(A),slack=g+k-n+h-1,forms=outs.filter((_,i)=>A&(1<<i)),sum=0;
+ function rec(i,loss,t,coef,fs){if(loss>slack||t>=h)return;if(i===g){sum=(sum+coef*linCount(fs,N))%mod;return}let [a,b]=gates[i],z=1<<(n+i);rec(i+1,loss+2,t,coef,fs);rec(i+1,loss+1,t,-coef,fs.concat(z));rec(i+1,loss,t,-coef,fs.concat(a,b));rec(i+1,loss,t+1,2*coef,fs.concat(z,a,b))}
+ rec(0,0,0,1,forms);return (sum+mod)%mod}
+ function rref(A){let M=A.map(r=>r.slice()),piv=[],r=0;for(let j=0;j<(M[0]?.length||0)&&r<M.length;j++){let i=M.findIndex((row,k)=>k>=r&&row[j]);if(i<0)continue;[M[i],M[r]]=[M[r],M[i]];for(let k=0;k<M.length;k++)if(k!==r&&M[k][j])M[k]=M[k].map((v,l)=>v^M[r][l]);piv.push(j);r++}return {M,piv}}
+ function solve(A,b){let r=rref(A.map((row,i)=>row.concat(b[i])));assert(r.piv.length===A.length&&r.piv.every((p,i)=>p===i),"singular");return r.M.map(row=>row[A.length])}
+ function mul(A,v){return A.map(row=>row.reduce((s,x,i)=>s^(x&v[i]),0))}
+ function paritySupport(n,D,mom){let k=Math.min(n,Math.floor(Math.log2(2*D))),masks=Array.from({length:1<<n},(_,i)=>i).filter(i=>pop(i)<=k);let H=masks.map(a=>masks.map(b=>mom[a|b]&1));let B=rref(H).piv.map(i=>masks[i]);if(!B.length)return [];let G=B.map(a=>B.map(b=>mom[a|b]&1)),init=solve(G,B.map(a=>mom[a]&1));let nodes=[[0,init]];
+ for(let i=0;i<n;i++){let Hi=B.map(a=>B.map(b=>mom[a|b|(1<<i)]&1));let next=[];for(let [label,v] of nodes){let v1=solve(G,mul(Hi,v)),v0=v.map((x,j)=>x^v1[j]);if(v0.some(Boolean))next.push([label,v0]);if(v1.some(Boolean))next.push([label|(1<<i),v1]);}nodes=next}
+ return nodes.map(x=>x[0]).sort((a,b)=>a-b)}
+ function signedDecode(n,D,mom){let h=Math.ceil(Math.log2(2*D+1)),mod=2**h,k=Math.min(n,Math.floor(Math.log2(2*D))),masks=Array.from({length:1<<n},(_,i)=>i).filter(i=>pop(i)<=Math.min(n,2*k+1));let out=Array(1<<n).fill(0),res=mom.slice();for(let j=0;j<h;j++){let S=paritySupport(n,D,res),M=2**(h-j);for(let y of S)out[y]+=2**j;for(let A of masks){let delta=S.filter(y=>(y&A)===A).length;let val=((res[A]-delta)%M+M)%M;assert(val%2===0,"invalid digit");res[A]=val/2}}return out.map(x=>x>D?x-mod:x)}
+ function directMom(n,vals,A){let r=0;for(let y=0;y<(1<<n);y++)if((y&A)===A)r+=vals[y];return r}
+ for(let n=1;n<=5;n++)for(let g=0;g<=n+2;g++)for(let trial=0;trial<12;trial++){let N=n+g,c=1<<N,aff=i=>(rand()&((1<<i)-1))|((rand()>>>31)?c:0),gates=Array.from({length:g},(_,i)=>[aff(n+i),aff(n+i)]),outs=Array.from({length:n},()=>aff(N)),vals=Array(1<<n).fill(0);for(let x=0;x<(1<<n);x++)vals[evalF(n,gates,outs,x)]++;for(let A=0;A<(1<<n);A++)for(let h=1;h<=3;h++){let mod=2**h,actual=moment(n,gates,outs,A,h),expected=directMom(n,vals,A)%mod;assert(actual===expected,"modular");counts.modular++;if(n-g-pop(A)>=h){assert(actual===0,"divisibility");counts.divisibility++}}}
+ for(let n=1;n<=6;n++)for(let D=1;D<=Math.min(5,1<<n);D++)for(let trial=0;trial<30;trial++){let vals=Array(1<<n).fill(0),sites=Array.from({length:1<<n},(_,i)=>i);for(let i=sites.length-1;i>0;i--){let j=rand()%(i+1);[sites[i],sites[j]]=[sites[j],sites[i]]}for(let y of sites.slice(0,Math.min(2*D,sites.length)))vals[y]=(rand()%(2*D+1))-D;let h=Math.ceil(Math.log2(2*D+1)),M=2**h,mom=vals.map((_,A)=>(directMom(n,vals,A)%M+M)%M);let decoded=signedDecode(n,D,mom);assert(decoded.every((v,i)=>v===vals[i]),"sparse signed");counts.sparse++}
+ for(let n=2;n<=7;n++)for(let g=Math.max(1,n-3);g<n;g++){let N=n+g,gates=Array.from({length:g},(_,i)=>[i?1<<(n+i-1):1,1<<(i+1)]),outs=Array.from({length:n},(_,i)=>(1<<i)^(i===0?1<<(n+g-1):0)),d=2**(n-g-1),h=Math.ceil(Math.log2(2*d+1)),M=2**h,k=Math.min(n,Math.floor(Math.log2(2*d))),mom=Array(1<<n).fill(0),vals=Array(1<<n).fill(1);for(let x=0;x<(1<<n);x++)vals[evalF(n,gates,outs,x)]--;for(let A=0;A<(1<<n);A++)if(pop(A)<=2*k+1)mom[A]=(2**(n-pop(A))-moment(n,gates,outs,A,h)+M)%M;let dec=signedDecode(n,d,mom);assert(dec.every((v,i)=>v===vals[i]),"planted");counts.planted++}
+ return counts
+})());
