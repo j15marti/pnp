@@ -21,3 +21,14 @@ function check(){
  return counts
 }
 console.log(check());
+
+function buffered(){
+ let seed=372498,checks=0;function rnd(n){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed%n}
+ function perm(n){let a=Array.from({length:n},(_,i)=>i);for(let i=n-1;i>0;i--){let j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
+ for(let z=0;z<1000;z++){let l=1+rnd(3),n=6**l*(1+rnd(2)),A=Array.from({length:n},(_,i)=>i),B=A.map(i=>i+n),orders=Array.from({length:l},()=>perm(2*n));
+ for(let order of orders){let pos=[];order.forEach((v,i)=>pos[v]=i);let q=Math.floor(A.length/6);let keep=a=>a.filter(i=>pos[i]>=q&&pos[i]<2*n-q).sort((a,b)=>pos[a]-pos[b]).slice(0,4*q);A=keep(A);B=keep(B);if(A.length!==4*q||B.length!==4*q)throw Error("capacity");checks++;if(pos[A[2*q-1]]<pos[B[2*q-1]]){A=A.slice(0,q);B=B.slice(-q)}else{A=A.slice(-q);B=B.slice(0,q)}}
+ let m=Math.floor(n/6**l);if(A.length!==m||B.length!==m)throw Error("size");checks++;
+ for(let order of orders){let pos=[];order.forEach((v,i)=>pos[v]=i);let a=A.map(i=>pos[i]),b=B.map(i=>pos[i]);if(Math.min(...a,...b)<m||Math.max(...a,...b)>=2*n-m)throw Error("edge buffer");checks++;if(Math.max(Math.min(...a)-Math.max(...b),Math.min(...b)-Math.max(...a))<m)throw Error("middle buffer");checks++}}
+ return checks
+}
+console.log({buffered:buffered()});
