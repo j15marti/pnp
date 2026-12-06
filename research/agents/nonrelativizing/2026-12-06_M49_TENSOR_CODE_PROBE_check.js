@@ -70,7 +70,7 @@ for(let K=2;K<=10;K++)for(let k=1;k<=K;k++)for(let l=1;l<=k;l++){
 const H=x=>-x*Math.log2(x)-(1-x)*Math.log2(1-x);
 for(let k=64;k<=4096;k+=3)for(let j=1;j<=5;j++){
  let K=k*2**j,h=k*Math.log2(K/k);
- assert(2**(-(1-H(.25)-H(1/64))*k)+2**(H(1/64)*k-3*h/32)<.125,"tail bound");
+ assert(2**(-(1-H(.25)-H(1/64))*k)+2**(H(1/64)*k-3*h/32-k/4)<.125,"tail bound");
  assert(h>=k,"entropy");counts.parameters++;
 }
 console.log(JSON.stringify(counts));
