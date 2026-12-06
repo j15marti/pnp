@@ -44,7 +44,7 @@ function direct(n,gates,out,masks){
   return p;
 }
 function check(c,msg){if(!c)throw Error(msg)}
-let counts={circuits:0,branch_checks:0,negative_slack:0,determinant_boundary:0,pairing_sets:0,pairing_points:0,moment_ranks:0,dense_controls:0};
+let counts={circuits:0,branch_checks:0,negative_slack:0,determinant_boundary:0,pairing_sets:0,pairing_points:0,moment_ranks:0,dense_controls:0,rank_refinement:0,rank_boundary:0};
 for(let n=1;n<=5;n++)for(let g=0;g<=6;g++)for(let t=0;t<=3;t++)for(let rep=0;rep<20;rep++){
   let m=n+g;
   function form(k){return (rng()&((1<<k)-1))|((rng()&1)<<m)}
@@ -58,7 +58,11 @@ for(let n=1;n<=5;n++)for(let g=0;g<=6;g++)for(let t=0;t<=3;t++)for(let rep=0;rep
     check(p===Number(linearRank([...gates.flat(),out,...masks],m)===m),"boundary determinant");
     counts.determinant_boundary++;
   }
-  counts.circuits++;counts.branch_checks+=1<<g;
+  let effective=g+linearRank([out,...masks],m)-n;
+  for(let s of A)check(s.toString(2).replace(/0/g,"").length<=effective,"effective rank slack exclusion");
+  if(effective<0)check(A.length===0,"effective negative slack");
+  if(effective===0){check(A.every(s=>s===0),"effective boundary");counts.rank_boundary++}
+  counts.rank_refinement++;counts.circuits++;counts.branch_checks+=1<<g;
 }
 function mate(A,s,m){
   if(!A.has(s))return s;
