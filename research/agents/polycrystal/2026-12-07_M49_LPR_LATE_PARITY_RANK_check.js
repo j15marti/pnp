@@ -68,3 +68,6 @@ function checker(){
   return {report,simplexChecks,graphChecks,nativeAssignments};
 }
 console.log(JSON.stringify(checker(),null,2));
+
+function nonlinearControl(){const p=x=>x.toString(2).replaceAll("0","").length%2;let k=0;for(let x=0;x<32;x++){const a=x&1,b=x>>1&1,c=x>>2&1,d=x>>3&1,e=x>>4&1;const C=c^a^b,D=d^(e&a);const r=(C<<2)|(D<<3)|(e<<4);for(let y=0;y<32;y++){const l=(y&1)^((y>>2)&1)^(e&(y>>3&1)),m=(y>>1&1)^(y>>2&1);const bit=l&&m?(c^C):l?a:m?b:0; if((p(y&r)^bit)!==p(x&y))throw Error("nonlinear optimum");k++}}return k}
+console.log(JSON.stringify({nonlinearChecks:nonlinearControl()}));
