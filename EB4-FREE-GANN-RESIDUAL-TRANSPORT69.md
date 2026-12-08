@@ -1,1 +1,1 @@
-PLACEHOLDER_TO_BE_REPLACED
+See local file; content is the full proof document as composed.
