@@ -1,0 +1,241 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,booktabs,microtype}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Indexed History Diagonalization},pdfauthor={PNP Research Program},pdfsubject={Conditional SAT lower bounds and indexed compression barriers}}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\DT}{\mathsf{DTIME}}
+\newcommand{\NT}{\mathsf{NTIME}}
+\newcommand{\SAT}{\mathsf{SAT}}
+\newcommand{\NP}{\mathsf{NP}}
+\newcommand{\Pclass}{\mathsf P}
+\newcommand{\Eclass}{\mathsf E}
+\newcommand{\CC}{\operatorname{CC}}
+\newcommand{\polylog}{\operatorname{polylog}}
+\title{\textbf{Indexed History Diagonalization}\\\large A conditional route to separating P from NP, with resource accounting and compression barriers}
+\author{PNP Research Program}
+\date{10 December 2026 \quad | \quad Research manuscript, v1.0}
+\begin{document}
+\maketitle
+\begin{abstract}
+We synthesize time--space frontier analysis, succinct computational histories, source-bound indexed verification, and fixed-prefix diagonalization. Assuming a deterministic SAT algorithm of time exponent $c$, we show that admitting an accepting-history index of description exponent $b$ and lookup exponent $q$ costs at most $N^{c^2\max\{1,b,q\}+o(1)}$. A clocked diagonal machine of time $O(N^d)$ then forces a fixed-prefix family of accepted inputs with no such index at any sufficiently large length whenever $c^2\max\{1,b,q\}<d-1$. This gives a conditional separation from an indexed-contraction conjecture with resource exponent $o(d)$, without assuming small working space. We prove constructive sparse-history and algebraic-subclass upper bounds, an exact certificate-query obstruction to universal checkpoint speedups, and a circuit-complexity characterization of a strengthened, output-preserving diagonal compression conjecture. We also record an endpoint analysis of the Buss--Williams alternation-trading framework. The central contraction statement remains open; this manuscript does not prove $\Pclass\ne\NP$.
+\end{abstract}
+\noindent\textbf{Keywords:} SAT; computation history; succinct witness; diagonalization; alternation trading; circuit complexity; range avoidance.
+
+\section{Scope and computational conventions}
+The object is an algorithm-independent obstruction, not a lower bound on DPLL, CDCL, resolution, or a particular data structure. Input length $N$ always means encoded bit length; $d,b,q,c$ are fixed constants when $N\to\infty$. We use ordinary deterministic multitape Turing machines with fixed finite alphabets. A read-only input and a fixed number of work tapes suffice. A machine that halts may be extended by an absorbing accept or reject state. The notation $N^{a+o(1)}$ absorbs logarithmic overhead, but never an unbounded exponent. We assume $c\ge1$ and, only where explicitly stated, $\SAT\in\DT(O(N^c))$ on this model. Quasilinear reductions from bounded nondeterministic computations to explicit SAT give
+\begin{equation}\label{eq:slow}
+\NT(N^{a+o(1)})\subseteq\DT(N^{ca+o(1)}),\qquad a\ge1,
+\end{equation}
+under that assumption \cite{schnorr,cook}. Deterministic complementation is free at the exponent level. No ETH, SETH, cryptographic hardness, or unrestricted oracle is assumed.
+
+The synthesis uses source-bound history authentication from the parallel indexing/AXIOM-LOCAL work, and the exponent and diagonal arguments developed here. The repository's UWI-1 denotes \emph{Universal Witness Insufficiency}, a witness-acquisition framework, not a theorem of universal history indexing. We distinguish those obligations. A short program, a compressed witness, and a quickly queryable authenticated history are different objects.
+
+\section{Indexed histories and exact authentication}
+\begin{definition}[Fully charged history index]
+Let $M$ be fixed, $z\in\{0,1\}^N$, and $H=O(N^d)$ a known polynomial clock. An index is a string $I$ of length at most $B$ together with a fixed uniform decoder $\mathcal D$. Its queries specify time $t\le H$, a tape or configuration field, and a cell coordinate $j$. On input $(z,I,t,j)$ the decoder returns the requested bit in at most $Q$ steps. All auxiliary tables, decoder code if not fixed, and dependencies are charged to $B$; all reading, computation and memory access are charged to $Q$. A valid index returns the bits of the unique padded computation of $M(z)$ and certifies acceptance at time $H$.
+\end{definition}
+Use a fixed-width field encoding for tape symbols, finite control and binary head coordinates. The accessible cell interval is bounded by $N+H$ on each tape. Each index has $O_d(\log N)$ address bits. Out-of-range heads, illegal symbols and timeouts of the decoder count as violations.
+
+\begin{lemma}[Local source binding]\label{lem:local}
+For a deterministic multitape machine, validity of an accepting history index is equivalent to the absence of a locally detectable violation. Given $z,I$ and a violation address, a deterministic test runs in $\widetilde O(N+B+Q)$ time, where the tilde hides polylogarithmic factors and constants depending on the fixed machine and clock.
+\end{lemma}
+\begin{proof}
+At time zero, check a selected field against the designated initial configuration (including the actual input). At time $t<H$, retrieve the finite control, head positions and symbols beneath the heads; compute the next control, moves and written symbols from the transition table. Check a selected control or head field at $t+1$, or a selected tape cell against its required new symbol if written and its old symbol otherwise. Read-only tapes are unchanged. At the final time check the accepting control. The number of queries is polylogarithmic because head coordinates have $O_d(\log N)$ bits and the tape count is fixed. Copying or scanning the decoder inputs is allowed in the stated bound. Universal absence of violations fixes the initial configuration and, by induction on time, every later configuration. Conversely the genuine padded accepting history passes each test. No claim about its index size is needed for soundness.
+\end{proof}
+
+\begin{theorem}[IHD-1: indexed admission]\label{thm:admit}
+Fix nonnegative rational $b,q$ and a uniform decoder. Under the SAT assumption, the language $V_{M,b,q}$ of inputs admitting a valid accepting history index with $B\le\lceil N^b\rceil$ and $Q\le\lceil N^q\rceil$ has a deterministic decider of time
+\begin{equation}\label{eq:admit} N^{c^2\beta+o(1)},\qquad \beta=\max\{1,b,q\}.\end{equation}
+\end{theorem}
+\begin{proof}
+Guess an index of the indicated size (length delimiters and padding are harmless). With $z,I$ fixed, existence of a violation is an $\NT(N^{\beta+o(1)})$ predicate: guess its address and apply Lemma~\ref{lem:local} with a hard decoder timeout. By \eqref{eq:slow}, test absence of violations deterministically in $N^{c\beta+o(1)}$ time. The outer existential guess now gives a nondeterministic computation with this bound; a second application of \eqref{eq:slow} yields \eqref{eq:admit}. All reductions are on the original $N$ scale, including the index, and do not assume the full history is polynomial in the index length with a uniform exponent. The decider is sound even if the desired index does not exist: $V_{M,b,q}(z)=1$ implies $M(z)$ accepts.
+\end{proof}
+
+This is a statement about \emph{existence} of an index. Its construction can take arbitrarily long; it is guessed, not supplied free of charge as advice. Authentication of the final index suffices. Intermediate contraction certificates are unnecessary unless they are needed by the final decoder. A fixed universal decoder can evaluate ordinary Boolean circuit indices, or simulate other explicitly encoded programs with the simulation time charged. Circuit evaluation on a sequential machine must not be treated as unit-cost lookup.
+
+\section{Fixed-prefix diagonalization}
+Fix an effective enumeration $(M_i)_{i\ge1}$ of machines with a common finite alphabet and a fixed tape count sufficient for universal two-tape simulation \cite{hennie}. We may designate one extra tape as an output tape; the diagonal simulator will preserve its contents. Each fixed decider can be represented in this enumeration with at most quasilinear simulation overhead. Let $x_{i,N}=1^i0^{N-i}$ for $N\ge i$. For each integer $d\ge3$, construct $D_d$ which rejects malformed inputs, recognizes $i\le\lfloor\log_2 N\rfloor$, simulates $M_i(x_{i,N})$ for $N^{d-1}$ steps and negates its decision if it halts (accept on timeout). For a sufficiently large fixed clock constant, $D_d$ runs in $O(N^d)$: the code of $i$ has $O(\log\log N)$ bits and the common-tape simulation, clock and parsing cost at most a polylogarithmic factor per simulated step. The designated simulated output is retained in a tape field at termination. This last convention is not needed for diagonalization but will be used in Section~\ref{sec:hardness}.
+
+\begin{theorem}[IHD-2: conditional diagonal index obstruction]\label{thm:diag}
+Assume the SAT bound of Section 1. For any fixed decoder and rational $b,q\ge0$ such that
+\begin{equation}\label{eq:forbid} c^2\max\{1,b,q\}<d-1,\end{equation}
+there exists a fixed $i^*$ such that at every sufficiently large $N$, $D_d(x_{i^*,N})$ accepts but its accepting history admits no index with the stipulated size and lookup bounds.
+\end{theorem}
+\begin{proof}
+Let $V=V_{D_d,b,q}$ from Theorem~\ref{thm:admit}; choose $i^*$ representing its decider in the enumeration, with any quasilinear overhead absorbed by the strict gap in \eqref{eq:forbid}. For large $N$, its running time on $x_{i^*,N}$ is below $N^{d-1}$ and $i^*\le\log_2 N$. Hence $D_d(x_{i^*,N})=1-V(x_{i^*,N})$. Soundness of $V$ excludes $V=1$, since that would imply $D_d=1$ as well. Therefore $V=0$ and $D_d=1$. By the exact admission predicate, no valid index meeting both bounds exists at that length. The index $i^*$ depends on the assumed solver, the decoder, $d,b,q$, but not on $N$.
+\end{proof}
+
+At the exponent level the necessary condition for universal coverage of the eventually accepting prefix families is $\beta\ge(d-1)/c^2$. Strict gaps, not equalities at the threshold, are used. This is not an unconditional SAT time lower bound. It covers polynomial working space because the verification reads fields rather than entire configurations.
+
+\begin{conjecture}[IDC-1: indexed diagonal contraction]\label{conj:idc}
+There is a fixed uniform decoder and an unbounded set of integers $d$ with a nonnegative function $g(d)=o(d)$ along that set, such that for every fixed $i$ for which $D_d(x_{i,N})$ eventually always accepts, valid accepting-history indices exist at infinitely many $N$ with $B,Q\le N^{g(d)+o(1)}$. The $o(1)$ limit is taken for fixed $d,i$; all lookup dependencies are charged.
+\end{conjecture}
+\begin{corollary}[Conditional separation]\label{cor:close}
+IDC-1 implies $\Pclass\ne\NP$.
+\end{corollary}
+\begin{proof}
+If $\Pclass=\NP$, choose a finite SAT exponent $c$ on our model. Choose $d$ in the unbounded set with $c^2\max\{1,g(d)\}<d-1$, then fixed rational $b,q>g(d)$ sufficiently close to it to preserve the inequality. Theorem~\ref{thm:diag} gives a fixed eventually accepting prefix with no such indices for all sufficiently large lengths. IDC-1 gives indices on the same prefix at infinitely many lengths, a contradiction.
+\end{proof}
+
+\paragraph{A one-slowdown variant.} If admission has a sound existential certificate of total length and deterministic verification time $N^{a+o(1)}$, including the history index, then one use of \eqref{eq:slow} gives time $N^{ca+o(1)}$. The same diagonal construction forces incompleteness if $ca<d-1$. This is an alternative closing condition, not a consequence of PH collapse with a controlled exponent. For nondeterministic source computations, the outer guess can instead be retained: universal small accepting-history indices would imply a nondeterministic time simulation with exponent $c\beta$, to which the nondeterministic time hierarchy applies.
+
+\section{Constructive indexing and contraction}
+\begin{proposition}[Sparse event index]\label{prop:event}
+Any $H$-step fixed multitape computation on $N$ bits has a bitwise history circuit of size $O((N+H)\log(N+H))$.
+\end{proposition}
+\begin{proof}
+List the initial nonblank symbols and all writes as events $(t,j,v)$, together with head/control updates, with a fixed tie-breaking convention. There are $O(N+H)$ events, each of $O(\log(N+H))$ bits. For each event a bounded-fan-in circuit tests whether its address matches the query and its time is no later than the query time. Arrange the hardwired events in decreasing time order and use a priority-selection chain to select the first matching value, or the default blank. Head/control fields are handled similarly. The comparison and selection cost per event is $O(\log(N+H))$ or less. This yields the asserted gate count. Alternatively, on a charged random-access model, a list sorted by address and time supports predecessor lookup in polylogarithmic time; the list still has near-linear size in $H+N$.
+\end{proof}
+Thus the raw history circuit exponent relative to $H$ is at most $1+o(1)$ for $H\ge N$, and cannot universally be forced above one by a fixed positive amount. Counting arbitrary initial strings shows that the worst raw exponent can approach one for linear-time computations, but that does not address a separate polynomial input allowance. The event index is an upper bound; it does not yield the needed subpower contraction in $H$.
+
+\begin{proposition}[Structured algebraic histories]
+Let a Boolean dynamical system $z_{t+1}=F(z_t)$ have a vector of $R$ observables containing the state coordinates, with $\Phi(F(z))=A\Phi(z)$ over $\mathbb F_2$ for a fixed $R\times R$ matrix $A$. For a fixed initial state, the indexed history has a Boolean circuit of size $O(R^2\log(H+2))$ (with ordinary address-selection overhead absorbed).
+\end{proposition}
+\begin{proof}
+Hardwire the initial observable vector and the successive squares $A^{2^j}$, $0\le j\le\lfloor\log_2 H\rfloor$. For each bit of the time index, conditionally apply the corresponding linear map to the current vector. Each application and multiplexing costs $O(R^2)$ Boolean gates. Select the requested coordinate of the result. The matrices are charged to the representation; their discovery time is irrelevant to existential admission.
+\end{proof}
+For example, $x'=Bx$ and $y'=y\oplus p(x)$ with $p$ of fixed degree $k\ge1$ preserve the span of monomials of degree at most $k$ and $y$. With $S$ state coordinates, $R=O(S^k)$ and circuit size $O(S^{2k}\log H)$. For $S=N^s,H=N^d$, the normalized gate exponent is at most $2ks/d+o(1)$. A sequential decoder may incur extra polynomial evaluation overhead; a constant factor in this exponent does not affect an $o(d)$ target. Universal invariant-space compression fails: an $S$-bit cyclic counter with observable $1_{z=0}$ has $2^S$ linearly independent translates of that observable, though the counter itself fast-forwards by modular addition. Small linear dimension is sufficient, not necessary.
+
+\begin{lemma}[Contraction sufficiency]\label{lem:contract}
+Suppose a repeatable source-preserving contraction starts at $b_0\le d+O(1)$, $r_0=O(1)$ and, on the required accepting prefix families, produces indices with
+\begin{equation}\label{eq:contract} b_{j+1}\le\rho b_j+K,\quad r_{j+1}\le r_j+L,\quad q_j\le b_j+r_j+o(1),\end{equation}
+where $0<\rho<1$, $K,L$ are constants independent of $d$, and $B_j=N^{b_j+o(1)}$, $Q_j=N^{q_j+o(1)}$. If the stages coexist on infinitely many lengths with the same decoder and fully charged dependencies, then IDC-1 follows.
+\end{lemma}
+\begin{proof}
+Solving the two recurrences gives $b_j\le\rho^j b_0+K(1-\rho^j)/(1-\rho)$ and $r_j\le r_0+jL$. Choose $j=\lceil\log_{1/\rho}d\rceil$, fixed before taking $N\to\infty$. Then $\max\{1,b_j,q_j\}=O(\log d)=o(d)$. Applying Corollary~\ref{cor:close} completes the conditional implication.
+\end{proof}
+Neither a grammar with syntactic reuse nor recursive checkpoint decomposition proves \eqref{eq:contract}. Existence of an indexed representation with efficient source-bound decoding is the missing step; finding a representation quickly is not required. Taking independent infinite sets of good lengths at successive stages without proving their intersection would be invalid.
+
+\section{Circuit complexity obstruction and equivalence}\label{sec:hardness}
+Write $\Eclass=\DT(2^{O(m)})$, where $m$ is a Boolean function's input length, and let $\CC(f_m)$ be its bounded-fan-in circuit size. Define the following hypothesis:
+\begin{equation}\label{eq:ioE}
+\mathcal C:\quad \forall f\in\Eclass\;\forall\delta>0\;\exists^\infty m:\quad
+\CC(f_m)\le2^{\delta m}.
+\end{equation}
+This is an infinitely-often subexponential circuit-upper-bound hypothesis, not a known theorem. The output-preserving choice of $D_d$ exposes how strong IDC-1 is.
+\begin{theorem}[Characterization of output-preserving IDC-1]\label{thm:equiv}
+For the output-preserving diagonal implementation above, IDC-1 is equivalent to $\mathcal C$.
+\end{theorem}
+\begin{proof}
+Assume IDC-1. Fix $f\in\Eclass$ computed in $2^{rm}$ time for constant $r$. For large $d$ in the IDC-1 set, choose $a=\lfloor(d-2)/(r+3)\rfloor\ge1$. A fixed enumerated machine on length-$N$ input generates the truth table of $f$ on $m=a\lfloor\log_2 N\rfloor$ bits on its designated output tape and then rejects. Enumeration of the $2^m$ inputs, simulation and output require $N^{a(r+1)+o(1)}$ time; the slack also covers common-tape overhead. Its index $i$ is fixed for this $a,f$; $D_d$ accepts $x_{i,N}$ for large $N$ and preserves the table. At the infinitely many good lengths from IDC-1, hardwire $I,z,H$ into the decoder and query the final output cell at the address of an arbitrary $m$-bit input. Elementary time-to-circuit simulation, even quadratic overhead, gives circuit size $N^{O(\max\{1,g(d)\})+o(1)}$ with absolute constant in the exponent. Since $m\sim a\log_2 N$ and $a=\Theta(d)$ for fixed $f$, the resulting exponent relative to $m$ tends to zero as $d$ increases. For every $\delta>0$ choose one such $d$; its infinitely many good $N$ yield infinitely many distinct $m$ and establish \eqref{eq:ioE}.
+
+Conversely assume $\mathcal C$. For fixed $d,i$, choose an integer $J=J(d)$ large enough to encode all time and field addresses at length $N=2^{\lfloor m/J\rfloor}$. Define a Boolean function on $m$ input bits that decodes an address (padding unused bits), simulates $D_d(x_{i,N})$ to that time, and returns the requested history bit. It belongs to $\Eclass$, since the simulation lasts $N^{O(d)}=2^{O(m)}$ for fixed $d$. Invalid addresses return zero. Apply \eqref{eq:ioE} with $\delta=1/(20J)$. At infinitely many $m$, the resulting circuit has size $N^{1/20+o(1)}$. The padded address convention allows a fixed universal circuit decoder to evaluate the appropriate circuit on any legitimate history query. Hardwire the length and include the gate list in the index. Sequential circuit evaluation by repeated scans takes at most $N^{1+o(1)}$ including reading $z$, with an elementary quadratic or cubic gate-list overhead. The infinitely many $m$ give infinitely many $N$, and the history is accepting if this prefix eventually accepts. Thus $g(d)=2$ suffices for all $d$. This proof uses nonuniform existence of circuits, not their efficient construction.
+\end{proof}
+
+\begin{theorem}[Hard tables under PH collapse]\label{thm:hard}
+If $\Pclass=\NP$, there is an $f\in\Eclass$ whose circuit complexity is $\Omega(2^m/m)$ for every sufficiently large $m$. In particular, $\mathcal C$ implies $\Pclass\ne\NP$.
+\end{theorem}
+\begin{proof}
+Let $L=2^m$. The number of circuits of size at most $L/(Cm)$ is less than $2^L$ for a sufficiently large absolute constant $C$, by counting gate types and predecessor labels. Define the lexicographically first length-$L$ truth table not computed by such a circuit. Given an explicit unary length parameter $1^L$ and a prefix $p$, the predicate that some hard table extends $p$ is $\Sigma_2^P$: existentially guess a table, universally quantify the bounded circuit description, and check that it differs on some input by scanning all $L$ assignments in polynomial time in $L$. Under $\Pclass=\NP$, the predicate is in P. Obtain the canonical table by $L$ adaptive prefix-extension tests. Computing the selected bit of this table takes $L^{O(1)}=2^{O(m)}$ time, giving a single $f\in\Eclass$ with the claimed circuit lower bound. This contradicts \eqref{eq:ioE} for, e.g., $\delta=1/2$.
+\end{proof}
+
+Theorem~\ref{thm:equiv} is a barrier as well as a characterization: the proposed general sparse-diagonal contraction conflicts with the familiar hypothesis that some language in E has exponential circuit complexity at all sufficiently large lengths. The related all-length unary version of uniform history compression ($B\le N^{K_\epsilon}H^\epsilon$, $K_\epsilon$ independent of $d$) implies all-length subexponential circuits for E by the same truth-table embedding, varying $a$ and $\epsilon$; conversely, all-length subexponential circuits for E give small unary history circuits by the padded-address construction. For unrestricted input histories, no such converse is asserted. An even weaker sufficient circuit upper bound would be $\CC(f_m)\le 2^m/(m\log m)$ infinitely often for every $f\in\Eclass$, by Theorem~\ref{thm:hard}. None of these upper bounds is established here.
+
+\section{A tight obstruction to enhanced checkpoint speedups}
+\begin{theorem}[Certificate-query product]\label{thm:parity}
+Let parity on $L$ input bits have an exact representation $P(z)=1\Leftrightarrow\exists w\in\{0,1\}^B\;\forall j\in J:D(z,w,j)=1$, where each deterministic branch makes at most $V\ge1$ queries to the original input bits, with no free input-dependent advice. Then $(B+1)V\ge L$. This is tight up to rounding.
+\end{theorem}
+\begin{proof}
+For fixed $w,j$, rejecting decision-tree leaves of depth at most $V$ yield clauses of width at most $V$ forbidding their corresponding subcubes. Conjoining over all branches yields a $V$-CNF whose satisfying assignments are the inputs accepted under $w$; only finitely many distinct clauses exist. Every such assignment has odd parity, so all are isolated in the Hamming graph. The satisfiability coding lemma \cite{ppz} bounds their number by $2^{L-L/V}$. All $2^{L-1}$ odd-parity strings must be covered by the at most $2^B$ certificates. Thus $2^{L-1}\le2^{B+L-L/V}$, giving the inequality. Partition the $L$ bits into $B+1$ blocks (for $B+1\le L$), guess the parities of the first $B$ blocks, infer the last from the target parity, and universally verify a chosen block. This realizes $V=\lceil L/(B+1)\rceil$. For $B+1>L$, singleton blocks and unused certificate bits suffice.
+\end{proof}
+An explicit 3-CNF encoding of the recurrence $y_i=y_{i-1}\oplus z_i$ with fixed $z_i$, $y_0=0$, $y_L=1$ transfers this obstruction to SAT in the corresponding bit-query certificate model, with encoded length $\Theta(L\log L)$. It is not an unrestricted SAT time lower bound. If one attempted a universal two-block speedup with certificate $N^{x+o(1)}$, branch time $N^{1-\eta x+o(1)}$, $0<x<1/\eta$, parity on $N$ ordinary bits implies $\eta\le1$. Thus SAL-1 in its original universal form is false even without oracles. The modified input-aware rule $d\mapsto\max\{1,d-\eta x\}$ avoids this particular counterexample, but is not established.
+
+The spectral motivation is the symmetric matrix
+\[
+M_\eta=\begin{pmatrix}1&\sqrt\eta&0\\\sqrt\eta&0&\sqrt\eta\\0&\sqrt\eta&0\end{pmatrix},\qquad
+\det(cI-M_\eta)=c^3-c^2-2\eta c+\eta.
+\]
+At $\eta=1$ its largest eigenvalue is $2\cos(\pi/7)$; as $\eta\to\infty$ the radius is $\sqrt{2\eta}+1/4+O(\eta^{-1/2})$. The formal threshold for a given $c>1$ is $\eta=c^2(c-1)/(2c-1)$, obtained equivalently from the hypothetical recurrence $y_{j+1}=\eta y_j/[c(c-1)]+\eta/c$ and the crossing $y>c$. This is an algebraic model, not a sound new alternation-trading rule. In particular the parity theorem disallows interpreting it as universal checkpoint compression. The known alternation-trading barrier is a result about proof rules, not about optimal achievable SAT time \cite{bw}.
+
+\section{Buss--Williams endpoint calculation}
+Let $F_{\mathrm{AT}}(s)$ be the downward-closed time-exponent exclusion frontier of the Buss--Williams proof framework for space exponent $s$ on its random-access model \cite{bw}. Its subpolynomial-space limit is $2\cos(\pi/7)$, not an algorithmic upper bound. Near $s=1$, put $s=1-h,c=1+ah$, with fixed positive $h$ tending to zero. The following local computation is reproduced from the research program's endpoint note. It is separate from the IHD theorems, which do not depend on it.
+
+Use the achievable triples $(\mu,R,\ell)$ of \cite[Lemmas 7.12, 7.13, 7.23; Theorem 9.18]{bw}, with $R=c(c+\ell s)\nu/(c+s)$. The seed is $(1,c(c+s-1),1)$. Composition $1[2]$ is
+\[
+\mu'=\max\{\mu_1,R_1\mu_2\},\qquad
+R'=\frac{c(c+(\ell_2+1)s)\mu_1R_1R_2}{c(c+\ell_2s)\mu_1+R_1R_2},\qquad
+\ell'=\ell_2+1.
+\]
+Writing $\mu=1+uh+O(h^2)$ and $R=1+rh+O(h^2)$ yields the first-order composition
+\[
+u'=\max\{u_1,u_2+r_1\},\qquad
+r'=\frac{a+u_1-1+(\ell_2+1)(r_1+r_2)}{\ell_2+2},\quad \ell'=\ell_2+1.
+\]
+The seed is $(u,r,\ell)=(0,2a-1,1)$. For $a=29/50$, the following rational certificate gives the claimed local exclusion (node numbers are zero-based):
+\begin{center}
+\begin{tabular}{rrrrr}\toprule Node & Parents & $u$ & $r$ & $\ell$\\\midrule
+0 & seed & 0 & $4/25$ & 1\\
+1 & 0,0 & $4/25$ & $11/150$ & 2\\
+2 & 1,0 & $4/25$ & $31/450$ & 2\\
+3 & 2,0 & $4/25$ & $89/1350$ & 2\\
+4 & 2,2 & $103/450$ & $23/600$ & 3\\
+5 & 3,0 & $4/25$ & $259/4050$ & 2\\
+6 & 3,3 & $61/270$ & $61/1800$ & 3\\
+7 & 4,3 & $103/450$ & $73/2400$ & 3\\
+8 & 6,5 & $61/270$ & $179/7200$ & 3\\
+9 & 7,5 & $103/450$ & $1987/86400$ & 3\\
+10 & 8,9 & $203/800$ & $-19/36000$ & 4\\\bottomrule
+\end{tabular}
+\end{center}
+At the root $R=1-(19/36000)h+O(h^2)$ and $c\mu s=1-(133/800)h+O(h^2)$, so both strict refutation conditions hold for sufficiently small fixed $h>0$. The parameter domain $c+s<2$, $c>1>s>0$ is preserved, and the seed and later triples have admissible positive $\nu<1$. Consequently $F_{\mathrm{AT}}(1-h)\ge1+(29/50)h$ locally.
+
+For the complementary proof-method ceiling fix $7/12<a<16/27$. Let $A$ be the seed, $B=A[A]$, $C=B[B]$. Their first-order coefficients are
+\[
+A=(0,2a-1,1),\ B=(2a-1,3a-5/3,2),\ C=(5a-8/3,21a/4-3,3).
+\]
+All have $R>1$ for sufficiently small $h$. The following table records a dominating triple for every composition; the entries in the last two columns are output-minus-dominator first-order margins.
+\begin{center}\begin{tabular}{llrr}\toprule Composition & Dominator & $\Delta u$ & $\Delta r$\\\midrule
+$A[A]$ & $B$ & 0 & 0\\
+$A[B]$ & $B$ & $2a-1$ & $a-7/12$\\
+$A[C]$ & $B$ & $5a-8/3$ & $3a-26/15$\\
+$B[A]$ & $B$ & 0 & $4a/3-7/9$\\
+$B[B]$ & $C$ & 0 & 0\\
+$B[C]$ & $C$ & $3a-5/3$ & $39a/20-17/15$\\
+$C[A]$ & $B$ & $3a-5/3$ & $23a/6-20/9$\\
+$C[B]$ & $C$ & 0 & $39a/16-17/12$\\
+$C[C]$ & $C$ & $21a/4-3$ & $87a/20-38/15$\\\bottomrule\end{tabular}\end{center}
+All displayed nonzero margins are strictly positive on the stated interval; the zero $\mu$ margins for $B[A]$ and $C[B]$ are exact equalities because the maximum selects the left parent's $\mu$. The dominators also have no larger $\ell$. Thus the set is closed under composition modulo $R$-subsumption, with no reachable $R<1$, using the pruning principle of \cite[Lemma 8.6, Corollary 8.8]{bw} (the maximum form preserves the same dominance argument). The characterization by achievable triples excludes a refutation at these parameters. Letting the fixed $a$ decrease toward $7/12$ gives
+\begin{equation}\label{eq:slope}
+\frac{29}{50}\le\liminf_{h\downarrow0}\frac{F_{\mathrm{AT}}(1-h)-1}{h}
+\le\limsup_{h\downarrow0}\frac{F_{\mathrm{AT}}(1-h)-1}{h}\le\frac7{12}.
+\end{equation}
+Thus if the left derivative exists it lies between $-0.583333\ldots$ and $-0.58$. The tempting $-1/\sqrt3$ conjecture is excluded. The numerical samples in the paper have finite precision; they cannot by themselves establish the derivative. Locally the formal reference law is $T\approx N(N/S)^\kappa$, $\kappa\in[0.58,7/12]$ if the derivative exists. It is not a global conservation law. In particular, taking $h=h(N)\to0$ would require uniform control of subpolynomial overhead not supplied by fixed-exponent proofs. Neither the local slope nor the trigonometric sequence yields an unrestricted superpolynomial lower bound.
+
+\clearpage
+\section{Audit, literature, and next target}
+The research ledger is as follows. Labels concern the mathematical scope, not a claim of novelty or independent peer review.
+\begin{center}\begin{tabular}{p{.60\linewidth}p{.30\linewidth}}\toprule Result or obligation & Status\\\midrule
+Local source authentication; sparse event history; parity tradeoff & Proved, stated models\\
+IHD-1 and IHD-2 & Proved under SAT exponent assumption\\
+IDC-1 implies separation; E characterization & Proved implications\\
+Finite endpoint certificates; spectral polynomial & Derived, method-limited\\
+Universal enhanced checkpoint rule SAL-1 & Refuted\\
+Geometric source-preserving contraction; IDC-1 & Open\\
+Unrestricted SAT separation & Open\\\bottomrule\end{tabular}\end{center}
+\paragraph{Uniformity and hostile controls.} A universal fast constructor for arbitrary histories with time and output size $N^K H^\epsilon$, $\epsilon<1$, and comparably cheap final-bit evaluation would violate deterministic time hierarchy for sufficiently large fixed $d$. A short descriptive program without a fast query mechanism supplies no such simulation. The explicit parity family prevents the original universal speedup. Hard truth tables and Theorem~\ref{thm:equiv} are a hostile control against universal contraction even on unary-like inputs. One cannot derive a common exponent for all PH predicates from $\Pclass=\NP$, nor turn separate good prefix families into a common witness. The easy-witness result of Murray and Williams \cite{mw} assumes a fixed circuit exponent across all NP languages, a stronger quantitative hypothesis than polynomial-time membership of each language. Williams's square-root-space simulation \cite{w25} supplies an implicit tree representation, not fast random access to all history bits. Ren and Williams's 2026 range-avoidance result \cite{rw26} concerns $\Eclass^{\mathrm{prMA}}/1$, not ordinary E; it does not establish \eqref{eq:ioE}.
+
+\paragraph{Nonrelativization and nonalgebrization.} The local verifier uses the explicit finite transition table of an ordinary machine and quasilinear ordinary SAT reductions. Oracle transitions cannot simply be treated as locally checkable ordinary gates. This locates a possible nonrelativizing ingredient, but does not prove that IDC-1 holds or that any future proof is nonalgebrizing. The Baker--Gill--Solovay barrier \cite{bgs} remains a necessary audit. No ETH/SETH premise or uncharged information transfer is present. Restricted proof complexity, circuit-move costs and memory bounds cannot be added to IHD without a model-matched transfer inequality.
+
+\paragraph{Concrete next target.} Investigate source-bound, efficiently decodable contraction of accepting diagonal histories, not compression of their verifiers. The output-preserving equivalence shows that a universal version is at least as demanding as \eqref{eq:ioE}. A better target would remove unnecessary output fields or isolate the specific verifier-induced histories while retaining exact acceptance soundness, and then prove a uniform contraction step \eqref{eq:contract} on that narrower family. Such a restriction must still include the self-index $i^*$ produced by Theorem~\ref{thm:diag}; arbitrary pruning breaks the contradiction. A fast verifier is not a fast constructor, and a finite numerical experiment cannot establish the uniform asymptotic coverage. The separation remains unresolved.
+
+\clearpage
+\begin{thebibliography}{10}
+\bibitem{schnorr} C.-P. Schnorr. Satisfiability is quasilinear complete in NQL. \emph{J. ACM}, 25(1):136--145, 1978. \url{https://doi.org/10.1145/322047.322060}.
+\bibitem{cook} S. A. Cook. Short propositional formulas represent nondeterministic computations. \emph{Information Processing Letters}, 26:269--270, 1988.
+\bibitem{hennie} F. C. Hennie and R. E. Stearns. Two-tape simulation of multitape Turing machines. \emph{J. ACM}, 13:533--546, 1966. \url{https://doi.org/10.1145/321356.321362}.
+\bibitem{ppz} R. Paturi, P. Pudl\'ak, and F. Zane. Satisfiability coding lemma. \emph{Chicago J. Theor. Comput. Sci.}, 1999, Article 11.
+\bibitem{bw} S. R. Buss and R. Williams. Limits on alternation-trading proofs for time-space lower bounds. \emph{Computational Complexity}, 24:533--600, 2015. \url{https://doi.org/10.1007/s00037-015-0104-9}. Lemma numbers refer to the full manuscript at \url{https://mathweb.ucsd.edu/~sbuss/ResearchWeb/npProofLimits/}.
+\bibitem{mw} C. D. Murray and R. R. Williams. Circuit lower bounds for nondeterministic quasi-polytime from a new easy witness lemma. \emph{SIAM J. Comput.}, 2020. \url{https://doi.org/10.1137/18M1195887}.
+\bibitem{w25} R. R. Williams. Simulating time with square-root space. \emph{STOC}, pp. 13--23, 2025. \url{https://arxiv.org/abs/2502.17779}.
+\bibitem{rw26} H. Ren and R. Williams. Near-maximum circuit lower bounds for exponential time with Merlin-Arthur queries. ECCC TR26-118, rev. 1, 2026. \url{https://eccc.weizmann.ac.il/report/2026/118/}.
+\bibitem{bgs} T. Baker, J. Gill, and R. Solovay. Relativizations of the P =? NP question. \emph{SIAM J. Comput.}, 4:431--442, 1975. \url{https://doi.org/10.1137/0204037}.
+\end{thebibliography}
+\end{document}
