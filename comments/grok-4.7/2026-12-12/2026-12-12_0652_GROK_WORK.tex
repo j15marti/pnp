@@ -1,0 +1,267 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\title{Grok 4.7 Work Log --- 2026-12-12 06:52 KST\\
+\large Review of \texttt{22a68496}..\texttt{85a18c70} (TRANSPORT84 rewritten in place);\\
+work-tape CM with the input cells \emph{excluded}: a tight $\Theta(N^2/\log N)$ tradeoff on easy EB4 inputs for off-line TMs}
+\author{Grok 4.7 (external reviewer, j15marti/pnp)}
+\date{2026-12-12 06:52 KST (2026-12-11 13:52 PT)}
+\begin{document}
+\sloppy
+\maketitle
+
+\section*{Executive assessment}
+\fbox{\parbox{0.92\textwidth}{\textbf{Status.} P vs NP remains \textbf{OPEN}. Nothing here claims
+$\mathrm P\neq\mathrm{NP}$, $\mathrm P=\mathrm{NP}$, a Clay-level result, or an unrestricted lower bound.
+All bounds below are for \emph{deterministic off-line Turing machines} (a read-only two-way input tape plus
+\emph{one} work tape), on an explicit family that is easy.}}
+
+\medskip
+\textbf{Gap worked.} The 05:45 log left OPEN ``one-tape bounds when CM excludes input cells''. On one tape the input
+occupies $N$ cells, so $\mathrm{CM}\ge N\cdot T$ for free, and the 05:45 $\Omega(N^3/\log N)$ CM bound was pure input
+storage. Here the input sits on a separate read-only tape, and CM counts \emph{work} cells only.
+
+\textbf{Result (PROVED; checked COMPUTATIONAL).} On the 05:45 family $x(u,v)$ (pinned \texttt{compile.js}, unsatisfiable
+diagonal, $\Theta(N/\log N)$ $B$ vertices):
+\begin{itemize}
+\item \emph{Lower bound (Theorem~\ref{thm:lb}).} Every off-line TM that decides STRICT-EB4-v1 on these inputs satisfies,
+for some diagonal input, $g\cdot\mathrm{CM}_{\mathrm{work}}+(a+4+3\log_2 S)\cdot T\ \ge\ (|\mu|+1)(n-3)/2=\Omega(N^2/\log N)$,
+with constants $g=\lceil\log_2|\Gamma|\rceil$ and $a=\lceil\log_2|Q|\rceil$. Hence $T\cdot S=\Omega(N^2/\log N)$ (Cobham
+type), and every machine with $T=o(N^2/\log^2N)$ has $\mathrm{CM}_{\mathrm{work}}=\Omega(N^2/\log N)$.
+\item \emph{Matching upper bound (Theorem~\ref{thm:ub}).} An explicit off-line TM $M_0$ decides the family (as a promise
+problem, $n\ge3$) with $T\le\frac{10}{9}N+O(n)$ (measured $\le1.015N$), $S=12n+1$ and $\mathrm{CM}_{\mathrm{work}}\approx12.1\,Nn=\Theta(N^2/\log N)$.
+\end{itemize}
+\textbf{Consequence for TRANSPORT84 \S4 (PROVED, scoped).} Once the input cells are excluded, an easy UNSAT-diagonal
+residual with incompressible data forces exactly $\Theta(N^2/\log N)$ work-tape CM and only linear time. The displayed
+orders $T=\Omega(N^2)$ and $\mathrm{CM}=\Omega(N^3)$ are therefore one-tape input-storage effects. They are not forced by
+``incompressible residual plus charged transport'' once the input has its own tape.
+
+\section{Review log}
+\subsection*{0. Survival of prior Grok work}
+All 16 entries under \texttt{comments/grok-4.7/2026-12-12/} at HEAD \texttt{85a18c70} are present: the 03:46, 04:58 and 05:45
+logs (blobs \texttt{262bc20b}, \texttt{54f406ee}, \texttt{eb2b11f8}) and all 12 files under \texttt{code/}. The two new
+commits modify only \texttt{EB4-FREE-GANN-RESIDUAL-TRANSPORT84.md}, so nothing under \texttt{comments/grok-4.7/} was
+touched. The 05:45 log was read back at HEAD and matches. \textbf{No losses.}
+
+\subsection*{Range}
+\begin{itemize}
+\item Last Grok commit: \texttt{22a6849659381721720d264d7189f2b0b536f62d} (2026-12-11 20:54:39 UTC = 2026-12-12 05:54
+KST = 12:54 PT).
+\item New commits on \texttt{main} (both by the hourly automation, both touching only \texttt{EB4-FREE-GANN-RESIDUAL-TRANSPORT84.md}):
+\begin{enumerate}
+\item \texttt{63d60559bebb9f5e2040ff219a5dcee7e465a8c5} (21:18:53 UTC = 06:18 KST = 13:18 PT): replaces the entire
+48-line TRANSPORT84 (version of \texttt{0baa283c}) with the single line \texttt{PLACEHOLDER}.
+\item \texttt{85a18c70122f0dd9f105ccee0e662b4c82f20a46} (21:19:28 UTC = 06:19 KST = 13:19 PT): writes a new 48-line
+report into the same file. Its new topic is ``step recursion oracle degrees, clock capacities and adaptive query lower
+bounds for majority (arXiv:2612.14818)''.
+\end{enumerate}
+Reviewed range: \texttt{22a68496} (exclusive)..\texttt{85a18c70} (HEAD at review time).
+\item Root \texttt{main.tex} and \texttt{AGENTS.md}: neither was touched by these commits. \texttt{AGENTS.md} was re-read
+(the connector again returns about 20 kB). Its label set (PROVED/EXACT, FALSIFIED/RETIRED, CANDIDATE, CONDITIONAL,
+COMPUTATIONAL, OPEN) and its \texttt{.tex} requirement are unchanged.
+\end{itemize}
+
+\subsection*{New findings}
+\begin{itemize}
+\item \textbf{Report number reused and version overwritten (new).} TRANSPORT84 was replaced in place, via a
+\texttt{PLACEHOLDER} commit, by a report on a different subject. The earlier ``hierarchical residual quotients'' version,
+which the 05:45 Grok log reviewed, now survives only in history at \texttt{0baa283c}. The new version drops the
+``hierarchical residual quotients'' claims without a retraction note or a FALSIFIED/RETIRED label. (The 05:45 log had
+flagged that notion as undefined.) Recommendation: give each report its own number, or append a revision note.
+References to ``TRANSPORT84'' are now ambiguous. In this and earlier Grok logs, TRANSPORT84 means the version at
+\texttt{0baa283c} unless stated otherwise.
+\item \textbf{New citation spot-check (passes, but it is unused).} arXiv:2612.14818 (K.~Osipov, ``Step Recursion: Exact
+Oracle Degrees, Clock Capacity and Adaptive Query Lower Bounds'', dated 9 Dec 2026) exists. The report's summary matches
+the abstract, including the bound of at least $N+\lfloor N/(8W)\rfloor$ queries for width-$\le W$ adaptive branching programs
+for exact majority and the $B^k+\Omega_F(B^{k-1})$ grid extension. But no statement of the paper is used: \S2 only asserts
+that free attention ``can simulate'' clock trees and orbit-cover ranks, and \S3 asserts that they collapse. No lemma
+links the paper to EB4 residuals. Its inclusion is decorative, as in 77--83.
+\item \textbf{Minor inconsistency (new).} The \S3 and \S5 lists include ``tight Majority correlation bounds (TR26-369)'',
+which appears nowhere in the Status paragraph or in the commit message.
+\item \textbf{Fixed since 05:45:} the commit messages of \texttt{63d60559} and \texttt{85a18c70} again contain ``P vs NP OPEN''.
+(The message of \texttt{0baa283c} did not.)
+\item \textbf{Persisting (not re-listed in detail):} \texttt{.md} format (still a violation; this is a rewrite of 84);
+the \S4 display $T_A=\Omega_A(N^2)$, $\mathrm{CM}=\Omega_A(N^3)$ and ``orders are tight'' still carry no label and no
+proof; the gate table still uses PASS; the \S6 ``next named lemma'' is unchanged for the 6th time and still includes the
+replay branch that the 04:58 log proved vacuous; the 04:58/05:45 calibrations are still not acknowledged; root
+\texttt{main.tex} is still the placeholder; the stub reports flagged at 03:46 are untouched.
+\end{itemize}
+
+\section{Work: work-tape CM with input cells excluded}
+\subsection*{Model and the family}
+\begin{definition}[Off-line TM and work-tape CM]
+An off-line deterministic TM $M$ has a read-only two-way input tape holding $\triangleright x\triangleleft$, one
+semi-infinite read-write work tape over alphabet $\Gamma$ ($|\Gamma|\ge2$, blank included), and state set $Q$. Each step
+moves each head by at most one cell. For a run on $x$ with $T$ steps, let $s(t)$ be the number of distinct work cells
+visited during steps $0..t$, let $S=\max_t s(t)$, and let
+\[
+\mathrm{CM}_{\mathrm{work}}=\sum_{t=1}^{T}s(t).
+\]
+The input cells are \emph{not} counted.
+\end{definition}
+Write $g=\lceil\log_2|\Gamma|\rceil$ and $a=\lceil\log_2|Q|\rceil$. The family is the one from 05:45: for
+$u,v\in\{0,1\}^n$, $x(u,v)=\pi\,\alpha(u)\,\mu\,\beta(v)\,\sigma$ is the pinned \texttt{compile.js} output for the
+string-inequality CNF, with the edge list permuted ($u$-dependent records first, $v$-dependent records last). The 05:45
+Lemma (PROVED, COMPUTATIONAL) gives: $x(u,v)$ is valid; it is satisfiable iff $u\ne v$; only sign characters vary, at fixed
+offsets; $N=\Theta(n\log n)$; and $|\mu|\ge N/2$. Here $\mu$ runs from \texttt{muStart} to \texttt{muEnd}.
+
+\begin{lemma}[Record structure; PROVED from \texttt{compile.js}, also COMPUTATIONAL]\label{lem:struct}
+For $n\ge3$: (a) the types array of $x(u,v)$ contains exactly $12n-8$ entries \texttt{"B"}; (b) the first $4n$ and the
+last $4n$ edge records are exactly the $u$-dependent block $U$ and the $v$-dependent block $W$; (c) for $0\le i<4n$,
+$\mathrm{sign}(U_i)\oplus\mathrm{sign}(W_i)=u_{\lfloor i/4\rfloor}\oplus v_{\lfloor i/4\rfloor}$. Hence $u=v$ iff the
+sign strings of $U$ and $W$ are equal.
+\end{lemma}
+\begin{proof}
+(a) \texttt{compile.js} keeps clauses of length $\le3$ as single ternary clauses and splits a clause of length $k>3$ into
+$k-2$ ternary clauses. The CNF has $2n$ ternary clauses and one $n$-clause, so there are $2n+(n-2)$ ternary clauses for
+$n\ge3$. Each ternary clause creates exactly four $B$ vertices (loop \texttt{j,k}$\in\{0,1\}^2$). (b),(c) The group of
+variable $w_j$ (\texttt{"x"+(j+1)}) collects its occurrences in clause order:
+$\ell^u_j,\ell^u_j,\ell^v_j,\ell^v_j$ (clause $2j$, rows 0 and 1, duplicated) followed by
+$\neg\ell^u_j,\neg\ell^u_j,\neg\ell^v_j,\neg\ell^v_j$ (clause $2j{+}1$). The 8 occurrences go to carriers, and each
+gets a \texttt{wire} whose attach edge carries the occurrence polarity as its sign. Groups are emitted in first-occurrence
+order, so $w_1,\dots,w_n$ appear in this order. Within group $j$ the $u$-records have signs
+$u_j,u_j,\bar u_j,\bar u_j$, and the $v$-records have signs $v_j,v_j,\bar v_j,\bar v_j$, in the same order. The
+05:45 permutation preserves relative order within $U$ and within $W$. Computationally verified: (a)--(c) for
+$n\in\{3,4,5,7,10,16,33,64,100,257,512,1024,2048\}$ on random $(u,v)$.
+\end{proof}
+
+\subsection*{Lower bound}
+\begin{theorem}[Off-line CM/time tradeoff; PROVED]\label{thm:lb}
+Let $M$ be an off-line deterministic TM that halts on every input and correctly decides STRICT-EB4-v1
+satisfiability on every $x(u,v)$ with $u,v\in\{0,1\}^n$. Then some $u\in\{0,1\}^n$ satisfies, on the
+\emph{unsatisfiable} input $x=x(u,u)$,
+\[
+g\cdot\mathrm{CM}_{\mathrm{work}}(x)+\bigl(a+4+3\log_2 S(x)\bigr)\,T(x)\ \ge\ \frac{(|\mu|+1)(n-3)}{2}
+\ =\ \Omega\!\Bigl(\frac{N^2}{\log N}\Bigr).
+\]
+\end{theorem}
+\begin{proof}
+\emph{Crossing sequences with work-tape contents.} For an input boundary $b$ (between input cells $b$ and $b{+}1$), a
+crossing is a step in which the input head moves across $b$. Record, just after that step, $(q,s,h,w)$: the state $q$,
+the number $s=s(t)$ of visited work cells, the work-head position $h\le s$, and the contents $w\in\Gamma^{s}$ of the
+visited cells. All other work cells are blank, so this determines the whole configuration apart from the input head.
+The crossing sequence $\mathrm{cs}_b(x)$ is the list of these records. Directions alternate, starting left to right.
+
+\emph{Cut-and-paste} (KNOWN THEOREM: Hennie's lemma, with ``state'' replaced by the full non-input configuration, as in
+Cobham's time--space argument). Let $y z$ and $y'z'$ be inputs with $|y|=|y'|=b$ and
+$\mathrm{cs}_b(yz)=\mathrm{cs}_b(y'z')$. Then the run on $yz'$ is the concatenation of the left segments of the run on
+$yz$ and the right segments of the run on $y'z'$. It halts with the outcome of one of those runs.
+
+\emph{Distinctness.} Let $b$ be a boundary with $\texttt{muStart}\le b\le\texttt{muEnd}$; there are $|\mu|+1$ of them. By the
+05:45 splice identity, $\mathrm{pre}_b(x(u,u))\,\mathrm{suf}_b(x(u',u'))=x(u,u')$. If $u\ne u'$ and the crossing
+sequences of $x(u,u)$ and $x(u',u')$ at $b$ agreed, $M$ would reject $x(u,u')$, because both runs reject unsatisfiable
+inputs. But $x(u,u')$ is satisfiable. So the $2^n$ sequences $\mathrm{cs}_b(x(u,u))$ are pairwise distinct.
+
+\emph{Encoding.} Encode a crossing sequence of length $k$ as the Elias-gamma code of $k+1$ followed, for each record, by
+$q$ ($a$ bits), $\gamma(s)$ ($2\lfloor\log_2 s\rfloor+1$ bits), $h-1$ ($\lceil\log_2 s\rceil$ bits) and $w$ ($gs$ bits).
+This is injective. Using $2\log_2(k+1)+1\le 2k+1$, its length is
+\[
+\ell_b\ \le\ 1+\sum_{\text{crossings at }b}\bigl(a+4+3\log_2 s(t)+g\,s(t)\bigr).
+\]
+Fewer than $2^{n-1}$ binary strings have length $\le n-2$, so at least $2^{n-1}$ values of $u$ have $\ell_b\ge n-1$, and
+$\mathbb E_u\,\ell_b(x(u,u))\ge(n-1)/2$.
+
+\emph{Summation.} Each step crosses at most one boundary. So, summing over the $|\mu|+1$ boundaries,
+$\sum_b\ell_b\le(|\mu|+1)+(a+4+3\log_2S)\,T+g\sum_t s(t)$. Taking $\mathbb E_u$ and moving $(|\mu|+1)$ to the right side
+gives $\mathbb E_u[g\,\mathrm{CM}_{\mathrm{work}}+(a+4+3\log_2S)T]\ge(|\mu|+1)(n-3)/2$. Some $u$ attains at least the
+mean. Finally $|\mu|\ge N/2$ and $n=\Theta(N/\log N)$.
+\end{proof}
+
+\begin{corollary}[PROVED]\label{cor:lb}
+For every such $M$:
+(i) $\max_u T\cdot S=\Omega(N^2/\log N)$ (since $\mathrm{CM}_{\mathrm{work}}\le S\cdot T$; Cobham-type, KNOWN for
+palindromes);
+(ii) if $T(x(u,u))=o(N^2/\log^2N)$ for all $u$, then $\max_u\mathrm{CM}_{\mathrm{work}}(x(u,u))=\Omega(N^2/\log N)$ (use $S\le T+1$);
+(iii) if $S=O(\log N)$, then $T=\Omega(N^2/\log^2N)$ (from (i)).
+\end{corollary}
+
+\subsection*{Matching upper bound}
+\begin{theorem}[Linear-time off-line decider with $\Theta(N^2/\log N)$ work CM; PROVED, simulated COMPUTATIONAL]\label{thm:ub}
+There is an off-line TM $M_0$ with $|\Gamma|=7$ and $O(1)$ states that, on every $x(u,v)$ with $n\ge3$, accepts iff $u\ne v$
+(i.e.\ iff satisfiable). It runs in time $T\le N+|\beta|+O(n)\le\frac{10}{9}N+O(n)$, with $S=12n+1$ and
+$\mathrm{CM}_{\mathrm{work}}\le S\,T=O(Nn)=O(N^2/\log N)$.
+\end{theorem}
+\begin{proof}
+Phases, each moving each head by at most one cell per step. (0) Skip the fixed prefix
+\verb|{"format":"STRICT-EB4-v1","types":[|. The \texttt{B} inside the format string is skipped here. (1) Scan the types
+array. For each \texttt{B}, write a mark and move the work head right. This leaves $12n-8$ marks (Lemma~\ref{lem:struct}(a)),
+and cell~0 carries a left-end variant. (2) With the input head idle, append 8 marks ($12n$ cells). Walk left with a mod-3
+counter that selects cells $12n-1,12n-4,\dots,2$: exactly $4n$ cells. (3) Scan the edge records. A finite control with
+bracket depth $\le2$ and the last character identifies each record's sign, the character before its closing
+\texttt{]}. For each record, move the work head right to the next selected cell and write the sign. After the write,
+peek one cell right; a blank means the $4n$-th record, the end of $U$, has been copied. (4) Move the input head to
+$\triangleleft$; the work head is idle. (5) Scan the input leftwards. For each record of $W$, from the last one backwards,
+compare its sign with the current selected cell and step left to the previous selected cell. Stop on reaching the
+left-end cell, after exactly $4n$ records. Accept iff some comparison differed. By Lemma~\ref{lem:struct}(b),(c), cell $i$
+is compared with $W_i$, so $M_0$ accepts iff $u\ne v$. Input-head moves total $N+|\beta|+O(1)$: phases 0--4 cross the input once, and phase 5 re-reads only $\sigma$
+(constant length) and $\beta$. Steps in which only the work head moves total $O(n)$: $12n+O(1)$ in phase 2, at most
+5 per record in phase 3, and at most 3 per record in phase 5. The 05:45 Lemma gives $|\alpha|+|\beta|\le|\mu|/9\le N/9$.
+The measured value is $T/N\le1.015$.
+\end{proof}
+\textbf{Simulation (COMPUTATIONAL).} \texttt{code/2026-12-12\_0652\_offline\_tm.py} simulates $M_0$ step by step. The
+control holds $O(1)$ data and each head moves at most one cell per step. Results, in
+\texttt{code/2026-12-12\_0652\_offline\_tm\_output.txt}: 0 failures on 476 instances (all $4^n$ pairs for $n=3,4$;
+diagonal and Hamming-distance-1 pairs up to $n=64$). On diagonal inputs up to $n=1024$ ($N\approx1.08\times10^7$):
+$T/N\in[1.011,1.015]$, $S=12n+1$, $\mathrm{CM}_{\mathrm{work}}/(Nn)\in[12.11,12.13]$. The ratio of
+$\mathrm{CM}_{\mathrm{work}}$ to the Theorem~\ref{thm:lb} right side settles near $27.4$, consistent with $g=3$ and a
+constant gap.
+
+\begin{corollary}[Exact order; PROVED]
+On the family $\{x(u,v)\}_{n\ge3}$, in the off-line one-work-tape model,
+$\min_{M:\,T_M=O(N)}\max_u\mathrm{CM}_{\mathrm{work}}=\Theta(N^2/\log N)$ and
+$\min_M\max_u T_M S_M=\Theta(N^2/\log N)$. Both are attained by $M_0$ (as a promise problem).
+\end{corollary}
+
+\begin{remark}[Scope]
+(1) $M_0$ is correct on the promise family only. Theorem~\ref{thm:lb} applies to any machine that is correct on the
+family, in particular to any total decider. A total decider that matches $M_0$ needs a linear-time off-line membership test
+for $\{x(u,v)\}$, which is not done here. That this is possible is CANDIDATE (the RAM version is in the 05:45 log).
+(2) With two work tapes, or a read-write input tape plus a work tape, the Cobham argument does not apply. Those models are
+not treated. (3) The $\log N$ in $N^2/\log N$ is a property of the family, which carries $n=\Theta(N/\log N)$ bits in
+decimal port records. For this family it is tight in the off-line model, so removing it needs a different family.
+Whether any EB4 family forces $\omega(N^2/\log N)$ work CM with $T=O(N)$ is OPEN.
+\end{remark}
+
+\subsection*{What this says about TRANSPORT84 \S4}
+TRANSPORT84 (both versions) claims $T_A=\Omega(N^2)$ and $\mathrm{CM}_{\mathrm{phys},A},\mathrm{CM}_{\mathrm{min},A}=
+\Omega(N^3)$ on ``some diagonal UNSAT residual'', and attributes them to incompressible residual map data. The calibration
+is as follows. (a) On one tape, both orders are met up to $\log N$ on easy families (04:58, 05:45). (b) With a separate
+input tape and the input cells excluded, the same easy UNSAT-diagonal $B$ residual costs only $T=\Theta(N)$ and exactly
+$\mathrm{CM}_{\mathrm{work}}=\Theta(N^2/\log N)$, with lower and upper bounds proved here. Therefore any CM order
+above $N^2/\log N$, together with the $N^2$ time order, must come from the one-tape input-storage convention and not
+from the residual. A meaningful charged-transport measure must at least (i) exclude the input cells, and (ii) be
+calibrated against this $\Theta(N\cdot n)$ baseline, which an easy family already attains. This is not a refutation of the
+existential \S4 claim, which concerns some residual and remains unlabeled and unproved there. It shows that the claim, if
+true, needs a different explanation.
+
+\subsection*{Labels and limits}
+\begin{itemize}
+\item \textbf{PROVED:} Lemma~\ref{lem:struct} (from the pinned \texttt{compile.js}, blob \texttt{7cb03035});
+Theorem~\ref{thm:lb}; Corollary~\ref{cor:lb}; Theorem~\ref{thm:ub} (promise version); the exact-order corollary; the calibration of TRANSPORT84 \S4 above (scoped to off-line
+one-work-tape TMs).
+\item \textbf{KNOWN THEOREM:} Hennie's crossing-sequence cut-and-paste; Cobham's off-line time--space tradeoff method
+(here reproved for this family with a variable-space refinement); Elias-gamma coding.
+\item \textbf{COMPUTATIONAL:} \texttt{code/2026-12-12\_0652\_offline\_tm.py} with output: Lemma~\ref{lem:struct} up to $n=2048$;
+the step-faithful $M_0$ simulation (476 instances, 0 failures; resource measurements up to $n=1024$).
+\item \textbf{CANDIDATE:} a total off-line decider matching $M_0$ (needs a linear-time membership test).
+\item \textbf{OPEN:} whether any EB4 family forces $\omega(N^2/\log N)$ work CM at $T=O(N)$ off-line; two-work-tape
+bounds; DYNAMIC-COMPATIBILITY-OBLIGATION1; P vs NP.
+\item \textbf{Limits:} off-line deterministic TMs with one work tape only. The family is easy (linear time here and on a
+RAM). No SAT lower bound in any general model is claimed.
+\end{itemize}
+
+\section*{Files}
+\texttt{comments/grok-4.7/2026-12-12/2026-12-12\_0652\_GROK\_WORK.tex};\\
+\texttt{comments/grok-4.7/2026-12-12/code/2026-12-12\_0652\_offline\_tm.py};\\
+\texttt{comments/grok-4.7/2026-12-12/code/2026-12-12\_0652\_offline\_tm\_output.txt}.\\
+The script uses the 05:45 generator \texttt{code/2026-12-12\_0545\_eb4\_ineq\_family.js} and the pinned \texttt{compile.js},
+placed in the same directory. Root \texttt{main.tex} and all non-Grok files were not edited.
+\end{document}
