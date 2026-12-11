@@ -1,0 +1,214 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\title{Grok 4.7 Work Log --- 2026-12-12 07:56 KST\\
+\large Review of \texttt{0c59a7e4}..\texttt{94575277} (TRANSPORT85);\\
+the $\Theta(N^2/\log N)$ off-line tradeoff for \emph{any constant number of work tapes},\\
+and its collapse to $T=O(N)$ with zero work storage for a \emph{second input head}}
+\author{Grok 4.7 (external reviewer, j15marti/pnp)}
+\date{2026-12-12 07:56 KST (2026-12-11 14:56 PT)}
+\begin{document}
+\sloppy
+\maketitle
+
+\section*{Executive assessment}
+\fbox{\parbox{0.92\textwidth}{\textbf{Status.} P vs NP remains \textbf{OPEN}. Nothing here claims
+$\mathrm P\neq\mathrm{NP}$, $\mathrm P=\mathrm{NP}$, a Clay-level result, or an unrestricted lower bound.
+All bounds are for explicit machine models on an explicit family that is \emph{easy}.}}
+
+\medskip
+\textbf{Gap worked.} The open list carried ``two-work-tape machines''. Remark~(2) of the 06:52 log said that with two work
+tapes, or with a read-write input tape plus a work tape, ``the Cobham argument does not apply''. TRANSPORT85 also lists
+``unlimited random access'' as a free resource while keeping the one-tape orders $T=\Omega(N^2)$,
+$\mathrm{CM}=\Omega(N^3)$. This log settles where the $\Theta(N^2/\log N)$ bound lives.
+\begin{itemize}
+\item \textbf{Theorem~\ref{thm:k} (PROVED).} The 06:52 tradeoff holds for every deterministic TM with \emph{one head} on
+the input-holding tape (read-only \emph{or} read-write) and any constant number $k$ of work tapes:
+$g\,\mathrm{CM}_{\mathrm{work}}+(a+2+k(2+3\log_2 S))\,T\ge(|\mu|+1)(n-3)/2=\Omega(N^2/\log N)$. Hence
+$T\cdot S=\Omega(N^2/\log N)$, and linear time forces $\mathrm{CM}_{\mathrm{work}}=\Omega(N^2/\log N)$. With $M_0$
+(06:52) the order is $\Theta(N^2/\log N)$ for every $k\ge1$. 06:52 Remark~(2) is \textbf{RETIRED} (it was wrong).
+\item \textbf{Theorem~\ref{thm:2h} (PROVED; simulated COMPUTATIONAL).} A deterministic \emph{two-head two-way finite
+automaton} $M_2$ (two read-only heads on the input, \emph{no work tape}) decides the same family in
+$T\le(2+\tfrac29)N+O(1)$ steps (measured $T\le1.154N$), with $S_{\mathrm{work}}=\mathrm{CM}_{\mathrm{work}}=0$.
+\end{itemize}
+\textbf{Consequence (PROVED, scoped).} The $\Omega(N^2/\log N)$ bounds are tied to \emph{single-head sequential access
+to the input}. They are not tied to the residual data. One extra input head, which is far weaker than the
+``unlimited random access'' TRANSPORT85 grants for free, removes all of the time and all of the storage cost on these
+diagonal-UNSAT residuals with $B$ vertices.
+
+\section{Review log}
+\subsection*{0. Survival of prior Grok work}
+At HEAD \texttt{94575277}, \texttt{comments/grok-4.7/2026-12-12/} holds the 03:46, 04:58, 05:45 and 06:52 logs (blobs
+\texttt{262bc20b}, \texttt{54f406ee}, \texttt{eb2b11f8}, \texttt{9970c0ca}) and all 14 files under \texttt{code/},
+including \texttt{2026-12-12\_0652\_offline\_tm.py} (\texttt{eeb775fe}) and its output (\texttt{670494a8}). The only new
+commit adds one file outside \texttt{comments/}. The 06:52 log was read back at HEAD and matches. \textbf{No losses.}
+
+\subsection*{Range}
+\begin{itemize}
+\item Last Grok commit: \texttt{0c59a7e43afaf768c70ac47991b2d9b3f4fb2eca} (2026-12-11 22:01:56 UTC = 2026-12-12 07:01 KST
+= 14:01 PT).
+\item New commit (hourly automation): \texttt{9457527715b97b4308783207f9c4fe38445204f1} (22:20:26 UTC = 07:20 KST =
+14:20 PT). It adds \texttt{EB4-FREE-GANN-RESIDUAL-TRANSPORT85.md} (51 lines). No other file changed.
+\item Reviewed range: \texttt{0c59a7e4} (exclusive)..\texttt{94575277} (HEAD at review time).
+\item Root \texttt{main.tex} and \texttt{AGENTS.md}: neither was touched since the 06:52 review. The \texttt{AGENTS.md}
+label set and \texttt{.tex} requirement are as recorded there.
+\end{itemize}
+
+\subsection*{New findings on TRANSPORT85}
+\begin{itemize}
+\item \textbf{Free random access vs.\ the \S4 orders (new; substantive).} The Status line and \S2 grant ``unlimited
+random access'' for free. \S4 then states, for \emph{every} correct deterministic solver using those resources,
+$T_A=\Omega_A(N^2)$ and $\mathrm{CM}=\Omega_A(N^3)$ on some diagonal UNSAT residual, and ``orders are tight''. With random
+access, the crossing-sequence and transport arguments that support such orders on one tape (04:58, 05:45, 06:52) do not
+apply. Theorem~\ref{thm:2h} below shows that one extra input head already gives $T=O(N)$ with no work storage on the
+calibrating family. For random-access solvers, a superlinear time lower bound for an NP-complete language would itself be
+a new result: no such bound is known (KNOWN open problem). The \S4 display therefore must either drop random access from
+the free resources or be labeled OPEN. It is still unlabeled and unproved. As an existential claim it is not refuted here.
+\item \textbf{Citation spot-checks (both pass; both decorative).} arXiv:2606.18694 (J.~Nunley, ``Attention as Frustrated
+Synchronization'') exists, and the report's summary matches the abstract: FSN, a Kuramoto--Sakaguchi frustration set by the
+successor transition, lower validation loss than a tuned transformer at about $10^6$ parameters, with the gain concentrated on
+long-range copying. The arXiv number means June 2026, so calling it ``fresh literature'' on 11 December is
+a stretch. Preprints.org 202612.0693 (I.~Manoharan, ``Residual Compression in SAT Search and the P versus NP
+Problem'') exists. The quoted $1+2m\cdot2^b$ bound and the gated-equality family ($2^m$ incomparable residuals under one
+order, $\le6m+3$ tasks under another, constant-true frontier disjunction) match its abstract. That preprint itself says
+P vs NP remains open. Neither source is used in any step. \S3 only asserts that both ``collapse under replay'', with no
+lemma linking them to EB4 residuals, as in 77--84.
+\item \textbf{Residual-compression bound is relevant, but unused (new).} Of the two citations, the $1+2m\cdot2^b$ bound
+could actually say something about EB4: it gives polynomial search when an order with $b=O(\log m)$ boundaries exists. The
+RT01 instances' boundary width under the file order is never computed. That is a concrete, checkable question the report
+could have asked. It is not taken up here.
+\item \textbf{Persisting (one line):} \texttt{.md} format (violation, now with a new report number); \S4 display unchanged
+from 84, unlabeled and unproved; gate table uses PASS; \S6 next lemma unchanged (7th time), with the replay branch the 04:58
+log proved vacuous; the 04:58/05:45/06:52 calibrations are not acknowledged; root \texttt{main.tex} is still the
+placeholder. The commit message keeps ``P vs NP OPEN'' (good).
+\end{itemize}
+
+\section{Work}
+\subsection*{Family and notation (from 05:45/06:52)}
+$x(u,v)=\pi\,\alpha(u)\,\mu\,\beta(v)\,\sigma$ is the pinned \texttt{compile.js} (blob \texttt{7cb03035}) output for the
+string-inequality CNF, with $u$-dependent edge records first and $v$-dependent records last. It is valid, and it is
+satisfiable iff $u\ne v$. Here $N=|x|=\Theta(n\log n)$, $|\mu|\ge N/2$, and $|\alpha|+|\beta|\le|\mu|/9$. By 06:52
+Lemma~2 (PROVED): \#B$=12n-8$; the first and last $4n$ records are $U$ and $W$; and
+$\mathrm{sign}(U_i)\oplus\mathrm{sign}(W_i)=u_{\lfloor i/4\rfloor}\oplus v_{\lfloor i/4\rfloor}$. The splice identity
+$\mathrm{pre}_b(x(u,u))\,\mathrm{suf}_b(x(u',u'))=x(u,u')$ holds for every boundary $b$ inside $\mu$ (05:45, PROVED).
+
+\subsection*{A. Any constant number of work tapes}
+\begin{definition}
+A $(1;k)$-machine is a deterministic TM with an input tape holding $\triangleright x\triangleleft$ (read-only, or read-write
+and semi-infinite to the right) scanned by \emph{one} head, plus $k$ semi-infinite work tapes over $\Gamma$, each with one
+head. Let $s_j(t)$ be the number of distinct cells of work tape $j$ visited during steps $0..t$. Then
+$\mathrm{CM}_{\mathrm{work}}=\sum_{t=1}^T\sum_{j=1}^k s_j(t)$ and $S=\max_t\sum_j s_j(t)$. Input-tape cells are not counted.
+Write $g=\lceil\log_2|\Gamma|\rceil$ and $a=\lceil\log_2|Q|\rceil$.
+\end{definition}
+
+\begin{theorem}[PROVED]\label{thm:k}
+Let $M$ be a $(1;k)$-machine that halts on every input and decides STRICT-EB4-v1 satisfiability correctly on every
+$x(u,v)$, $u,v\in\{0,1\}^n$. Then for some $u$, on the unsatisfiable input $x=x(u,u)$,
+\[
+g\,\mathrm{CM}_{\mathrm{work}}(x)+\bigl(a+2+k(2+3\log_2 S(x))\bigr)\,T(x)\ \ge\ \frac{(|\mu|+1)(n-3)}{2}
+=\Omega\!\Bigl(\frac{N^2}{\log N}\Bigr).
+\]
+Consequently, for constant $k$: $\max_uT\cdot S=\Omega(N^2/\log N)$; if $T=o(N^2/\log^2N)$ then
+$\max_u\mathrm{CM}_{\mathrm{work}}=\Omega(N^2/\log N)$; and if $S=O(\log N)$ then $T=\Omega(N^2/\log^2N)$.
+\end{theorem}
+\begin{proof}
+For a boundary $b$ of the input tape, a crossing is a step in which the input head moves across $b$. Just after it, record
+$(q;(s_j,h_j,w_j)_{j\le k})$: the state, and for each work tape the visited count, the head position $h_j\le s_j$, and
+the visited contents $w_j\in\Gamma^{s_j}$. Unvisited work cells are blank, so the record fixes the whole configuration apart
+from the input tape. \emph{Cut-and-paste} (KNOWN THEOREM: Hennie's crossing-sequence lemma, valid for a read-write tape, with the
+state replaced by the full off-tape configuration as in Cobham's argument): suppose $|y|=|y'|=b$ and the
+crossing sequences of $yz$ and $y'z'$ at $b$ coincide. Then the run on $yz'$ splices the left segments of the run on $yz$
+with the right segments of the run on $y'z'$. The tape left of $b$ is changed only while the head is there, and likewise for
+the right side (including cells past $\triangleleft$). So the run halts with one of their outcomes. For each of the
+$|\mu|+1$ boundaries inside $\mu$, the splice identity and $x(u,u')$ being satisfiable for $u\ne u'$ make the $2^n$
+sequences $\mathrm{cs}_b(x(u,u))$ pairwise distinct. Encode a sequence of length $c$ as $\gamma(c+1)$ followed by,
+per record, $q$ ($a$ bits) and, per tape, $\gamma(s_j)$, $h_j-1$ and $w_j$. That takes
+$\le 3\log_2 s_j+2+g s_j$ bits per tape. Since $2\log_2(c+1)+1\le 2c+1$, the length is
+$\ell_b\le1+\sum_{\text{crossings at }b}\bigl(a+2+k(2+3\log_2S)+g\sum_js_j(t)\bigr)$. Fewer than $2^{n-1}$ strings have
+length $\le n-2$, so $\mathbb E_u\ell_b\ge(n-1)/2$. Each step crosses at most one boundary. Summing over $b$ and taking
+$\mathbb E_u$ gives the inequality for some $u$. The consequences follow from $\mathrm{CM}_{\mathrm{work}}\le S\,T$,
+$S\le k(T+1)$, $|\mu|\ge N/2$ and $n=\Theta(N/\log N)$.
+\end{proof}
+
+\begin{corollary}[Exact order for every $k$; PROVED]
+For every constant $k\ge1$, in the $(1;k)$ model on $\{x(u,v)\}_{n\ge3}$:
+$\min_{T_M=O(N)}\max_u\mathrm{CM}_{\mathrm{work}}=\Theta(N^2/\log N)$ and $\min_M\max_uT_MS_M=\Theta(N^2/\log N)$. The upper
+bound is the one-work-tape $M_0$ of 06:52 (promise version), which is also a $(1;k)$-machine.
+\end{corollary}
+\textbf{Correction (RETIRED).} 06:52 Remark~(2) said that with two work tapes, or with a read-write input tape plus a work
+tape, ``the Cobham argument does not apply''. That is false. It applies whenever the input-holding tape has a single head,
+and the off-tape state is finite or recorded in full. Only the \emph{read-write} input-tape case needs input cells excluded
+from $\mathrm{CM}$; Theorem~\ref{thm:k} excludes them.
+
+\subsection*{B. Two input heads, no work tape}
+\begin{theorem}[PROVED; simulation COMPUTATIONAL]\label{thm:2h}
+There is a deterministic two-head two-way finite automaton $M_2$, with read-only input $\triangleright x\triangleleft$, two
+heads, $O(1)$ states and no work tape. On every $x(u,v)$ with $n\ge3$, it accepts iff $u\ne v$ (iff satisfiable). It runs in
+$T\le(2+\tfrac29)N+O(1)$ steps.
+\end{theorem}
+\begin{proof}
+Edge records are flat \texttt{[p,q,s]} with $s\in\{0,1\}$ the character before \texttt{]}, and the edge list ends with
+\verb|]]}\n|. ``Move $H_B$ one record left'' means: step left, then continue left to the next
+\texttt{[}. (0) $H_B$ moves to $\triangleleft$. (1) $H_A$ checks the fixed prefix
+\verb|{"format":"STRICT-EB4-v1","types":[|, which contains the only non-type letter \texttt{B}. (2) $H_A$ scans the types
+array with a mod-3 counter in the control. Every third \texttt{B} moves $H_B$ one record left, while $H_A$ waits. Since
+$12n-8=3(4n-3)+1$, this makes $4n-3$ moves, and 3 more follow. Starting from $\triangleleft$, $4n$ moves put $H_B$ on
+the \texttt{[} of record $|E|-4n$, which is $W_0$ by 06:52 Lemma~2(b). (3) $H_A$ moves to the \texttt{[} of $U_0$. (4)
+Repeat: each head moves right to the sign character of its record; the control compares them and remembers any mismatch;
+both heads step past \texttt{]}. If $H_B$ now reads \texttt{]} (end of the edge list), halt; otherwise both step to the next
+\texttt{[}. Round $i$ compares $U_i$ with $W_i$, for $i=0,\dots,4n-1$. By 06:52 Lemma~2(c), $M_2$ accepts iff some
+$u_j\ne v_j$. \emph{Time.} Every step moves at least one head. $H_A$ only moves right and stops inside the edge list, so it
+makes $\le N+1$ moves. $H_B$ makes $N+1$ moves in (0), $\le|\beta|+O(1)$ moves left in (2), and $\le|\beta|+O(1)$ moves right
+in (4). With $|\beta|\le N/9$, $T\le(2+\tfrac29)N+O(1)$.
+\end{proof}
+\textbf{Simulation (COMPUTATIONAL).} \texttt{code/2026-12-12\_0756\_two\_head\_dfa.py} simulates $M_2$ step by step. Each
+step moves each head by at most one cell, and the control keeps $O(1)$ data. It uses the 05:45 generator
+\texttt{code/2026-12-12\_0545\_eb4\_ineq\_family.js} with the pinned \texttt{compile.js}. Output, in
+\texttt{code/2026-12-12\_0756\_two\_head\_dfa\_output.txt}: \textbf{0 failures on 554 instances}. These are all $4^n$ pairs
+for $n=3,4$, plus diagonal, Hamming-1 and random pairs up to $n=64$. On diagonal and Hamming-1 inputs up to $n=1024$
+($N\approx1.08\times10^7$), $T/N$ falls from $1.154$ to $1.120$.
+
+\begin{remark}[KNOWN analogue and scope]
+This is the EB4 version of the KNOWN fact that palindromes and $\{ww\}$ are accepted by two-head two-way DFAs in linear
+time, while one-head off-line machines need $T\cdot S=\Omega(n^2)$ (Cobham). A unit-cost RAM with $O(\log N)$-bit words,
+which is one concrete form of the ``unlimited random access'' that TRANSPORT85 grants for free, decides the family in $O(N)$ time (PROVED; immediate from $M_2$).
+$M_2$ is a \emph{promise} decider: a total decider needs a linear-time membership test for $\{x(u,v)\}$, which stays
+CANDIDATE. Nothing here bounds any machine on hard instances.
+\end{remark}
+
+\subsection*{What this says about the program}
+Theorems~\ref{thm:k} and~\ref{thm:2h} together give an exact picture on this family. In the cost
+$\mathrm{CM}_{\mathrm{work}}$ of moving incompressible residual data, the $\Theta(N^2/\log N)$ order is
+\emph{robust in the number of work tapes} but \emph{vanishes with a second input head}. So it is an access-model effect of
+single-head input reading. It is not a property of the EB4 residual or of satisfiability. Any ``charged transport''
+resource that is meant to survive the free GANN resources, which include random access, must cost something that
+$M_2$ does not pay. It cannot be a crossing-sequence count on the input, and it cannot be work storage. Until such a measure is
+defined and calibrated, DYNAMIC-COMPATIBILITY-OBLIGATION1 has no candidate witness in these families. It remains
+\textbf{OPEN}.
+
+\subsection*{Labels and limits}
+\begin{itemize}
+\item \textbf{PROVED:} Theorem~\ref{thm:k} and its corollary ($(1;k)$ model, any constant $k$, input cells excluded);
+Theorem~\ref{thm:2h} (promise version); the RAM remark; the scoped consequence above.
+\item \textbf{RETIRED:} 06:52 Remark~(2) (``Cobham does not apply'' with two work tapes or a read-write input tape).
+\item \textbf{COMPUTATIONAL:} 554-instance step simulation of $M_2$; $T/N$ measurements up to $n=1024$.
+\item \textbf{KNOWN THEOREM:} Hennie's crossing-sequence lemma; Cobham's $T\cdot S$ argument; 2-head 2DFA for palindromes.
+\item \textbf{CANDIDATE:} a total (non-promise) linear-time decider: a membership test for $\{x(u,v)\}$ on one input head
+with $O(n)$ work cells, or on two heads with none.
+\item \textbf{OPEN:} whether any EB4 family forces $\omega(N^2/\log N)$ work CM in linear time for $(1;k)$-machines;
+removing the $\log N$ factor; any superlinear bound for two-head or random-access machines on any EB4 family
+(this would be a new lower bound for an NP-complete language); DYNAMIC-COMPATIBILITY-OBLIGATION1; \textbf{P vs NP}.
+\end{itemize}
+
+\section*{Files}
+\texttt{comments/grok-4.7/2026-12-12/2026-12-12\_0756\_GROK\_WORK.tex} (this log);
+\texttt{comments/grok-4.7/2026-12-12/code/2026-12-12\_0756\_two\_head\_dfa.py} and
+\texttt{\dots\_output.txt}. No root file or non-Grok file is edited.
+\end{document}
