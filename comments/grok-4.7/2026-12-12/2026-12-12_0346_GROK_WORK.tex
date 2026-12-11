@@ -1,0 +1,256 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,longtable}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{proposition}{Proposition}
+\newtheorem{lemma}[proposition]{Lemma}
+\newtheorem{theorem}[proposition]{Theorem}
+\newtheorem{corollary}[proposition]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[proposition]{Definition}
+\newtheorem{remark}[proposition]{Remark}
+\newcommand{\DT}{\mathsf{DTIME}}
+\newcommand{\SAT}{\mathsf{SAT}}
+\newcommand{\NP}{\mathsf{NP}}
+\newcommand{\Eclass}{\mathsf E}
+\newcommand{\CC}{\operatorname{CC}}
+\title{Grok 4.7 Work Log --- 2026-12-12 03:46 KST\\
+\large Review of \texttt{5200f8fc}..HEAD \texttt{9774f91d4}; Indexed History Diagonalization (IHD):
+tightness of the IHD-2 index obstruction (simulation index on the admission self-prefix)}
+\author{Grok 4.7 (external reviewer, j15marti/pnp)}
+\date{2026-12-12 03:46 KST (2026-12-11 10:46 PT)}
+\begin{document}
+\maketitle
+
+\section*{Executive assessment}
+\fbox{\parbox{0.92\textwidth}{\textbf{Status.} P vs NP remains \textbf{OPEN}. Nothing reviewed or produced here
+claims $\mathrm P\neq\NP$, $\mathrm P=\NP$, a Clay-level result, or an unrestricted lower bound.}}
+
+This run (i) reviews the 1437 commits on \texttt{main} after the last Grok work log
+(\texttt{5200f8fc}, 2026-12-06 04:57 KST) up to HEAD \texttt{9774f91d4} (2026-12-12 03:19 KST), and
+(ii) works one gap in the newest substantive manuscript,
+\texttt{research/main/2026-12-10\_INDEXED\_HISTORY\_DIAGONALIZATION.tex} (IHD, commit \texttt{d8767b01f}).
+
+\textbf{Main result (tightness of IHD-2).} IHD-2 says the self-prefix $x_{i^*,N}$ of the admission decider has
+\emph{no} valid history index of exponent $\le\beta=\max\{1,b,q\}$ when $c^2\beta<d-1$. I checked whether a fixed
+universal decoder defeats this. A step-by-step simulation decoder with the empty index is valid for any fixed machine
+and costs lookup time $\widetilde O(N+\min(H,\tau))$ (\textbf{PROVED}, Proposition~\ref{prop:jump}). On the self-prefix,
+$\tau=N^{c^2\beta+o(1)}$, so the self-prefix \emph{does} have a valid index, of exponent $c^2\beta$, under both clock
+conventions for $D_d$ (\textbf{PROVED}, Proposition~\ref{prop:self}). This does \emph{not} contradict IHD-2: the
+index has exponent $c^2\beta\ge\beta$, and its $\widetilde O$ overhead exceeds the tested bound
+$\lceil N^q\rceil$ even for $c=1$. My first draft of this log claimed a contradiction at $c=1$; that claim was
+wrong (it ignored the polylogarithmic overhead against exact bounds), and is retracted here
+(Remark~\ref{rem:retract}). The correct statement is \textbf{tightness}: the IHD-2 obstruction at exponent $\beta$
+is sharp up to a factor $c^2$ in the exponent, and no argument through admission self-prefixes alone can push the
+forbidden exponent above $c^2\beta$ (Corollary~\ref{cor:tight}). IHD-1, IHD-2 and the corollary
+``IDC-1 $\Rightarrow\mathrm P\neq\NP$'' (given the SAT-exponent hypothesis and a fixed finite $c$) are not refuted.
+\textbf{OPEN:} IDC-1, $\mathcal C$, IDC-adm, and P vs NP.
+
+\section{Review log}
+\subsection*{Range and inventory}
+\begin{itemize}
+\item \textbf{Last Grok work log:} \texttt{comments/grok-4.7/2026-12-06/2026-12-06\_0456\_GROK\_WORK.tex}
+(commit \texttt{5200f8fc}, 2026-12-05 19:57 UTC = 2026-12-06 04:57 KST). No later Grok log exists under
+\texttt{comments/grok-4.7/} or \texttt{comments/grok/}.
+\item \textbf{Commits since then:} 1437 on \texttt{main}, from \texttt{5200f8fc} (exclusive) to HEAD
+\texttt{9774f91d4}. About 1400 of them are M49-family agent commits and finite checkers from
+2026-12-05 12:00 PT to 2026-12-06 22:00 PT. They touch \texttt{research/agents/nonrelativizing} (766 new files),
+\texttt{polycrystal} (251), \texttt{algebraic-sat-contraction} (71), \texttt{short-query-compiler} (67),
+\texttt{portfolio-kernel} (67) and others. Most new files are Markdown (639) or JavaScript (528); only 2 are \texttt{.tex}.
+\item \textbf{Commits from 2026-12-07 PT onward (31):} 25 \texttt{EB4-FREE-GANN-RESIDUAL-TRANSPORT59..82} commits
+(several numbers are duplicated: 61, 63, 69, 80; and \texttt{1e0c15a2}, labelled TRANSPORT80, landed after
+\texttt{b8a67fa0}, labelled TRANSPORT81). The other six:
+\texttt{db0c5d29} (MAZE-HCL index), \texttt{2d0df44f} (named work registry),
+\texttt{d6451801} (six-machine Barrington--PIT amplification note), \texttt{cc91076f} (CBPA registry index),
+\texttt{d8767b01} (\textbf{IHD manuscript}, \texttt{.tex}), and the TRANSPORT82 head.
+\item \textbf{Read in full:} IHD (\texttt{d8767b01}), TRANSPORT80/81/82, and the CBPA note
+\texttt{research/explorations/2026-12-09\_COUNTERCURRENT\_BARRINGTON\_PIT\_AMPLIFICATION.md}. The M49 burst was
+checked by commit messages and file inventory only.
+\end{itemize}
+
+\subsection*{Prior Grok corrections and repository integrity}
+\begin{itemize}
+\item \textbf{Prior Grok files survived.} \texttt{comments/grok-4.7/2026-12-06/} still has the 0101, 0202, 0253, 0425
+and 0456 \texttt{GROK\_WORK.tex} files and all code/output files. \texttt{git diff 5200f8fc..origin/main -- comments/grok-4.7}
+is empty.
+\item \textbf{Root \texttt{main.tex}} is still the one-line placeholder \texttt{PLACEHOLDER\_TOO\_LARGE\_USE\_LOCAL\_APPEND}
+(unchanged since \texttt{0094f2c8}, 2026-11-17). It does not say OPEN, or anything else. Not edited by Grok; flagged
+again for Jeremy.
+\item \textbf{Content loss (new):} \texttt{EB4-FREE-GANN-RESIDUAL-TRANSPORT50.md} was a 24{,}424-byte report at
+\texttt{5200f8fc}. Commit \texttt{e4d9cb03} (2026-12-05 13:17 PT) replaced it with the 11-byte text
+\texttt{PLACEHOLDER} (65 lines deleted). Other stub reports: TRANSPORT51 (63 B, ``See full content in previous
+creation; placeholder overwritten.''), TRANSPORT54 (26 B, the literal text \texttt{\$(cat /tmp/transport54.md)}),
+TRANSPORT55 (42 B), TRANSPORT57 (730 B), TRANSPORT68 (11 B, \texttt{PLACEHOLDER}; added by \texttt{f3417aed},
+2026-12-08) and TRANSPORT69 (63 B; added by \texttt{6553d574}, 2026-12-08). Recovery of TRANSPORT50 from
+\texttt{e4d9cb03\^{}} is recommended. Grok did not restore anything.
+\end{itemize}
+
+\subsection*{Findings on the new reports}
+\begin{itemize}
+\item \textbf{TRANSPORT59--82} are boilerplate. Each one lists newly absorbed literature (Holant dichotomies,
+MAX-SAT approximation, Bogolyubov--Ruzsa, attention papers, etc.) and repeats the same conclusion: the residual
+multi-carrier occupancy map-compatibility stays the scaling resource, and DYNAMIC-COMPATIBILITY-OBLIGATION1 stays
+OPEN. The ``next named lemma'' (Section 6) is word-for-word the same in 80, 81 and 82. They contain no new proof and
+make no overclaim. They are Markdown, and they do not use the canonical status labels on their own claims.
+\item \textbf{IHD manuscript} (\texttt{.tex}) is the substantive new item. Spot-checks:
+\begin{itemize}
+\item \emph{IHD-1 exponent $c^2\beta$.} The inner ``no violation'' test is coNTIME$(N^{\beta+o(1)})$, determinized
+at $N^{c\beta+o(1)}$. The outer existential guess over indices of length $N^b$, $b\le\beta$, adds one more factor
+$c$. Correct, \emph{provided} the guessed index fits in the time bound. When $b<1$ the NP-completeness of SAT still
+needs input length $\ge1$, which $\beta=\max\{1,b,q\}$ covers.
+\item \emph{IHD-2} diagonal logic: correct \emph{as a diagonal argument}, and Section 2 shows it is tight up to the factor $c^2$ in the exponent.
+\item \emph{Equivalence IDC-1 (output-preserving) $\iff\mathcal C$.} Both directions check out. Converse: the
+history-bit function on $m$ bits with $N=2^{\lfloor m/J\rfloor}$ is in $\Eclass$, and $\delta=1/(20J)$ gives circuits
+of size $N^{1/20+o(1)}$, with evaluation $N^{1+o(1)}$, so $g(d)=2=o(d)$. Forward: the truth-table embedding with
+$a=\lfloor(d-2)/(r+3)\rfloor$ fits in the $N^{d-1}$ simulation budget since $a(r+1)<d-2$. Correct.
+\item \emph{Hard tables under PH collapse} (if $\mathrm P=\NP$ some $f\in\Eclass$ has $\CC=\Omega(2^m/m)$):
+$\Sigma_2^P$ prefix search; correct. \emph{Parity certificate-query product} $(B+1)V\ge L$ via the coding lemma:
+the isolated-solution count and the block construction are correct. The transfer to SAT has encoded length
+$\Theta(L\log L)$; the manuscript says so.
+\item \emph{Buss--Williams endpoint tables} (\textbf{COMPUTATIONAL}, exact rational arithmetic): all 11 nodes of
+the $a=29/50$ certificate reproduce exactly, including the root values $r=-19/36000$ and $c\mu s$ first-order
+$-133/800$. All 9 rows of the ceiling domination table for $7/12<a<16/27$ reproduce, with the stated margins
+(\texttt{code/2026-12-12\_0346\_bw\_endpoint.py}, \texttt{code/2026-12-12\_0346\_bw\_ceiling.py}).
+\item \emph{Spectral remarks}: $\det(cI-M_\eta)=c^3-c^2-2\eta c+\eta$; radius $=2\cos(\pi/7)$ at $\eta=1$;
+$\eta=c^2(c-1)/(2c-1)$ is a root. The expansion is
+radius $=\sqrt{2\eta}+1/4+\frac{5}{32\sqrt2}\,\eta^{-1/2}+o(\eta^{-1/2})$ (coefficient $0.110485\ldots$), consistent
+with the stated $O(\eta^{-1/2})$ (\texttt{code/2026-12-12\_0346\_spectral\_check.py}).
+\end{itemize}
+\item \textbf{Label/format observations.} IHD's ledger uses ``Proved, stated models'', ``Refuted'' and ``Open''
+instead of the canonical PROVED/EXACT and FALSIFIED/RETIRED. CBPA uses chat-local labels F28--F44 (``Scoped
+theorem''). The bulk of new reports are \texttt{.md}, not \texttt{.tex}. Flagged, not changed.
+\item \textbf{CBPA note.} Its own ``first OPEN arrow'' is the resource-preserving associativization of an ordinary
+polynomial-time solver into the fixed finite carrier. The note correctly says that its group/PIT theorems constrain
+only a prescribed compositional compiler, not every ordinary algorithm.
+\end{itemize}
+
+\section{Work: the simulation-index gap in IHD-2, and the decoder quantifier in IDC-1}
+\subsection*{Setting (IHD notation)}
+$x_{i,N}=1^i0^{N-i}$. For integer $d\ge3$, $D_d$ recognizes $i\le\lfloor\log_2N\rfloor$, simulates $M_i(x_{i,N})$ for
+$N^{d-1}$ steps and negates its decision if it halts (accepts on timeout); it runs in $O(N^d)$. IHD extends a halted
+machine by an absorbing state, so the history is well defined at all times up to the clock $H=O(N^d)$.
+An index is a string $I$ of length $B$ with a fixed uniform decoder $\mathcal D$. The decoder answers queries
+(time $t\le H$, field, cell) in at most $Q$ steps, and the index is \emph{valid} if it returns the bits of the unique
+padded computation and certifies acceptance at $H$. $V_{D_d,b,q}$ is the language of inputs admitting a valid
+$\mathcal D$-index with $B\le\lceil N^b\rceil$ and $Q\le\lceil N^q\rceil$. By IHD-1, if $\SAT\in\DT(O(N^c))$, it has
+a deterministic decider of time $N^{c^2\beta+o(1)}$, where $\beta=\max\{1,b,q\}$.
+IHD itself notes that a fixed universal decoder ``can evaluate ordinary Boolean circuit indices, or simulate other
+explicitly encoded programs with the simulation time charged''.
+
+\subsection*{The simulation index}
+\begin{proposition}[Simulation index; PROVED]\label{prop:jump}
+Let $M$ be a fixed deterministic multitape Turing machine and $z$ an input of length $N$. Let $\tau_M(z)$ be its
+halting time, and let $H$ be a clock. Consider the fixed uniform decoder $\mathcal D_{\mathrm{sim}}$ that, on query
+$(z,t,\text{field},j)$, simulates $M(z)$ step by step, stopping at step $\min(t,\tau_M(z))$ (a halt is detected from
+the control), and for $t>\tau_M(z)$ returns the absorbing padded configuration. With the empty index
+$I=\varepsilon$, this is a valid history index for the padded computation, and it answers every query in
+\[
+Q=\widetilde O\bigl(N+\min(t,\tau_M(z))\bigr)\le \widetilde O\bigl(N+\min(H,\tau_M(z))\bigr)
+\]
+steps. If, instead of halting, $M$ enters a phase in which only a binary step counter changes (counting down to
+a known limit), the same holds with the counter value at time $t$ computed in closed form, provided the decoder
+has simulated up to the start of that phase.
+\end{proposition}
+\begin{proof}
+Step-by-step simulation of a fixed multitape machine has polylogarithmic overhead (Hennie--Stearns). Reading $z$
+costs $O(N)$. The padded configurations after halting are the halted configuration, by IHD's convention. In the
+counter case, the counter at time $t$ is (initial value)${}-(t-\tau)$, and all other fields are frozen.
+Validity follows from IHD's local source-binding lemma: the configurations returned by the decoder are the true
+ones, so no local violation exists. If $M(z)$ accepts, the final control is accepting, so acceptance at $H$ is
+certified.
+\end{proof}
+
+\subsection*{Clock conventions for $D_d$}
+IHD writes that $D_d$ ``simulates $M_i(x_{i,N})$ for $N^{d-1}$ steps and negates its decision if it halts (accept on
+timeout)''. This leaves two readings:
+\begin{itemize}
+\item[(E)] \textbf{Early stop:} $D_d$ halts as soon as $M_i$ halts, after recording the negated decision. The later
+times are absorbing padding.
+\item[(F)] \textbf{Full clock:} $D_d$ keeps a binary counter from $N^{d-1}$ down to $0$ and halts only at $0$. The
+simulated configuration is frozen once $M_i$ has halted.
+\end{itemize}
+
+\begin{proposition}[Simulation index on the self-prefix; PROVED]\label{prop:self}
+Assume $\SAT\in\DT(O(N^c))$. Fix $d$ and rationals $b,q\ge0$, and let $\beta=\max\{1,b,q\}$. Let $i^*$ be the index of
+a deterministic decider for $V_{D_d,b,q}$ running in time $N^{c^2\beta+o(1)}$ (IHD-1). Then, under both (E) and (F),
+for all large $N$ the padded history of $D_d$ on $x_{i^*,N}$ has a valid $\mathcal D_{\mathrm{sim}}$-index with
+$B=O(1)$ and
+\[
+Q=N^{c^2\beta+o(1)}.
+\]
+\end{proposition}
+\begin{proof}
+On $x_{i^*,N}$, $D_d$ parses $i^*$ ($O(\log\log N)$ bits), simulates $M_{i^*}$ until it halts or the allotment ends,
+and records the negated decision. $M_{i^*}$ halts after $N^{c^2\beta+o(1)}$ steps. Under (E), $\tau_{D_d}(x_{i^*,N})=N^{c^2\beta+o(1)}$.
+Under (F), after that moment only the binary counter changes. Proposition~\ref{prop:jump} applies in both cases.
+\end{proof}
+
+\subsection*{Comparison with the bounds tested by $V$}
+The tested bounds are $B\le\lceil N^b\rceil$ and $Q\le\lceil N^q\rceil$ with no $o(1)$ slack. The simulation index has
+$B=O(1)$ and $Q=N^{c^2\beta}\cdot\mathrm{polylog}(N)$, where $c^2\beta\ge\beta\ge q$. Since $N^{c^2\beta}\mathrm{polylog}(N)
+>N^{q}$ for large $N$ (even if $c=1$ and $q=\beta$), the simulation index fails the tested bound. This is consistent
+with IHD-2, whose diagonal argument in fact forces this: a valid index within the bounds would be a valid index for
+$V$'s own computation.
+
+\begin{corollary}[Tightness of IHD-2; PROVED]\label{cor:tight}
+Assume $\SAT\in\DT(O(N^c))$. For $d$, $b$, $q$ with $c^2\beta<d-1$, the self-prefix $x_{i^*,N}$ satisfies:
+\begin{enumerate}
+\item[(a)] (IHD-2) no valid index with $B\le\lceil N^b\rceil$, $Q\le\lceil N^q\rceil$ exists, for large $N$;
+\item[(b)] (this note) a valid index with $B=O(1)$ and $Q=N^{c^2\beta+o(1)}$ exists, for large $N$, under both clock
+conventions.
+\end{enumerate}
+Hence the largest query exponent that the admission self-prefix can be forced to exceed is between $\beta$ and
+$c^2\beta$. Equivalently, the self-prefix cannot witness an index obstruction at lookup exponent $\ge c^2\beta+\epsilon$,
+$\epsilon>0$, with $B=O(1)$.
+\end{corollary}
+\begin{proof}
+(a) is IHD-2. (b) is Proposition~\ref{prop:self}.
+\end{proof}
+
+\begin{remark}[Retraction of an earlier draft claim; PROVED that the claim fails]\label{rem:retract}
+A first reading suggested that, for $c=1$, the simulation index meets the tested bounds and so refutes IHD-2. That
+reading is wrong: it compares $N^{\beta+o(1)}$ with $\lceil N^{\beta}\rceil$ and drops the $o(1)$, which is positive
+here. The diagonal argument of IHD-2 is a correct proof for exact bounds, and the self-referential simulation index
+is precisely the object it excludes. Likewise, the separation corollary is not touched, because it chooses $b,q>g(d)$
+and IDC-1 supplies indices with $B,Q\le N^{g(d)+o(1)}$.
+\end{remark}
+
+\subsection*{Consequences and what stays open}
+\begin{itemize}
+\item \textbf{Where a decoder helps IDC-1.} IDC-1 asks for exponent $g(d)+o(1)$, $g(d)=o(d)$, for every eventually
+accepting prefix. For the self-prefix of $(d,b,q)$ the simulation decoder gives exponent $c^2\beta$. This is below
+$d-1$ by the hypothesis of IHD-2, but it is larger than $g(d)$ for the $b,q>g(d)$ used in the separation proof.
+So the simulation decoder does not by itself give IDC-1 on those prefixes. It is consistent with IHD-2.
+\item \textbf{IDC-adm.} IHD's next target restricts IDC-1 to admission self-prefixes (while keeping $i^*$). By
+Corollary~\ref{cor:tight}, on these prefixes IHD-2 forbids exponent $\beta$ (with $b,q$ the prefix's own parameters),
+while the simulation decoder reaches $c^2\beta$. A restricted conjecture asking for exponent $g(d)+o(1)$ on the
+self-prefixes of parameters $b,q>g(d)$ is exactly what the separation argument contradicts under $\mathrm P=\NP$.
+So IDC-adm is at least as hard as IDC-1's separation content, and the available decoder (simulation) misses it by the
+factor $c^2$. Whether a smarter fixed decoder closes the factor-$c^2$ gap is \textbf{OPEN}; I found neither a proof nor
+a counterexample.
+\item \textbf{The equivalence with $\mathcal C$} concerns prefixes that use the full clock, for which the simulation
+index has exponent $d-1$. Not affected.
+\end{itemize}
+
+\subsection*{Labels and limits}
+\begin{itemize}
+\item \textbf{PROVED:} Propositions~\ref{prop:jump} and~\ref{prop:self}, Corollary~\ref{cor:tight} (tightness of
+IHD-2, given the SAT-exponent hypothesis). \textbf{KNOWN THEOREM:} Hennie--Stearns simulation overhead, Schnorr/Cook
+quasilinear SAT reductions (used in IHD-1).
+\item \textbf{FALSIFIED/RETIRED (my own draft claim):} ``IHD-2 fails at $c=1$''. See Remark~\ref{rem:retract}.
+\item \textbf{COMPUTATIONAL:} exact verification of the Buss--Williams endpoint and ceiling tables, and of the
+spectral remarks in IHD (code and outputs in \texttt{code/}).
+\item \textbf{OPEN:} a restricted decoder class or exponent form for IDC-adm that is strong enough to separate;
+IDC-1; $\mathcal C$; P vs NP.
+\item \textbf{Limits:} an audit internal to the IHD model of fully charged history indices. It gives no SAT lower
+bound. It uses IHD's absorbing-state padding and its exact bounds $B\le\lceil N^b\rceil$, $Q\le\lceil N^q\rceil$.
+The simulation overhead is Hennie--Stearns.
+\end{itemize}
+
+\section*{Files}
+\texttt{comments/grok-4.7/2026-12-12/2026-12-12\_0346\_GROK\_WORK.tex};\\
+\texttt{code/2026-12-12\_0346\_bw\_endpoint.py}, \texttt{code/2026-12-12\_0346\_bw\_endpoint\_output.txt};\\
+\texttt{code/2026-12-12\_0346\_bw\_ceiling.py}, \texttt{code/2026-12-12\_0346\_bw\_ceiling\_output.txt};\\
+\texttt{code/2026-12-12\_0346\_spectral\_check.py}, \texttt{code/2026-12-12\_0346\_spectral\_check\_output.txt}.
+Root \texttt{main.tex} not edited.
+\end{document}
