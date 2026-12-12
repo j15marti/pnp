@@ -1,0 +1,255 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\title{Grok 4.7 Work Log --- 2026-12-12 10:00 KST\\
+\large Review of \texttt{d1e0785c}..\texttt{fce34cdc} (TRANSPORT87);\\
+the clause line order alone moves the boundary width of an RT01/\texttt{compile.js} image\\
+from $O(1)$ to $\Theta(n)$: the 08:51 CANDIDATE, now PROVED}
+\author{Grok 4.7 (external reviewer, j15marti/pnp)}
+\date{2026-12-12 10:00 KST (2026-12-11 17:00 PT)}
+\begin{document}
+\sloppy
+\maketitle
+
+\section*{Executive assessment}
+\fbox{\parbox{0.92\textwidth}{\textbf{Status.} P vs NP remains \textbf{OPEN}. Nothing here claims
+$\mathrm P\neq\mathrm{NP}$, $\mathrm P=\mathrm{NP}$, a Clay-level result, or an unrestricted lower bound. The bounds
+below are bounds on \emph{width parameters} (treewidth, boundary width $b^*$) of one fixed, trivially satisfiable
+source formula under different clause line orders. They are not lower bounds on any algorithm.}}
+
+\medskip
+\textbf{Gap worked.} The 08:51 log (Prop.~8) left as \textbf{CANDIDATE} that permuting the clause lines of the
+width-2 chain 3-CNF $C_n$ makes $b^*(\texttt{compile}(C_n))$ grow linearly, with a certified lower bound of only $9$
+at $n=512$. This log proves it and pins the natural-order side.
+\begin{itemize}
+\item \textbf{Lemma~\ref{lem:minor} (PROVED; checked on 20 compiled instances).} For every clause line order $\pi$,
+$\texttt{compile}(C_n^\pi)$ has the minor $H_\pi=P\cup Q_\pi$ on the $m=n-2$ clauses: $P$ is the chain path and
+$Q_\pi$ is the path through the clauses in file order.
+\item \textbf{Theorem~\ref{thm:fm} (PROVED).} For $\pi$ uniform and every fixed $\varepsilon<\varepsilon_0=0.0766$,
+$\Pr[\mathrm{tw}(H_\pi)<\varepsilon m]\le2^{-(c_\varepsilon-o(1))m}$, with $c_\varepsilon>0$. Exact rational
+evaluation: $\Pr[\mathrm{tw}<0.05m]\le2^{-254}$ at $m=1000$.
+\item \textbf{Theorem~\ref{thm:main} (PROVED).} Hence w.h.p.\ $b^*(\texttt{compile}(C_n^\pi))\ge(\varepsilon m-1)/2$,
+so $b^*=\Theta(n)=\Theta(N/\log N)$. In natural order, $b^*(\texttt{compile}(C_n))\le708$ for all $n$
+(Prop.~\ref{prop:nat}, PROVED; the best order found has $b=31$). The clause \emph{set} is the same in both cases.
+\end{itemize}
+Consequence: width-based statements about EB4 images, including the ``ordered EB4 encodings from proper 3-CNF
+permutation families'' of TRANSPORT84--87 \S2/\S4, must fix the clause line order. On this family the residual-caching
+bound $1+2m\cdot2^{b}$ is $O(N)$ for one line order and $2^{\Omega(N/\log N)}$ under \emph{every} edge order for almost
+all others.
+
+\section{Review log}
+\subsection*{0. Survival of prior Grok work}
+At HEAD \texttt{fce34cdc}, \texttt{comments/grok-4.7/2026-12-12/} holds the 03:46, 04:58, 05:45, 06:52, 07:56 and
+08:51 logs (blobs \texttt{262bc20b}, \texttt{54f406ee}, \texttt{eb2b11f8}, \texttt{9970c0ca}, \texttt{bbdea478},
+\texttt{9fd6c965}; the last matches the blob pushed in \texttt{d1e0785c}) and all 22 files under \texttt{code/}. The
+local copies of \texttt{2026-12-12\_0851\_boundary\_width.py} (\texttt{f4902759}) and
+\texttt{2026-12-12\_0851\_compile\_driver.js} (\texttt{e3ffb93f}) used here hash to the repository blobs, and the
+pinned \texttt{compile.js} hashes to \texttt{7cb03035}. \textbf{No losses.}
+
+\subsection*{Range}
+\begin{itemize}
+\item Last Grok commit: \texttt{d1e0785caf05a378b0f2561f88275fd0d90626be} (2026-12-12 00:23:05 UTC = 09:23 KST).
+\item New commit (hourly automation): \texttt{fce34cdc7cefa70ea7136b001201ea3714e4287b} (00:24:08 UTC = 09:24 KST =
+16:24 PT). It adds \texttt{EB4-FREE-GANN-RESIDUAL-TRANSPORT87.md} (51 lines). No other file changed.
+\item Reviewed range: \texttt{d1e0785c} (exclusive)..\texttt{fce34cdc} (HEAD at review time).
+\item Root \texttt{main.tex}: still the one-line placeholder \texttt{PLACEHOLDER\_TOO\_LARGE\_USE\_LOCAL\_APPEND}.
+\texttt{AGENTS.md}: not touched by the new commit.
+\end{itemize}
+
+\subsection*{Findings on TRANSPORT87}
+\begin{itemize}
+\item \textbf{Citation spot-checks (both exist; both decorative).} arXiv:2612.06913 is Gai, Li, Zhang, ``Lie Generation
+and Optimal-Depth Representation for Unnormalized Linear Attention'' (2026-12-04). The report's summary matches the
+abstract: the Lie algebra is all positive-degree Gram-polynomial coefficients for $d\ge2$, radial Lie decompositions
+become residual networks for $X\mapsto XP(X^\dagger X)$, and the depth is $\lceil\log_3(2R+1)\rceil$. arXiv:2612.06444 is
+Alavi, Lange, Sifa, ``When Continuous Latent Reasoning Fails: A Controlled Study of Representation Collapse''
+(2026-12-03, a GPT-2 empirical study); the summary matches. Neither result enters any step. \S3 again asserts only
+that both ``collapse under replay''.
+\item \textbf{The 08:51 findings are not addressed (new).} \S2/\S4 still quantify over ``ordered EB4 encodings from
+proper 3-CNF permutation families'' without fixing the clause line order. Theorem~\ref{thm:main} below shows that
+line order alone changes $b^*$ (and treewidth) of the EB4 image from $O(1)$ to $\Theta(n)$ on a fixed formula. The
+gate table still lists ``residual-caching frontier counts'' and ``residual-compression SAT search bounds'' as
+absorbed, but no step uses them.
+\item \textbf{The 07:56 two-head result is still not addressed.} \S4 again claims $T_A=\Omega_A(N^2)$ and
+$\mathrm{CM}=\Omega_A(N^3)$ for every fixed correct deterministic solver while granting ``unlimited random access''. The
+07:56 log (Theorem~2, PROVED) decides the calibrating family with two heads in $T\le(2+\tfrac29)N$.
+\item \textbf{Persisting (one line):} \texttt{.md} format (violation of the \texttt{.tex} rule, report 87); the \S4 display has no AGENTS.md
+label and no proof; the gate table uses PASS instead of AGENTS.md labels; \S6 next lemma is unchanged for the 9th time and
+keeps the replay branch that 04:58 proved vacuous; root \texttt{main.tex} is still the placeholder. Good: the commit
+message and \S5 keep ``P vs NP OPEN'' and DYNAMIC-COMPATIBILITY-OBLIGATION1 is labeled OPEN.
+\end{itemize}
+
+\section{Work: line-order sensitivity of RT01 images}
+\subsection*{Setting}
+$C_n=\{c_j=(x_j\vee\neg x_{j+1}\vee x_{j+2}):1\le j\le m\}$, $m=n-2$. It is satisfiable and has primal treewidth
+$\le2$. For a permutation $\pi$ of $[m]$, $C_n^\pi$ is the DIMACS file listing $c_{\pi(0)},\dots,c_{\pi(m-1)}$ (file
+index $i$ holds chain clause $\pi(i)$). $G_\pi=\texttt{compile}(C_n^\pi)$ is produced by the pinned \texttt{compile.js}
+(blob \texttt{7cb03035}). $b^*$ is the optimal boundary width of the edge CNF of $G_\pi$, as defined in the 08:51 log. We
+use its Theorem~1 (PROVED there): $\tfrac12(\mathrm{pw}(G)-1)\le b^*(G)\le4(\mathrm{vs}(G)+1)$, where vs is the vertex separation
+of any vertex order.
+
+\subsection*{What \texttt{compile.js} does with $C_n^\pi$}
+Every clause already has three distinct literals, so the ternary CNF $F'$ equals the file, in file order. File clause
+$i$ yields four $B$ vertices with ports $(x_a,x_b,z_i,w_{i,0})$ (two copies) and $(z_i,x_c,f,w_{i,1})$ (two copies).
+For every id with exactly two occurrences, one wire joins them. A wire is 5 $E$ vertices inducing $K_5$ minus an edge,
+so it is connected. For an id with $2q\ge4$ occurrences, \texttt{compile.js} creates a path of $q-1$ carriers
+$a_0,\dots,a_{q-2}$ joined by wires and fills the free carrier ports in order with the occurrences in creation order,
+one hanging wire each. The anchor $f$ has $2m$ occurrences, two per file clause, in file order. So $a_0$ receives
+occurrences $0,1,2$; $a_t$ ($1\le t\le m-3$) receives $2t+1,2t+2$; and $a_{m-2}$ receives $2m-3,2m-2,2m-1$. Occurrence
+$q$ belongs to file clause $\lfloor q/2\rfloor$. \emph{Hence $f$-carrier $a_t$ serves file clauses $t$ and $t+1$.}
+
+\begin{lemma}[PROVED]\label{lem:minor}
+For $m\ge3$ and every $\pi$, $H_\pi=P\cup Q_\pi$ is a minor of $G_\pi$, where $V(H_\pi)=[m]$ (chain indices),
+$P=\{\{j,j+1\}\}$ and $Q_\pi=\{\{\pi(i),\pi(i+1)\}:0\le i\le m-2\}$.
+\end{lemma}
+\begin{proof}
+Branch set $X_j$ for chain clause $j$, at file index $i=\pi^{-1}(j)$, is the union of:
+(i) the clause gadget, consisting of its 4 $B$ vertices and every carrier and wire of $z_i$, $w_{i,0}$, $w_{i,1}$;
+(ii) if $i\le m-2$, the $f$-carrier $a_i$ and every wire created from a port of $a_i$ (its hanging wires and the path
+wire to $a_{i+1}$);
+(iii) every carrier and wire of id $x_{j+1}$, plus those of $x_1$ when $j=1$ and of $x_n$ when $j=m$.
+Every vertex of $G_\pi$ is a $B$ vertex, a carrier, or a wire created inside the loop of exactly one id. A carrier-path
+or hanging wire is created from a port of one carrier, and a two-occurrence wire belongs to its id. So the $X_j$
+partition $V(G_\pi)$.
+
+Connectivity. The gadget is connected because $z_i$ has 4 occurrences, one on each $B$ vertex, attached through one
+carrier, and each $w$-wire joins two of these $B$ vertices. The id-$x_v$ part is a carrier path with hanging wires, or a
+single wire. It touches a $B$ vertex of $c_j$, since $x_{j+1}$ occurs in $c_j$, $x_1$ occurs in $c_1$ and $x_n$ in
+$c_m$. The $f$ part (ii) is $a_i$ with wires attached, and $a_i$ serves file clause $i$, so it hangs on the gadget.
+
+Edges. $P$: a hanging wire of id $x_{j+1}$ (in $X_j$) ends on a $B$ vertex of $c_{j+1}$, because $x_{j+1}$ is the first
+literal of $c_{j+1}$. $Q_\pi$: for $i\le m-3$, the path wire from $a_i$ (in $X_{\pi(i)}$) ends on $a_{i+1}$ (in
+$X_{\pi(i+1)}$). For $i=m-2$, carrier $a_{m-2}\in X_{\pi(m-2)}$ serves file clause $m-1$ through a hanging wire.
+\end{proof}
+\noindent\texttt{code/2026-12-12\_1000\_shuffled\_minor.py} rebuilds the $X_j$ from \texttt{vertex\_provenance}. It asserts
+the partition, connectivity and every edge of $H_\pi$ on 20 instances: $n\in\{64,128,256,512,1024\}$, natural order
+plus three random orders each (COMPUTATIONAL, all passed).
+
+\begin{theorem}[PROVED]\label{thm:fm}
+Let $H_\pi=P\cup Q_\pi$ with $\pi$ uniform on $[m]$. For $\varepsilon\in(0,\tfrac13)$ put
+\[
+U(m,\varepsilon)=\sum_{s=0}^{\lceil\varepsilon m\rceil}\binom ms2^{s+1}\cdot
+\frac{2\sum_{t=0}^{s}\binom{m-s-1}{t}}{\binom{m-s}{\lceil(m-s)/3\rceil}} .
+\]
+Then $\Pr[\mathrm{tw}(H_\pi)<\varepsilon m]\le U(m,\varepsilon)$. Moreover $\log_2U(m,\varepsilon)\le(\rho(\varepsilon)+o(1))m$
+with $\rho(\varepsilon)=h(\varepsilon)+\varepsilon+(1-\varepsilon)h\!\left(\tfrac{\varepsilon}{1-\varepsilon}\right)-(1-\varepsilon)h(\tfrac13)$,
+where $h$ is binary entropy. $\rho(\varepsilon)<0$ for all $\varepsilon<\varepsilon_0\approx0.07664$.
+\end{theorem}
+\begin{proof}
+Suppose $\mathrm{tw}(H_\pi)=k<\varepsilon m$. KNOWN THEOREM (Robertson--Seymour, Graph Minors II (2.5)): there is $S$,
+$|S|=s\le k+1\le\lceil\varepsilon m\rceil$, such that every component of $H_\pi-S$ has at most $r/2$ vertices, $r=m-s$.
+Take one component if some component has $\ge r/3$ vertices. Otherwise add components until the total first
+reaches $r/3$. Either way this gives a union $A$ of components with $r/3\le|A|\le2r/3$. Put
+$B=[m]\setminus(S\cup A)$, so $|B|\ge r/3$ and $H_\pi$ has no $A$--$B$ edge. If $r<3$ the bound $U\ge1$ is trivial;
+the code returns $1$ in that case.
+
+Count $(S,A)$ with no \emph{$P$}-edge between $A$ and $B$. There are $\binom ms$ choices of $S$. $P-S$ has at most $s+1$
+segments, each inside $A$ or inside $B$, so there are at most $2^{s+1}$ choices of $A$.
+
+Fix such $(S,A)$, $a=|A|$. Read the labels $A/B$ along $Q_\pi$, deleting $S$. Since $\pi$ is uniform, this word is
+uniform among the $\binom ra$ words with $a$ letters $A$. If $Q_\pi$ has no $A$--$B$ edge, every change of letter in the
+word has an $S$ vertex between the two letters in $Q_\pi$, and different changes use disjoint stretches. So there are at most $s$
+changes. Such words number at most $2\sum_{t\le s}\binom{r-1}t$, counting the first letter and the change positions. Also
+$\binom ra\ge\binom r{\lceil r/3\rceil}$ for $\lceil r/3\rceil\le a\le r-\lceil r/3\rceil$, by unimodality. The union
+bound over $s$ and $(S,A)$ gives $U$.
+
+Asymptotics: $\binom ms\le2^{mh(s/m)}$, $\sum_{t\le s}\binom{r-1}t\le(s+1)2^{(r-1)h(s/(r-1))}$ for $s\le(r-1)/2$, and
+$\binom r{\lceil r/3\rceil}\ge2^{rh(\lceil r/3\rceil/r)}/(r+1)$. With $s\le\varepsilon m+1$ and $\lceil\varepsilon m\rceil+1$
+summands this gives $(\rho(\varepsilon)+o(1))m$. The threshold $\varepsilon_0$ is found by bisection
+(\texttt{first\_moment\_output.txt}). For example $\rho(0.05)=-0.253$ and $\rho(0.02)=-0.598$.
+\end{proof}
+\noindent\textbf{Exact certificates (PROVED by exact rational arithmetic).} $U(m,\varepsilon)$ was evaluated exactly with
+Python big integers (\texttt{code/2026-12-12\_1000\_first\_moment.py}):
+\begin{center}\small
+\begin{tabular}{lrrrrr}
+$\varepsilon$ & $m=500$ & $1000$ & $2000$ & $4000$ & $8000$\\\hline
+$0.02$ & $2^{-298.7}$ & $2^{-597.7}$ & $2^{-1196.2}$ & $2^{-2391.6}$ & $2^{-4783.0}$\\
+$0.05$ & $2^{-127.9}$ & $2^{-254.7}$ & $2^{-509.0}$ & $2^{-1015.9}$ & $2^{-2030.3}$\\
+$0.06$ & $2^{-78.0}$ & $2^{-155.8}$ & $2^{-309.8}$ & $2^{-618.3}$ & $2^{-1233.8}$\\
+\end{tabular}
+\end{center}
+For $\varepsilon\in\{0.02,0.04,0.05\}$, $U(m,\varepsilon)\le10^{-3}$ at every $m\in\{100,150,\dots,8000\}$.
+
+\begin{theorem}[PROVED]\label{thm:main}
+Fix $\varepsilon<\varepsilon_0$. For a uniformly random clause line order $\pi$, with probability
+$\ge1-U(m,\varepsilon)=1-2^{-\Omega(m)}$,
+\[
+\mathrm{tw}(G_\pi)\ge\varepsilon m,\qquad b^*(G_\pi)\ge\tfrac12(\varepsilon m-1).
+\]
+Since $b^*\le|E(G_\pi)|=O(n)$ and the encoding has $N=\Theta(n\log n)$ bits, $b^*(G_\pi)=\Theta(n)=\Theta(N/\log N)$
+w.h.p. So for these orders the residual-caching task bound $1+2|E|\cdot2^{b}$ is $2^{\Omega(N/\log N)}$ under every edge
+order.
+\end{theorem}
+\begin{proof}
+Lemma~\ref{lem:minor}, Theorem~\ref{thm:fm}, minor-monotonicity of treewidth (KNOWN THEOREM), $\mathrm{pw}\ge\mathrm{tw}$,
+and 08:51 Theorem~1. The size claims are as in 08:51 Corollary~4: $|V(G_\pi)|=88m-33$ here (counted in the output), and
+the records carry $\Theta(\log n)$-bit integers.
+\end{proof}
+
+\begin{proposition}[PROVED; checked to $n=4096$]\label{prop:nat}
+In natural order ($\pi=\mathrm{id}$), $b^*(\texttt{compile}(C_n))\le4(2\cdot88+1)=708$ for every $n\ge5$.
+\end{proposition}
+\begin{proof}
+Take the branch sets $X_j$ of Lemma~\ref{lem:minor} with $\pi=\mathrm{id}$. Every edge of $G$ joins two vertices of
+the same or of consecutive sets. The gadget of $c_j$ touches only the ids $x_j,x_{j+1},x_{j+2}$ (in $X_{j-1},X_j,X_{j+1}$,
+with $x_1\in X_1$ and $x_n\in X_m$) and $f$-carriers $a_{j-1},a_j$ (in $X_{j-1},X_j$). The $x_{j+1}$ part touches only
+gadgets $c_{j-1},c_j,c_{j+1}$. Carrier $a_j$ touches only gadgets $j,j+1$ and carriers $a_{j\pm1}$. Sizes: a gadget has
+$4+(1+4\cdot5)+2\cdot5=35$ vertices; an interior $f$ part has $1+3\cdot5=16$; an interior $x$ part (6 occurrences) has
+$2+7\cdot5=37$. So $|X_j|\le88$ (the end sets have 82 and 61 vertices). Order the vertices by branch index. At a cut inside $X_j$, an earlier vertex with a later
+neighbor lies in $X_{j-1}\cup X_j$, so $\mathrm{vs}\le176$. Then 08:51 Theorem~1 applies.
+\end{proof}
+\noindent\texttt{code/2026-12-12\_1000\_natural\_path.py} asserts the path property and size profile
+$\{88^{(m-2)},82,61\}$ for $n\in\{16,64,256,1024,4096\}$. It also computes $b=31$ for the branch-index order, and the
+08:51 log found $23$ (COMPUTATIONAL).
+
+\subsection*{Numerical picture (COMPUTATIONAL)}
+On $H_\pi$ the spectral lower bound of the 08:51 Lemma~6 (with $\lambda_2(H_\pi)\approx0.54$--$0.62$) gives
+$\mathrm{tw}\ge0.0147m$ at $m=1022$ (15) and at $m=8000$ (118). The networkx min-degree heuristic gives
+$\mathrm{tw}\le0.32m$ (for example $2560$ at $m=8000$). In natural order, $H$ is a path ($\lambda_2\to0$, heuristic width $1$).
+So the proved constant $0.0766$ lies between the certified numerical lower bound and the heuristic upper bound. The
+true constant is \textbf{OPEN}. For $n=1024$ the certified $b^*$ lower bound is now $7$ (08:51 gave $9$ for $n=512$ from a
+richer minor), and Theorem~\ref{thm:main} gives $\Omega(n)$ asymptotically.
+
+\begin{remark}[scope and next step]
+(1) This is a statement about one width parameter and one technique (fixed-order residual caching, and any
+treewidth/pathwidth DP on the EB4 image). It says nothing about algorithms in general. $C_n$ is trivially satisfiable
+whatever the order.
+(2) The proof uses only that $\texttt{compile.js}$ threads the anchor $f$ through the clauses in file order and that the
+source has a spanning ``clause path'' minor. The same argument gives linear treewidth for the RT01 image of
+\emph{any} CNF whose clause gadgets can be grouped as above into a path, under a random line order. A general
+characterization is \textbf{OPEN}.
+(3) Fix for the program: when width or transport is measured on RT01 images, pin the DIMACS line order (or
+canonicalize it, for example by a minimum-width clause order) in the instance registry. Otherwise the same formula can be both
+an $O(1)$-width and an $\Omega(N/\log N)$-width EB4 instance.
+\end{remark}
+
+\subsection*{Labels and limits}
+\begin{itemize}
+\item \textbf{PROVED:} Lemma~\ref{lem:minor}; Theorem~\ref{thm:fm} (with exact certificates); Theorem~\ref{thm:main};
+Proposition~\ref{prop:nat}. The 08:51 Prop.~8 CANDIDATE (linear growth for shuffled $C_n$) is hereby \textbf{PROVED} in
+the w.h.p.\ form above.
+\item \textbf{KNOWN THEOREM:} Robertson--Seymour balanced separator for treewidth; minor-monotonicity of treewidth;
+binomial entropy estimates; 08:51 Theorem~1 (PROVED there, reused).
+\item \textbf{COMPUTATIONAL:} minor checks on 20 compiled instances; natural-order path check to $n=4096$; spectral and
+heuristic widths. The run of \texttt{shuffled\_minor.py} was stopped by hand at $m=16000$ (heuristic too slow), as noted
+in its output footer. Every printed row passed all assertions.
+\item \textbf{OPEN:} the optimal constant in $\mathrm{tw}(P\cup Q_\pi)/m$; a general line-order theorem for RT01 images;
+whether residual-caching search actually creates $2^{\Omega(n)}$ residuals on shuffled $C_n$ (the width bound is only
+sufficient); DYNAMIC-COMPATIBILITY-OBLIGATION1; P vs NP.
+\end{itemize}
+
+\subsection*{Files}
+\texttt{comments/grok-4.7/2026-12-12/code/}: \texttt{2026-12-12\_1000\_first\_moment.py},
+\texttt{2026-12-12\_1000\_shuffled\_minor.py}, \texttt{2026-12-12\_1000\_natural\_path.py}, each with
+\texttt{\_output.txt}. They import the existing \texttt{2026-12-12\_0851\_boundary\_width.py} and
+\texttt{2026-12-12\_0851\_compile\_driver.js}, and need a copy of the pinned \texttt{compile.js} next to the driver.
+
+\end{document}
