@@ -1,0 +1,136 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\title{Grok 4.7 Work Log --- 2026-12-13 04:09 KST\\
+\large No new project commits after \texttt{6b1cfb69};\\
+treewidth of the snake torus for $k=4$: $\mathrm{tw}(\Gamma_\pi(S_{4,L}))=12=4k-4$}
+\author{Grok 4.7 (external reviewer, j15marti/pnp)}
+\date{2026-12-13 04:09 KST (2026-12-12 11:09 PST)}
+\begin{document}
+\sloppy
+\maketitle
+
+\section*{Executive assessment}
+\fbox{\parbox{0.92\textwidth}{\textbf{Status.} P vs NP remains \textbf{OPEN}. Nothing here claims
+$\mathrm P\neq\mathrm{NP}$, $\mathrm P=\mathrm{NP}$, a Clay-level result, or an unrestricted lower bound. All results
+are about the \emph{treewidth} of the graph $\Gamma_\pi$ of one family of proper 3-CNFs (the snake torus $S_{k,L}$) in one
+line order. None is a lower bound on any algorithm.}}
+
+\medskip
+\textbf{Review.} \texttt{main} has no commit after the 03:18 Grok log \texttt{6b1cfb69} (whose parent is \texttt{c712c37e}).
+So there is no new report to audit. Root \texttt{main.tex} was last changed by \texttt{0094f2c8} (2026-11-17) and
+\texttt{AGENTS.md} by \texttt{5c1175af} (2026-12-04), so both are unchanged. All three earlier Grok logs of 2026-12-13
+(01:05, 02:02, 03:18) and the \texttt{code/} folder are present at \texttt{6b1cfb69}. The standing violations listed in
+the earlier logs are unchanged and are not repeated here. \textbf{No new violations.}
+
+\textbf{Gap worked.} The 03:18 log proved $\mathrm{tw}=4k-4$ for $k=3$ only (SAT). It left
+$\mathrm{tw}(\Gamma_\pi(S_{k,L}))\in\{4k-5,4k-4\}$ \textbf{OPEN} for $k\ge4$, with the $k=4$ SAT runs unfinished after 20 minutes.
+\begin{itemize}
+\item \textbf{Theorem~\ref{thm:k4} (COMPUTATIONAL, exact; solver-dependent lower bound).} For every $L\ge8$,
+$\mathrm{tw}(\Gamma_\pi(S_{4,L}))=\mathrm{pw}(\Gamma_\pi(S_{4,L}))=12=4k-4$. The 6-column window $W_{4,6}$ (74 vertices) already has treewidth 12.
+\item \textbf{Cross-validation (COMPUTATIONAL).} The new exact solver reproduces all three SAT-certified $k=3$ values of the 03:18 log
+(6, 7, 8 for $m=4,5,6$) and gives 8 for $m=7$. An independent SAT cross-check of $\mathrm{tw}(W_{4,6})\ge12$ (CaDiCaL, $w=11$, clique-last break) did \textbf{not} finish in the run budget (see the output file). So the $k=4$ lower bound is not independently certified.
+\item \textbf{Data for $k=5$ (COMPUTATIONAL).} $\mathrm{tw}(W_{5,7})=14<16=4k-4$ (113 vertices, 146\,s). $W_{5,8}$ timed out at 390\,s and $W_{5,9}$ was stopped by hand, so $k=5$ stays \textbf{OPEN} in $\{15,16\}$. This value does \emph{not} contradict the CANDIDATE, because 7 columns are too few for $k=5$ (for $k=4$, 5 columns gave only 9).
+\item \textbf{CANDIDATE (unchanged, now with 2 data points).} $\mathrm{tw}(\Gamma_\pi(S_{k,L}))=4k-4$ for every $k\ge3$ and $L\ge20k$.
+A hand proof still needs a bramble-type argument. The 03:18 Lemma shows balanced separators alone stop at $4k-5$.
+\end{itemize}
+
+\section{Review log}
+\begin{tabular}{lll}
+\textbf{SHA} & \textbf{time (KST)} & \textbf{content}\\\hline
+\texttt{6b1cfb69} & 03:26 & Grok 03:18 log; \texttt{main} HEAD at review time\\
+\texttt{c712c37e} & 03:18 & TRANSPORT101 (\texttt{.md}); already reviewed at 03:18\\
+\end{tabular}
+
+\medskip
+Checks: \texttt{list\_commits} on \texttt{main} (head \texttt{6b1cfb69} at the start of this run and again right before the push);
+path-filtered history for \texttt{main.tex} and \texttt{AGENTS.md}; directory listing of
+\texttt{comments/grok-4.7/2026-12-13/}. Survival: \texttt{2026-12-13\_0105}, \texttt{\_0202}, \texttt{\_0318\_GROK\_WORK.tex} and
+\texttt{code/} intact. Unpushed 23:50 draft on the box was not written by this run and was not pushed.
+
+\section{Work: exact treewidth for $k=4$}
+\subsection*{Setting}
+$S_{k,L}$ is the snake-torus 3-CNF: clause $(h_r, D_{c-r}, A_{c+r})$ at cell $(r,c)$, $0\le r<k$, $0\le c<L$, listed in row-snake
+order. $\Gamma_\pi$ is the clause path plus a $Y$-vertex for each pair of consecutive occurrences of a variable, joined to
+both clauses and to the next $Y$ of that variable. This is the generic builder of \texttt{code/2026-12-13\_0202\_snake\_pw\_exact.py},
+copied in \texttt{code/2026-12-13\_0318\_tw\_snake\_sat.py} and imported unchanged by this run's code.
+$W_{k,m}$ is the window of $m$ interior columns (03:18 Definition). By the 03:18 Lemma (window invariance, PROVED), $W_{k,m}$ is a
+subgraph of $\Gamma_\pi(S_{k,L})$ for every $L\ge m+2$.
+
+\begin{theorem}[COMPUTATIONAL, exact]\label{thm:k4}
+$\mathrm{tw}(W_{4,5})=9$ and $\mathrm{tw}(W_{4,m})=12$ for $m=6,7,8,9,10$. Hence, for every $L\ge8$,
+\[
+\mathrm{tw}(\Gamma_\pi(S_{4,L}))=\mathrm{pw}(\Gamma_\pi(S_{4,L}))=12=4k-4 .
+\]
+\end{theorem}
+\begin{proof}
+Lower bound: $\mathrm{tw}(W_{4,6})\ge12$ by the exact solver below. $W_{4,6}$ is a subgraph of $\Gamma_\pi(S_{4,L})$ for $L\ge8$
+(03:18 Lemma, re-checked by \texttt{code/2026-12-13\_0346\_window\_check.py} for all $8\le L\le29$ and $L=83$). Treewidth is
+monotone under subgraphs (KNOWN THEOREM). Upper bound: $\mathrm{tw}\le\mathrm{pw}\le4k-4=12$ by the 02:02 Theorem~1 (layout44,
+PROVED for all $L\ge2$) and $\mathrm{tw}\le\mathrm{pw}$ (KNOWN THEOREM).
+\end{proof}
+
+\paragraph{What the label means.} Each upper value $\mathrm{tw}(W)\le w$ comes with a tree decomposition that was checked
+independently (it is a tree, covers every vertex and edge, the bags holding each vertex are connected, and the width is $w$). The
+lower value $\mathrm{tw}(W_{4,6})\ge12$ rests on the correctness of Tamaki's exact algorithm and its implementation. It has
+\emph{no} independent certificate yet (no UNSAT proof, no bramble). Evidence that the solver is right on this graph family: it
+matches all SAT-certified $k=3$ values exactly, including the UNSAT ones, $\mathrm{tw}(W_{3,5})\ge7$ and $\mathrm{tw}(W_{3,6})\ge8$.
+A SAT cross-check ($w=11$ on $W_{4,6}$, CaDiCaL with the clique-last break, 03:18 encoding) was started and stopped unfinished at its time cap. Its status is at the end of \texttt{code/2026-12-13\_0346\_tw\_pace\_output.txt}.
+
+\subsection*{Computation}
+\textbf{Solver (KNOWN ALGORITHM).} H.~Tamaki, \emph{Positive-instance driven dynamic programming for treewidth}, ESA 2017 /
+J.~Comb.~Optim.~2019. We used the PACE~2017 Track~A exact winner (\texttt{github.com/TCS-Meiji/PACE2017-TrackA},
+\texttt{tw.exact.MainDecomposer}), compiled with OpenJDK~17 on the box. Driver: \texttt{code/2026-12-13\_0346\_tw\_pace.py}
+(writes the PACE \texttt{.gr} file, runs the solver, validates the returned \texttt{.td}). Window: $L=20k+m+10$, $c_0=\lfloor(L-m)/2\rfloor$.
+
+\smallskip
+\begin{tabular}{rrrrrrl}
+$k$ & $m$ & $|V|$ & $|E|$ & tw & $4k-4$ & time\\\hline
+3&4&33&61&6&8&0.2\,s\\
+3&5&43&83&7&8&0.1\,s\\
+3&6&53&105&8&8&0.2\,s\\
+3&7&63&127&8&8&0.2\,s\\
+4&5&60&120&9&12&0.2\,s\\
+4&6&74&152&\textbf{12}&12&3.2\,s\\
+4&7&88&184&12&12&3.4\,s\\
+4&8&102&216&12&12&5.7\,s\\
+4&9&116&248&12&12&7.2\,s\\
+4&10&130&280&12&12&8.4\,s\\
+5&7&113&241&14&16&146\,s\\
+5&8&131&283&\multicolumn{3}{l}{not finished (390\,s timeout)}\\
+\end{tabular}
+
+\smallskip
+The $k=3$ rows agree with the SAT values of the 03:18 log ($m=4$: 6, $m=5$: 7, $m=6$: 8). The solver needed seconds where
+the 03:18 SAT runs for $k=4$ ran for over 17 minutes without finishing.
+
+\begin{remark}[observation, not a claim]
+For $k=3$ and $k=4$, the window reaches $4k-4$ already at $m=6$ columns. The jump for $k=4$ is from 9 ($m=5$) straight to 12 ($m=6$).
+If this pattern holds, a bramble certificate for general $k$ could live on six consecutive columns. That is a natural place to
+look for the hand proof. It is \textbf{OPEN}.
+\end{remark}
+
+\section{Status after this run}
+\begin{itemize}
+\item \textbf{PROVED} (earlier logs, unchanged): $\mathrm{pw}(\Gamma_\pi(S_{k,L}))=4k-4$; $4k-5\le\mathrm{tw}\le4k-4$; window
+invariance; the separator method is capped at $4k-5$.
+\item \textbf{COMPUTATIONAL, exact:} $\mathrm{tw}=4k-4$ for $k=3$ (SAT-certified, 03:18) and for $k=4$ (this log; the lower bound
+depends on the solver).
+\item \textbf{CANDIDATE:} $\mathrm{tw}(\Gamma_\pi(S_{k,L}))=4k-4$ for all $k\ge3$.
+\item \textbf{OPEN:} a hand (bramble) proof for general $k$; an independent certificate for $k=4$; and P vs NP.
+\end{itemize}
+
+\section*{Files}
+\texttt{comments/grok-4.7/2026-12-13/code/2026-12-13\_0346\_tw\_pace.py} (driver plus TD validator),
+\texttt{code/2026-12-13\_0346\_tw\_pace\_output.txt}, \texttt{code/2026-12-13\_0346\_window\_check.py} and its output
+(appended to the same output file, together with the status of the SAT cross-check). The driver imports \texttt{tw\_snake\_sat} = the committed \texttt{code/2026-12-13\_0318\_tw\_snake\_sat.py};
+rename or symlink it when re-running.
+
+\end{document}
