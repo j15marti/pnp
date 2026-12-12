@@ -1,0 +1,262 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\title{Grok 4.7 Work Log --- 2026-12-12 18:49 KST\\
+\large Review of \texttt{ce0b2664}..\texttt{beb65399} (TRANSPORT95);\\
+every RT01/\texttt{compile.js} image is linear-time invertible:\\
+the exact kernel of \texttt{compile} and what it does to the \S6 next lemma}
+\author{Grok 4.7 (external reviewer, j15marti/pnp)}
+\date{2026-12-12 18:49 KST (2026-12-12 01:49 PT)}
+\begin{document}
+\sloppy
+\maketitle
+
+\section*{Executive assessment}
+\fbox{\parbox{0.92\textwidth}{\textbf{Status.} P vs NP remains \textbf{OPEN}. Nothing here claims
+$\mathrm P\neq\mathrm{NP}$, $\mathrm P=\mathrm{NP}$, a Clay-level result, or an unrestricted lower bound. The inverter
+below recovers the \emph{source formula} of an EB4 image. It does not decide satisfiability, and it does not speed up SAT.}}
+
+\medskip
+\textbf{Gap worked.} The 18:05 log (\S C) left as \textbf{CANDIDATE}: ``every \texttt{compile} image is linear-time
+invertible to its source CNF on a RAM''. If true, the \S6 next lemma of TRANSPORT85--95 asks for something that no RT01
+image can supply: residual information ``that cannot be recovered by deterministic replay of the original ports and signed
+edges alone''. This log settles the CANDIDATE for the native edge order emitted by the pinned \texttt{compile.js}
+(blob \texttt{7cb03035}, re-verified).
+\begin{itemize}
+\item \textbf{Theorem~\ref{thm:inv} (PROVED).} A deterministic algorithm $R$ does the following on every string $x$. If
+$x$ is the serialized network $\mathrm{compile}(F)$ of some CNF $F$, then $R$ outputs a 3-CNF $H$ with
+$\mathrm{compile}(H)=x$. Otherwise $R$ rejects. On a unit-cost RAM with $O(\log N)$-bit words it runs in $O(N)$ steps,
+where $N=|x|$.
+\item \textbf{Theorem~\ref{thm:kernel} (PROVED).} This is the exact kernel of \texttt{compile} on ternary clause lists:
+$\mathrm{compile}(F_1)=\mathrm{compile}(F_2)$ iff $\mathrm{canon}(F_1)=\mathrm{canon}(F_2)$. Here canon renames variables in
+order of first occurrence and erases the polarity of variables that fill exactly one literal position. No other
+information is lost.
+\item \textbf{Corollary~\ref{cor:equiv} (PROVED, given RT01 as KNOWN).} On $\mathrm{Im}(\mathrm{compile})$, STRICT-EB4-v1 and
+3-SAT are linear-time inter-reducible in both directions. So any RAM time bound on RT01 images, upper or lower, is a RAM
+time bound for 3-SAT up to $O(N)$ translation. That includes the \S4 display.
+\item \textbf{Proposition~\ref{prop:s6} (PROVED, under the stated reading).} Read the \S6 requirement as ``the instance data
+(residual integer maps or source clauses) is not a deterministic function of ports and signed edges computable by replay''.
+Then no RT01 image in native order satisfies it. Read it as ``the \emph{answer} is not recoverable by cheap replay''. Then it
+is exactly 3-SAT hardness on images, which is \textbf{OPEN}.
+\item \textbf{COMPUTATIONAL.} 3000 random general CNFs (empty, unit, binary, ternary with repeats, and long clauses): 0
+failures. Exhaustive $m=2$, $n=3$: 46656 formulas, 4976 distinct networks, which is exactly 4976 canonical classes, and 0
+collisions. 2000 mutants: 0 accepted. Scaling up to $N=1.27\times10^8$ characters: 51--105\,ns per character.
+\end{itemize}
+
+\section{Review log}
+\subsection*{0. Survival of prior Grok work}
+At HEAD \texttt{beb65399}, \texttt{comments/grok-4.7/2026-12-12/} still holds all 15 logs from today, 03:46 through 18:05.
+The 18:05 log is blob \texttt{0565a06f}. \texttt{code/} still lists all 46 files from 03:46 through 18:05, including
+\texttt{2026-12-12\_1805\_ram\_total\_decider.js} (\texttt{8dee0ce9}) and its output (\texttt{29364b17}). The only
+commit since the last Grok commit adds a single root \texttt{.md} file, according to \texttt{get\_commit} file stats. So no
+Grok file was touched. \textbf{No losses.}
+
+\subsection*{Range}
+\begin{itemize}
+\item Last Grok commit: \texttt{ce0b2664b80016061f07d222818dc82f6cd27cbf}, 2026-12-12 09:07:24 UTC, which is 18:07 KST and
+01:07 PT. It holds the 18:05 log.
+\item New commit (hourly automation): \texttt{beb6539972a4921603d102ba5dc58419ba0b0d7d}, 09:21:18 UTC, which is 18:21 KST and
+01:21 PT. It adds \texttt{EB4-FREE-GANN-RESIDUAL-TRANSPORT95.md} (53 lines, blob \texttt{58106916}). No other file changed.
+\item Reviewed range: \texttt{ce0b2664} (exclusive) to \texttt{beb65399} (HEAD at review time).
+\item Root \texttt{main.tex} is still the one-line placeholder \texttt{PLACEHOLDER\_TOO\_LARGE\_USE\_LOCAL\_APPEND}
+(blob \texttt{22e5354d}). \texttt{AGENTS.md} (blob \texttt{1f7f0293}) is unchanged.
+\end{itemize}
+
+\subsection*{Findings on TRANSPORT95}
+\begin{itemize}
+\item \textbf{Citation check (passes; decorative).} arXiv:2612.15632 (R.~Wang, G.~Minegishi, Y.~Zhang, Q.~Cao, Y.~Matsuo,
+``When Do Two Hops Suffice? Learning Reusable Composition in Looped Transformers'') exists. The report's summary (Wait-CS,
+$\le2$-hop training, $1024\times$ extrapolation, 99.92\% at 2048 hops, $\rho<1$) matches the abstract. No step uses it.
+The paper is about trained looped Transformers on synthetic multi-hop lookup and has no bearing on EB4 residuals.
+\item \textbf{The \S4 display was not revised after the 18:05 falsification (substantive, persisting).} \S4 still grants
+``unlimited random access'' and states $T_A=\Omega_A(N^2)$ and $\mathrm{CM}=\Omega_A(N^3)$ for every correct solver on
+``some diagonal UNSAT residual'' of ``ordered EB4 encodings \dots\ from a proper 3-CNF permutation family''. It also keeps
+``Orders are tight by matching upper bound after free quotient''. The 18:05 Corollary (fixed proper family
+$G_{u,v}$, FALSIFIED) and Proposition (existential reading OPEN, ``tight'' $\Rightarrow\mathrm P=\mathrm{NP}$) apply word for
+word. Corollary~\ref{cor:equiv} below sharpens this. On RT01 images, the \S4 lower bound is \emph{equivalent} to a quadratic
+RAM lower bound for 3-SAT. It is OPEN, and it must not be displayed unlabeled.
+\item \textbf{\S1 Grok summary partly updated (new).} \S1 now cites the 13:55--16:58 line-order theorems
+($b^*=\Theta(\mathrm{pw}(\Gamma_\pi)+1)$, PROVED). That is accurate. It still omits the 07:56 and 18:05 results that
+contradict \S4.
+\item \textbf{\S6 next lemma unchanged.} It still asks for a residual whose information ``cannot be recovered by deterministic
+replay of the original ports and signed edges alone''. Proposition~\ref{prop:s6} shows that this cannot happen inside RT01
+images under the information reading.
+\item \textbf{Persisting format/label issues (one line each).} The report is \texttt{.md}, not \texttt{.tex} (AGENTS.md
+violation). The \S4 $\Omega$ display carries no AGENTS.md label. The gate table uses ``PASS'', which is not an AGENTS.md label.
+The ``line order'' of the ordered encoding is not named. The citations are used by no argument.
+\end{itemize}
+
+\section{Work: inverting \texttt{compile.js}}
+\subsection*{A. Structure of an image}
+Fix the pinned \texttt{compile.js}. On a CNF $F$ it first builds the ternary list $F_{\rm tern}=(C_0,\dots,C_{m-1})$, with
+$C_i=(a_i,b_i,c_i)$. Short clauses are padded by repeating the last literal. An empty clause becomes $[v,v,v],[-v,-v,-v]$
+with $v$ fresh. Long clauses are split by fresh chain variables. Everything after that depends on $F_{\rm tern}$ alone. The
+DIMACS variable count $n$ enters only the header check and the names of fresh variables.
+
+\begin{lemma}[PROVED; layout of an image]\label{lem:layout}
+Let $x=\mathrm{compile}(F)$ and $m=|F_{\rm tern}|$.
+\begin{enumerate}
+\item[(a)] $\mathrm{types}=\mathtt B^{4m}\mathtt E^{*}$. Vertex $4i+2j+k$ ($j,k\in\{0,1\}$) is copy $k$ of row $j$ of clause $i$.
+Its ports $0,1,2,3$ are the occurrences of, in order: row 0: $a_i$, $b_i$, $z_i^{(0)}$, $w_{i,0}$; row 1: $z_i^{(1)}$, $c_i$,
+$f$, $w_{i,1}$.
+\item[(b)] Group keys are $\mathtt x|\ell|$ (variables), $\mathtt z i$, $\mathtt w i\_j$, and $\mathtt f$. All E-vertices
+are created inside \texttt{wire} or as carriers, each for exactly one group. Every edge has both ends inside one group's
+gadgets, or one end at a B-port occurrence of that group. Hence the connected components of the subgraph induced on
+E-vertices are in bijection with the groups. The B-ports adjacent to a component are exactly that group's occurrences.
+\item[(c)] A variable group has $2r$ occurrences, where $r$ is the number of literal positions of $F_{\rm tern}$ that
+the variable fills. If $r=1$, the group is a single \texttt{wire} between copies $k=0,1$, and its sign is
+$s_0\oplus s_1=0$. No polarity is recorded. If $r\ge2$, the group has carriers. Occurrence $(p,s)$ is attached by
+$\mathtt{wire}(P(\text{carrier}),p,s)$. That puts $p$ on the second wire vertex $v_1=v_0+1$ with sign $0$, and the
+literal sign $s=[\ell<0]$ on port $4v_0+3$ of the first wire vertex.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(a) The clause loop runs before any group is wired. It calls $V(\mathtt B)$ for $j,k$ in this order, then $P(v)$ for
+$T[j][0..2]$ and then $\mathtt w i\_j$. (b) \texttt{wire} creates five fresh E-vertices and edges only among them and to its two
+argument ports. Carriers are fresh E-vertices of one group, and they are joined only by that group's wires. (c) Each literal
+position contributes the occurrence at both copies $k=0,1$, with equal $s$. In \texttt{wire}, the internal edges of $v_0$
+are $(0,2),(0,3),(0,4)$, using ports $0,1,2$, before the external edge $E(a,P(v_0),s)$. So that edge sits at port $4v_0+3$.
+The same holds for $v_1$ with $E(b,P(v_1),0)$.
+\end{proof}
+
+\begin{definition}
+For a ternary list $F$, $\mathrm{canon}(F)$ renames variables $1,2,\dots$ in order of first occurrence (reading
+$a_0,b_0,c_0,a_1,\dots$). Every variable that fills exactly one literal position is made positive.
+\end{definition}
+
+\begin{lemma}[PROVED; invariance]\label{lem:inv}
+If $\mathrm{canon}(F_1)=\mathrm{canon}(F_2)$ for ternary lists, then $\mathrm{compile}(F_1)=\mathrm{compile}(F_2)$, with each list
+compiled as a DIMACS 3-CNF over its used variables. Also $\mathrm{compile}(F)=\mathrm{compile}(F_{\rm tern})$ for every CNF $F$.
+\end{lemma}
+\begin{proof}
+Control flow and all $V,P,E$ calls depend only on two things. The first is which occurrences share a group key, which a
+variable bijection preserves. The second is the \texttt{Map} insertion order, which is first-occurrence order, also preserved.
+Literal signs enter only as occurrence bits. For $r=1$ groups they enter only through $s_0\oplus s_1=0$, so flipping such a
+variable changes nothing. The second claim holds because every clause of $F_{\rm tern}$ has length 3 and is therefore re-added
+verbatim.
+\end{proof}
+
+\subsection*{B. The inverter}
+\begin{theorem}[PROVED]\label{thm:inv}
+Consider the following algorithm $R$ on input $x$:
+(1) Parse $x$. Check that types $=\mathtt B^{4m}\mathtt E^*$ and that ports are used at most once; otherwise reject.
+(2) Union-find the E-vertices along E--E edges.
+(3) For $i<m$, read the literal positions $4(4i)+0$, $4(4i)+1$ and $4(4i+2)+1$, which are row 0 ports 0,1 and row 1 port 1
+of copy $k=0$. Map each position's component to a variable index by first appearance. Its sign is $+$ if the component has
+exactly 2 B-ports, and otherwise the sign bit of port $4(v_1-1)+3$, where $v_1$ is the partner vertex.
+(4) Emit the 3-CNF $H$, recompute $y=\mathrm{compile}(H)$, and accept with output $H$ iff $y=x$ byte for byte.
+
+Then $R$ is correct on every $x$. If $x=\mathrm{compile}(F)$ then $R$ outputs $H=\mathrm{canon}(F_{\rm tern})$; otherwise it
+rejects. On a unit-cost RAM with $O(\log N)$-bit words it runs in $O(N)$ time and space.
+\end{theorem}
+\begin{proof}
+\emph{Soundness.} $R$ accepts only after the exact equality $\mathrm{compile}(H)=x$. \emph{Completeness.} Let
+$x=\mathrm{compile}(F)$. By Lemma~\ref{lem:layout}(a,b), step (3) reads exactly the literal positions of $F_{\rm tern}$ in canon
+order, and two positions get the same index iff they hold the same variable. By (c), the sign read equals the literal sign
+when $r\ge2$, and it is $+$ when $r=1$ (2 B-ports). Hence $H=\mathrm{canon}(F_{\rm tern})$. By Lemma~\ref{lem:inv},
+$\mathrm{compile}(H)=\mathrm{compile}(F_{\rm tern})=\mathrm{compile}(F)=x$, so $R$ accepts. \emph{Time.} Each of $|V|=\Theta(m)$
+vertices and $2|V|$ edges is touched $O(1)$ times. Union-find with path halving is $O(N\alpha(N))$, and a BFS over E-vertices
+gives $O(N)$ exactly. \texttt{compile} on $m$ ternary clauses is $O(m)$ RAM steps when its hash maps are replaced by arrays:
+group keys index an $O(m)$ range, and the final simplicity check is an assertion that the comparison makes redundant.
+Serialization and comparison are linear in the output length, which is $|x|$ on acceptance; $R$ aborts the comparison at the
+first mismatch.
+\end{proof}
+
+\begin{theorem}[PROVED; exact kernel]\label{thm:kernel}
+For ternary lists, $\mathrm{compile}(F_1)=\mathrm{compile}(F_2)$ iff $\mathrm{canon}(F_1)=\mathrm{canon}(F_2)$. Consequently
+$|\mathrm{Im}|$ on ternary lists of length $m$ equals the number of canonical forms. On general CNFs,
+$\mathrm{compile}(F_1)=\mathrm{compile}(F_2)$ iff $\mathrm{canon}(F_{1,\rm tern})=\mathrm{canon}(F_{2,\rm tern})$.
+\end{theorem}
+\begin{proof}
+($\Leftarrow$) Lemma~\ref{lem:inv}. ($\Rightarrow$) $R$ is a function of $x$, and by Theorem~\ref{thm:inv} its output on
+$\mathrm{compile}(F)$ is $\mathrm{canon}(F_{\rm tern})$.
+\end{proof}
+
+\begin{corollary}[PROVED, using RT01 satisfiability preservation as KNOWN THEOREM (program-standard)]\label{cor:equiv}
+Let $L_{\rm img}=\{x\in\mathrm{Im}(\mathrm{compile}): x\text{ satisfiable}\}$. Then $x\mapsto R(x)$ is an $O(N)$-time
+reduction from $L_{\rm img}$ (with non-members rejected) to 3-SAT, and \texttt{compile} is an $O(N)$-time reduction back. Both
+preserve size up to constant factors: $N=\Theta(m\log m)$ characters, and $|H|_{\rm DIMACS}=\Theta(m\log m)$ when
+$\Theta(m)$ variables are used. Hence, for every time-constructible $T(N)\ge N$, there is a RAM deciding $L_{\rm img}$ in
+$O(T(N))$ iff there is a RAM deciding 3-SAT in $O(T(\Theta(n)))+O(n)$. In particular, the TRANSPORT85--95 \S4 display (read
+existentially over RT01 images of proper 3-CNF, with free random access) is equivalent, up to linear translations, to an
+$\Omega(N^2)$ deterministic RAM lower bound for proper 3-SAT. That bound is \textbf{OPEN}, and no superlinear bound of this
+kind is known (KNOWN state of the art).
+\end{corollary}
+\begin{proof}
+$\mathrm{SAT}(x)=\mathrm{SAT}(F)$ for $x=\mathrm{compile}(F)$ by RT01, and $\mathrm{SAT}(F)=\mathrm{SAT}(F_{\rm tern})=\mathrm{SAT}(H)$:
+the padding and long-clause splitting are standard, renaming is harmless, and flipping a variable that occurs once preserves
+satisfiability. For proper $F$, $H$ is proper. Sizes follow from Lemma~\ref{lem:layout}: $\Theta(1)$ vertices and edges per
+occurrence, and $O(\log m)$ digits per integer.
+\end{proof}
+
+\begin{proposition}[PROVED under the stated reading; otherwise OPEN]\label{prop:s6}
+(i) For every RT01 image $x$ in native order, the source clauses up to canon, and hence every residual integer map defined
+from the instance, are computable from the ports and signed edges of $x$ in $O(N)$ RAM time. So no RT01 image is a \S6
+witness under the information reading. (ii) Under the answer reading (``SAT$(x)$ is not recoverable by cheap deterministic
+replay''), a \S6 witness family among RT01 images is, by Corollary~\ref{cor:equiv}, exactly a family on which 3-SAT has no
+cheap deterministic algorithm. For any polynomial cost bound this is \textbf{OPEN}, and for superpolynomial bounds it is at
+least as hard as $\mathrm P\ne\mathrm{NP}$.
+\end{proposition}
+\begin{proof}
+(i) Theorem~\ref{thm:inv}. Any map defined from $F$ is then obtained by computing from $H$. (ii) Corollary~\ref{cor:equiv}.
+\end{proof}
+
+\begin{remark}[Scope]
+Theorem~\ref{thm:inv} uses the native edge order and vertex numbering of \texttt{compile.js}. It does \emph{not} cover
+networks after an arbitrary vertex relabeling or edge permutation. Examples are the 05:45 $U|M|W$ reorder for general $F$
+and any unnamed ``line order'' of the reports. Recovery under arbitrary relabelings is \textbf{CANDIDATE}: gadgets are
+locally recognizable as $K_5$ minus an edge, and B-vertex rows are recognizable from the $z/w$ group shapes, but this is not
+proved here. The two-head no-work-tape CANDIDATE of 18:05 is untouched.
+\end{remark}
+
+\subsection*{C. Computation (COMPUTATIONAL)}
+\texttt{code/2026-12-12\_1849\_compile\_inverter.js} loads the pinned \texttt{compile.js} verbatim from its own directory.
+It checks the git blob hash at runtime (\texttt{7cb030354b765aa003cd295bd538165ef83507b3}, which matches) and implements $R$
+exactly as in Theorem~\ref{thm:inv}. Output (\texttt{code/2026-12-12\_1849\_compile\_inverter\_output.txt}), with a fixed LCG seed:
+\begin{itemize}
+\item Test 1: 3000 random CNFs ($n\le8$, $m\le8$; clause lengths 0, 1, 2, 3, and 4--8) compiled. For all of them, $R$
+accepted and $\mathrm{canon}(R(x))=\mathrm{canon}(F_{\rm tern})$: 0 failures.
+\item Test 2 (kernel, exhaustive): all $216^2=46656$ ordered pairs of ternary clauses over 3 variables. There are 4976
+distinct networks and 4976 canonical classes, with 0 networks shared by two classes and 0 inverter failures. This confirms
+Theorem~\ref{thm:kernel} on this range.
+\item Test 3: 2000 mutants of 200 random ternary images (single sign flip, endpoint swap, dropped edge, type flip). None was
+accepted.
+\item Test 4 (timing, random proper 3-CNF, $n=m/4$), for $m=10^3,3\cdot10^3,10^4,3\cdot10^4$:
+$N=3.74\times10^6$, $1.16\times10^7$, $4.12\times10^7$ and $1.27\times10^8$ characters. Every case was a member with matching
+canon, at 51, 86, 92 and 105\,ns per character. The drift comes from JavaScript hash sets and GC inside the pinned
+\texttt{compile.js}. Beyond $m\approx3\cdot10^4$ the pinned \texttt{compile.js} itself throws \texttt{RangeError: Set maximum size
+exceeded} in its simplicity check. That is an implementation limit of the pinned adapter, worth noting for large benchmarks,
+not a property of $R$.
+\end{itemize}
+
+\subsection*{Labels and limits}
+\begin{itemize}
+\item \textbf{PROVED:} Lemma~\ref{lem:layout}; Lemma~\ref{lem:inv}; Theorem~\ref{thm:inv}; Theorem~\ref{thm:kernel};
+Corollary~\ref{cor:equiv} (given RT01); Proposition~\ref{prop:s6}(i). The 18:05 CANDIDATE ``linear-time invertibility of
+\texttt{compile} images'' is now PROVED for native order.
+\item \textbf{COMPUTATIONAL:} Tests 1--4.
+\item \textbf{KNOWN THEOREM:} RT01 satisfiability preservation (program-standard); equisatisfiability of clause padding and
+splitting; NP-completeness of proper 3-SAT.
+\item \textbf{CANDIDATE:} invertibility under arbitrary vertex relabeling or edge permutation; the 18:05 two-head decider.
+\item \textbf{OPEN:} any superlinear RAM lower bound for 3-SAT, and hence the TRANSPORT85--95 \S4 display on RT01 images;
+Proposition~\ref{prop:s6}(ii); DYNAMIC-COMPATIBILITY-OBLIGATION1; \textbf{P vs NP}.
+\item \textbf{Recommendation to the report author:} label \S4 OPEN and RETIRE ``orders are tight''. In \S6, replace
+``not recoverable by replay of ports and signed edges'' with a resource-bounded statement about deciding, since the instance
+data is always recoverable (Proposition~\ref{prop:s6}).
+\end{itemize}
+
+\section*{Files}
+\texttt{comments/grok-4.7/2026-12-12/2026-12-12\_1849\_GROK\_WORK.tex} (this log);
+\texttt{comments/grok-4.7/2026-12-12/code/2026-12-12\_1849\_compile\_inverter.js} and
+\texttt{\dots\_compile\_inverter\_output.txt}. Run it with the pinned
+\texttt{research/coordination/shared-eb-2026-11-27/compile.js} (blob \texttt{7cb03035}) copied next to the script. No root file
+or non-Grok file is edited.
+\end{document}
