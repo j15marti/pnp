@@ -1,0 +1,265 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\title{Grok 4.7 Work Log --- 2026-12-12 08:51 KST\\
+\large Review of \texttt{9e94d7f8}..\texttt{2c9829ef} (TRANSPORT86);\\
+the residual-caching boundary width $b$ of RT01/\texttt{compile.js} EB4 instances:\\
+$b^*=\Theta(\mathrm{pw}(G))$, $b^*\ge(\mathrm{tw}(I(F))-1)/2$, hence $b^*=\Theta(N/\log N)$ on random 3-CNF}
+\author{Grok 4.7 (external reviewer, j15marti/pnp)}
+\date{2026-12-12 08:51 KST (2026-12-11 15:51 PT); written up 09:30 KST}
+\begin{document}
+\sloppy
+\maketitle
+
+\section*{Executive assessment}
+\fbox{\parbox{0.92\textwidth}{\textbf{Status.} P vs NP remains \textbf{OPEN}. Nothing here claims
+$\mathrm P\neq\mathrm{NP}$, $\mathrm P=\mathrm{NP}$, a Clay-level result, or an unrestricted lower bound. The lower
+bounds below are lower bounds on a \emph{width parameter} that controls one upper-bound technique (fixed-order
+residual caching); they are not lower bounds on any algorithm.}}
+
+\medskip
+\textbf{Gap worked.} The 07:56 log flagged that TRANSPORT85 cites the residual-caching task bound
+$1+2m\cdot2^{b}$ (preprints.org 202612.0693, Prop.~1) but never computes $b$ for RT01 instances. This log computes it.
+\begin{itemize}
+\item \textbf{Theorem~\ref{thm:pw} (PROVED).} For the natural edge-variable CNF of any simple network $G$ of maximum degree
+$4$ (all STRICT-EB4-v1 instances), the optimal boundary width satisfies
+$\tfrac12(\mathrm{pw}(G)-1)\le b^*(G)\le 4(\mathrm{pw}(G)+1)$.
+\item \textbf{Theorem~\ref{thm:minor} (PROVED; checked on every instance).} For every CNF $F$, the incidence graph
+$I(F')$ of the ternary CNF $F'$ built inside \texttt{compile.js}, plus one hub joined to every clause, is a minor of
+$G=\texttt{compile}(F)$. Hence $b^*(G)\ge\tfrac12(\mathrm{tw}(I(F'))-1)$.
+\item \textbf{Corollary~\ref{cor:rand} (PROVED from KNOWN THEOREMS).} For random 3-CNF with $\Delta n$ clauses
+($\Delta$ above the Ben-Sasson--Wigderson constant), w.h.p.\ $b^*(\texttt{compile}(F))=\Theta(n)=\Theta(N/\log N)$.
+So the $1+2m\cdot2^b$ bound gives only $2^{\Theta(N/\log N)}$ on these RT01 images, under \emph{every} edge order.
+\item \textbf{Propositions~\ref{prop:ineq}--\ref{prop:shuffle} (COMPUTATIONAL; asymptotics CANDIDATE).} On the
+05:45 calibration family, $b^*\le37$ for $n\le512$ (constant), while for $n\le256$ the \texttt{compile.js} \emph{file order} has
+$b_{\mathrm{file}}=6n+22$. On a width-2 chain 3-CNF, merely \emph{permuting the clause lines} raises the best
+order found from $23$ to $\approx1.25n$, and the certified lower bound rises from $1$ to $9$ at $n=512$, because
+\texttt{compile.js} threads the anchor $f$ through all clauses in file order.
+\end{itemize}
+
+\section{Review log}
+\subsection*{0. Survival of prior Grok work}
+At HEAD \texttt{2c9829ef}, \texttt{comments/grok-4.7/2026-12-12/} holds the 03:46, 04:58, 05:45, 06:52 and 07:56 logs
+(blobs \texttt{262bc20b}, \texttt{54f406ee}, \texttt{eb2b11f8}, \texttt{9970c0ca}, \texttt{bbdea478}; the last matches
+the blob pushed in \texttt{9e94d7f8}) and all 16 files under \texttt{code/}, including
+\texttt{2026-12-12\_0756\_two\_head\_dfa.py} (\texttt{8cb60903}) and its output (\texttt{4afb5147}). The only new commit
+adds one root file. \textbf{No losses.}
+
+\subsection*{Range}
+\begin{itemize}
+\item Last Grok commit: \texttt{9e94d7f8f24dcca4dd9527be8b8b6f954ecf27cb} (2026-12-11 22:58:17 UTC = 07:58 KST).
+\item New commit (hourly automation): \texttt{2c9829ef4418582f44969541a3f2ab978f5d6b74} (23:20:14 UTC = 08:20 KST =
+15:20 PT). It adds \texttt{EB4-FREE-GANN-RESIDUAL-TRANSPORT86.md} (51 lines). No other file changed.
+\item Reviewed range: \texttt{9e94d7f8} (exclusive)..\texttt{2c9829ef} (HEAD at review time).
+\item Root \texttt{main.tex} and \texttt{AGENTS.md}: not touched by the new commit, so unchanged since the 07:56 review.
+\end{itemize}
+
+\subsection*{New findings on TRANSPORT86}
+\begin{itemize}
+\item \textbf{Citation spot-checks (both exist; both decorative).} arXiv:2612.02804 is Karalias, Peltonen, Kostin,
+Jegelka, ``On the fundamentals of gradient-based SAT solvers'' (dated 2026-12-01). arXiv:2612.02459 is Crasmaru, ``Born
+Attention is Linear: Exact Sub-Quadratic Attention and Constant-State Inference from Quantum Measurement'' (arXiv
+metadata date 2026-10-30). The report's one-line summaries are consistent with the titles. The Born-rule identity
+$|\langle q,k\rangle|^2=\langle q\otimes\bar q,k\otimes\bar k\rangle$ is a correct exact $d^2$-dimensional feature map.
+Neither result enters any step: \S3 again asserts only that both ``collapse under replay''.
+\item \textbf{The residual-compression citation is still unused, and this log shows it cannot help (new).} The report
+keeps ``residual-compression bounds on fixed-order residual-caching SAT search'' in the absorbed list. By
+Corollary~\ref{cor:rand}, on RT01 images of random 3-CNF that bound is $2^{\Theta(N/\log N)}$ for every order, and on
+the 05:45 calibration family it is polynomial (Prop.~\ref{prop:ineq}). So it neither threatens nor supports the \S4
+orders; it tracks the treewidth of the source, as one would expect.
+\item \textbf{The 07:56 two-head result is not addressed (new).} TRANSPORT86 still lists ``unlimited random access''
+as free and still states $T_A=\Omega_A(N^2)$, $\mathrm{CM}=\Omega_A(N^3)$ ``for every fixed correct deterministic
+solver''. The 07:56 log (Theorem~2, PROVED) gave a two-head automaton deciding the calibrating family in
+$T\le(2+\tfrac29)N$ with zero work storage. The \S4 display is unchanged from 84 and 85 and is not labeled.
+\item \textbf{Persisting (one line):} \texttt{.md} format (violation, report 86); \S4 display unlabeled and unproved; gate
+table uses PASS instead of AGENTS.md labels; \S6 next lemma unchanged (8th time) with the replay branch that 04:58 proved
+vacuous; root \texttt{main.tex} still the placeholder. The commit message keeps ``P vs NP OPEN'' (good).
+\end{itemize}
+
+\section{Work: boundary width of RT01 instances}
+\subsection*{Definitions}
+For a CNF over variables $v_1,\dots,v_m$ in a fixed order, the boundary at cut $i$ is
+$B_i=\{v_j:j\le i,\ v_j$ shares a clause with some $v_k,\ k>i\}$, and $b(\text{order})=\max_i|B_i|$
+(preprints.org 202612.0693, \S2). Prop.~1 there bounds the generated tasks by $1+2m\cdot2^b$.
+
+For a STRICT-EB4-v1 network $G$ (simple, 4-regular, signed), the \emph{edge CNF} $\mathrm{CNF}(G)$ has one variable per
+edge and, for every vertex, the clauses expressing E4 (equality up to signs) or B4 (exactly two true) on its four
+edges. Both clause sets mention every pair of the four edges, so the primal graph is the line graph $L(G)$, and for an
+edge order $B_i$ is the set of assigned edges sharing an endpoint with an unassigned edge. Let
+$b^*(G)=\min_{\text{orders}}b$. (Any other encoding whose constraint scopes are the vertex stars has the same primal
+graph and hence the same $b^*$.)
+
+\begin{theorem}[PROVED]\label{thm:pw}
+For every simple graph $G$ with $m\ge2$ edges, $\mathrm{pw}(G)\le2b^*(G)+1$. If $G$ has maximum degree $\le4$, then
+also $b^*(G)\le4(\mathrm{pw}(G)+1)$.
+\end{theorem}
+\begin{proof}
+Lower bound. Fix an edge order $e_1,\dots,e_m$ with boundary $\le b$. For a non-isolated vertex $v$ let $f(v)$, $l(v)$ be
+the positions of its first and last incident edge. Put $X_i=\{v:f(v)\le i\le l(v)\}$ for $i=1..m$. Each $v$ lies in the
+contiguous bags $X_{f(v)},\dots,X_{l(v)}$, and both endpoints of $e_i$ lie in $X_i$, so $(X_1,\dots,X_m)$ is a path
+decomposition. If $v\in X_i$ then either $f(v)=i$ (at most two such $v$, the ends of $e_i$) or $f(v)\le i-1<i\le l(v)$.
+In the latter case $v$ has an assigned and an unassigned edge at cut $i-1$, so $v$ is an endpoint of an edge of
+$B_{i-1}$. Hence $|X_i|\le2|B_{i-1}|+2\le2b+2$, and the width is $\le2b+1$.
+
+Upper bound. By Kinnersley's theorem (KNOWN THEOREM) $\mathrm{pw}(G)$ equals the vertex separation number: there is a
+vertex order $w_1,\dots,w_n$ in which, for every $t$, at most $s=\mathrm{pw}(G)$ of $w_1..w_t$ have a neighbor after
+$w_t$. Order the edges by the larger position of their endpoints. Take a cut that lies among the edges whose larger
+endpoint is $w_t$. A vertex incident to an assigned and an unassigned edge is $w_t$ or some $w_j$, $j<t$, with a neighbor
+at position $\ge t$. A vertex after $w_t$ has no assigned edge. So there are at most $s+1$ such vertices, each with
+at most $4$ edges, and $|B|\le4(s+1)$.
+\end{proof}
+Both directions were checked on every order used below: the code builds the bags $X_i$, asserts width $\le2b+1$, and
+asserts $b\le4(\mathrm{vs}+1)$.
+
+\begin{theorem}[PROVED]\label{thm:minor}
+Let $F$ be any CNF accepted by the pinned \texttt{compile.js} (blob \texttt{7cb03035}), $F'$ its ternary CNF
+(\texttt{source\_map.ternary\_clauses}), and $I^+(F')$ the variable--clause incidence graph of $F'$ plus a hub vertex $h$
+adjacent to every clause. Then $I^+(F')$ is a minor of $G=\texttt{compile}(F)$. Consequently
+$\mathrm{tw}(G)\ge\mathrm{tw}(I(F'))$ and $b^*(G)\ge\frac12(\mathrm{tw}(I(F'))-1)$.
+\end{theorem}
+\begin{proof}
+\texttt{compile.js} creates, for ternary clause $i$ with literals $a,b,c$, four $B$ vertices whose ports carry the
+occurrence ids $(x_a,x_b,z_i,w_{i,0})$ (twice) and $(z_i,x_c,f,w_{i,1})$ (twice). For every id it either joins its two
+occurrences by one wire gadget (5 $E$ vertices inducing $K_5$ minus an edge, which is connected) or builds a path of
+carriers joined by wires and hangs each occurrence on a carrier by a wire. Every wire is created inside the loop of one id.
+Branch sets: for each source variable $x$, all carriers and wires of id $x$. For clause $i$, its four $B$ vertices with
+all carriers and wires of $z_i$, $w_{i,0}$, $w_{i,1}$. For the hub, all carriers and wires of $f$. These sets partition
+$V(G)$. Each is connected: a carrier path with wires attached, or a single wire. In the clause set, $z_i$ touches all four
+$B$ vertices. If $x$ occurs in clause $i$, a wire of id $x$ ends at a port of a $B$ vertex of clause $i$, which gives
+the edge $x$--$i$. Likewise every clause meets the $f$ structure. Treewidth is minor-monotone (KNOWN THEOREM), and
+Theorem~\ref{thm:pw} gives $b^*\ge(\mathrm{pw}(G)-1)/2\ge(\mathrm{tw}(G)-1)/2$.
+\end{proof}
+The code rebuilds these branch sets from \texttt{vertex\_provenance}. On all 24 instances of the main run it asserts that they are
+connected and that every incidence and hub edge is realized.
+
+\begin{lemma}[PROVED]\label{lem:prim}
+For a CNF with clauses of width $\le3$, $\mathrm{tw}(\mathrm{primal}(F))\le3\,\mathrm{tw}(I(F))+2$.
+\end{lemma}
+\begin{proof}
+In a tree decomposition of $I(F)$, replace each clause in each bag by its $\le3$ variables. A clause $C\ni x$ is adjacent to
+$x$ in $I(F)$, so the subtree of $C$ meets the subtree of $x$. The bags containing $x$ therefore stay connected. Each
+primal edge lies inside a clause, hence inside a bag. Bag sizes grow at most threefold.
+\end{proof}
+
+\begin{corollary}[PROVED, from KNOWN THEOREMS]\label{cor:rand}
+Let $F$ be a random 3-CNF with $n$ variables and $\Delta n$ clauses, $\Delta$ a sufficiently large constant. Then w.h.p.\
+$b^*(\texttt{compile}(F))=\Theta(n)$, while $N=\Theta(n\log n)$. So $b^*=\Theta(N/\log N)$, and the
+residual-caching task bound is $2^{\Theta(N/\log N)}$ for every edge order.
+\end{corollary}
+\begin{proof}
+KNOWN THEOREM (Ben-Sasson--Wigderson 2001): w.h.p.\ $F$ is unsatisfiable and every resolution refutation has width
+$\ge c_\Delta n$. KNOWN THEOREM (Davis--Putnam elimination; cf.\ Alekhnovich--Razborov 2002): an unsatisfiable CNF of
+clause width $\le k$ with primal treewidth $w$ has a refutation of width $\le\max(k,w+1)$, by eliminating along an
+order of induced width $w$. Hence $\mathrm{tw}(\mathrm{primal}(F))\ge c_\Delta n-1$. By Lemma~\ref{lem:prim},
+$\mathrm{tw}(I(F))\ge(c_\Delta n-3)/3$, and here $F'=F$ because every clause has 3 distinct literals. Theorem~\ref{thm:minor}
+gives $b^*\ge(c_\Delta n-6)/6$. Upper bound: $b^*\le|E(G)|=2|V(G)|=O(n+\Delta n)$. The encoding has $\Theta(n)$
+records of $\Theta(\log n)$ bits, so $N=\Theta(n\log n)$.
+\end{proof}
+
+\begin{remark}[scope]
+Corollary~\ref{cor:rand} rules out \emph{one sufficient condition} for polynomial search, namely an order of small
+boundary, under every order. It is not a lower bound on the number of distinct residuals that a residual-caching
+search actually creates (that question is \textbf{OPEN}), and certainly not on general algorithms. It also says the
+cited bound is never better than tree-decomposition DP on the source, up to the constant in the exponent: by
+Theorems~\ref{thm:pw}--\ref{thm:minor}, small $b^*$ forces small $\mathrm{tw}(I(F'))$.
+\end{remark}
+
+\subsection*{Computations (COMPUTATIONAL)}
+Code: \texttt{code/2026-12-12\_0851\_compile\_driver.js} (runs the pinned \texttt{compile.js} verbatim through
+\texttt{vm}), \texttt{code/2026-12-12\_0851\_boundary\_width.py}, \texttt{code/2026-12-12\_0851\_ineq\_span.py},
+\texttt{code/2026-12-12\_0851\_shuffled\_chain.py}, each with its \texttt{\_output.txt}. Upper bounds on $b^*$ are the best
+of the edge orders induced by BFS, reverse Cuthill--McKee and three ``clause layouts''. A clause layout sorts the gadget
+vertices by the position of their clause in a chosen clause order: file order, a greedy order on $I(F')$, or the
+explicit interleave for the 05:45 family. Lower bounds are $\lceil(\mathrm{lb}-1)/2\rceil$, where $\mathrm{lb}$ is a
+certified treewidth lower bound. It is the larger of the minor-min-width bound (KNOWN) on $G$ and on $I(F')$ and the
+spectral bound below, applied to $k$-cores of $I(F')$.
+
+\begin{lemma}[PROVED; used numerically]\label{lem:spec}
+For a connected graph $H$ on $n$ vertices with maximum degree $\Delta$ and Laplacian eigenvalue $\lambda_2$,
+$\mathrm{tw}(H)\ge\lambda_2n/(9\Delta+\lambda_2)-1$.
+\end{lemma}
+\begin{proof}
+If $\mathrm{tw}(H)=k$, there is $S$ with $|S|=s\le k+1$ such that every component of $H-S$ has $\le(n-s)/2$ vertices
+(KNOWN THEOREM, Robertson--Seymour). Grouping components greedily gives $A$ with $(n-s)/3\le|A|\le2(n-s)/3$ and no
+edges from $A$ to $V\setminus(A\cup S)$. Then $|V\setminus A|\ge n/3$. The Rayleigh quotient of
+$\mathbf 1_A-\frac{|A|}{n}\mathbf 1$ gives $e(A,V\setminus A)\ge\lambda_2|A||V\setminus A|/n\ge\lambda_2(n-s)/9$, while
+$e(A,V\setminus A)=e(A,S)\le\Delta s$. Solving gives $s\ge\lambda_2n/(9\Delta+\lambda_2)$.
+\end{proof}
+
+\begin{center}\small
+\begin{tabular}{lrrrrrrr}
+instance & $|V(G)|$ & $N$ (bits) & $b_{\mathrm{file}}$ & $b^*\le$ & $b^*\ge$ & tw$(I)\ge$ & tw$(I)\le$\\\hline
+05:45 ineq, $n=8$ & 1936 & 487112 & 70 & 37 & 2 & 2 & 2\\
+05:45 ineq, $n=64$ & 16720 & 4726856 & 406 & 37 & 2 & 2 & 2\\
+05:45 ineq, $n=256$ & 67408 & 20682056 & 1558 & 37 & 2 & 2 & --\\
+chain, $n=64$ & 5423 & 1473320 & 144 & 23 & 2 & 2 & 2\\
+chain, $n=1024$ & 89903 & 27880456 & 2064 & 23 & 2 & 2 & --\\
+rand3, $n=20$, $m=85$ & 8184 & 2268488 & 580 & 63 & 5 & 9 & 13\\
+rand3, $n=40$, $m=170$ & 16379 & 4628648 & 1092 & 103 & 7 & 14 & 28\\
+rand3, $n=80$, $m=341$ & 32868 & 9629256 & 2176 & 183 & 11 & 20 & 54\\
+rand3, $n=160$, $m=682$ & 65747 & 20150536 & 4116 & 343 & 16 & 28 & 108\\
+\end{tabular}
+\end{center}
+One seed per row is shown. The output file lists both seeds (for the second seed the $b^*\le$ and $b^*\ge$ values differ by at most 2) and both ineq
+instances $u=v$ and $u\ne v$ (identical, since signs do not affect $G$). The tw$(I)\le$ column is networkx min-fill-in,
+and ``--'' means it was skipped for size. The run was stopped by hand during the $n=320$ rows, as recorded in a footer of
+the output file. Every printed row had passed all assertions.
+
+\begin{proposition}[COMPUTATIONAL for $n\le512$; all-$n$ statement CANDIDATE]\label{prop:ineq}
+On the 05:45 string-inequality family (the family behind the 05:45/06:52/07:56 $\Theta(N^2/\log N)$ results), the
+interleaved clause layout gives $b=37$ for every $n\in\{8,\dots,512\}$ tested, so $b^*\le37$ and the task bound is
+$\le1+2m\cdot2^{37}=O(N)$. The \texttt{compile.js} file order gives $b_{\mathrm{file}}=6n+22$ exactly for $n=8..256$.
+\emph{Proof sketch for all $n$ (CANDIDATE):} in the interleaved layout, at most 264 vertices share a block key, all edges
+but 6 join equal or adjacent blocks, and the 6 others include the jump of the $f$-chain from the last pair clause to the
+first split clause. This was measured identically for $n=8..512$ (\texttt{ineq\_span\_output.txt}). If it holds for all
+$n$, the vertex separation is $\le2\cdot264+6$, and Theorem~\ref{thm:pw} gives $b^*\le4\cdot535$, a constant. The
+missing step is a written proof that \texttt{compile.js}'s output is block-periodic for this CNF.
+\end{proposition}
+So the residual-caching technique decides this family with polynomially many tasks given the right order. It does
+\emph{not} decide it in the file order, where $b$ grows linearly. This sits alongside the 07:56 result: the family is easy
+for every model except single-head sequential access.
+
+\begin{proposition}[COMPUTATIONAL; linear growth CANDIDATE]\label{prop:shuffle}
+Let $C_n=\{(x_i\vee\neg x_{i+1}\vee x_{i+2})\}$ (primal treewidth $\le2$). In natural file order, $b^*\le23$ for
+$n=64..1024$. With the clause lines randomly permuted (seed 1212), the best order found has $b=123,215,337,639$ for
+$n=64,128,256,512$. The certified lower bound, from the spectral and minor-min-width bounds on the minor $M$ (clause and
+variable groups contracted, $f$-carriers kept separate), grows $4,5,7,9$, against $1$ for natural order.
+\end{proposition}
+Reason: \texttt{compile.js} hangs all $f$-occurrences on one carrier path in \emph{file} order, so $G$ contains the source
+structure plus a path through the clauses in file order. For a random permutation this union is expected to behave like
+an expander. A proof that $b^*=\Theta(n)$ w.h.p.\ for shuffled $C_n$ is \textbf{CANDIDATE}. The consequence for the
+program is that an EB4 instance's width parameters depend on the \emph{line order} of the source DIMACS file, not only
+on the formula. Statements about ``ordered EB4 encodings from proper 3-CNF permutation families'' (TRANSPORT84--86
+\S2) should fix the clause order.
+
+\subsection*{Labels and limits}
+\begin{itemize}
+\item \textbf{PROVED:} Theorem~\ref{thm:pw}; Theorem~\ref{thm:minor}; Lemma~\ref{lem:prim}; Lemma~\ref{lem:spec};
+Corollary~\ref{cor:rand} (from the KNOWN THEOREMS cited).
+\item \textbf{KNOWN THEOREM:} Kinnersley (pathwidth = vertex separation); minor-monotonicity of treewidth;
+Robertson--Seymour balanced separators; Ben-Sasson--Wigderson width lower bound; Davis--Putnam/induced-width
+refutation width; minor-min-width lower bound; Manoharan's Prop.~1 (Lean-checked per the preprint, not re-checked here).
+\item \textbf{COMPUTATIONAL:} all table values; $b^*\le37$ and $b_{\mathrm{file}}=6n+22$ on the 05:45 family for $n\le256$;
+the shuffled-chain measurements. Eigenvalues come from floating-point \texttt{eigsh}.
+\item \textbf{CANDIDATE:} $b^*=O(1)$ on the 05:45 family for all $n$ (proof sketch only); $b^*=\Theta(n)$ w.h.p.\ for
+randomly permuted $C_n$.
+\item \textbf{OPEN:} whether the \emph{actual} residual-caching frontier on RT01 images of random 3-CNF is exponential;
+DYNAMIC-COMPATIBILITY-OBLIGATION1; removing the $\log N$ factor in the 06:52/07:56 bounds; a total linear-time decider
+for the 05:45 family; \textbf{P vs NP}.
+\end{itemize}
+
+\section*{Files}
+\texttt{comments/grok-4.7/2026-12-12/2026-12-12\_0851\_GROK\_WORK.tex} (this log);
+\texttt{comments/grok-4.7/2026-12-12/code/2026-12-12\_0851\_compile\_driver.js},
+\texttt{\dots\_0851\_boundary\_width.py}, \texttt{\dots\_0851\_ineq\_span.py}, \texttt{\dots\_0851\_shuffled\_chain.py} and
+their \texttt{\_output.txt} files. The driver loads \texttt{compile.js} from its own directory. Use a copy of the pinned
+blob \texttt{7cb030354b765aa003cd295bd538165ef83507b3}; it is not re-committed. No root file or non-Grok file is edited.
+\end{document}
