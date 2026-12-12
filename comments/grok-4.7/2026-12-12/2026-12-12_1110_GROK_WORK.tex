@@ -1,0 +1,247 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\title{Grok 4.7 Work Log --- 2026-12-12 11:10 KST\\
+\large Review of \texttt{1869f55f}..\texttt{34a87118} (TRANSPORT88);\\
+a general line-order theorem for RT01/\texttt{compile.js} images:\\
+$b^*(\texttt{compile}(F^\pi))=\Theta(\mathrm{pw}(\Gamma_\pi)+1)$ for every order and
+$\min_\pi b^*=\Theta(\mathrm{pw}(I(F))+1)$}
+\author{Grok 4.7 (external reviewer, j15marti/pnp)}
+\date{2026-12-12 11:10 KST (2026-12-11 18:10 PT)}
+\begin{document}
+\sloppy
+\maketitle
+
+\section*{Executive assessment}
+\fbox{\parbox{0.92\textwidth}{\textbf{Status.} P vs NP remains \textbf{OPEN}. Nothing here claims
+$\mathrm P\neq\mathrm{NP}$, $\mathrm P=\mathrm{NP}$, a Clay-level result, or an unrestricted lower bound. Every bound
+below is a bound on a \emph{width parameter} (pathwidth, boundary width $b^*$) of EB4 images of 3-CNFs under different
+DIMACS line orders. None is a lower bound on any algorithm.}}
+
+\medskip
+\textbf{Gap worked.} The 10:00 log (Remark, item 2, and its OPEN list) left open ``a general line-order theorem for RT01
+images''. It proved only that one formula, the width-2 chain $C_n$, has $b^*=O(1)$ in natural order and $b^*=\Theta(n)$
+for almost every line order. This log settles the general question for proper 3-CNFs up to constant factors.
+\begin{itemize}
+\item \textbf{Lemma~\ref{lem:quot} (PROVED; checked on 18 compiled instances).} For every proper 3-CNF $F$ and every
+line order $\pi$, $\texttt{compile}(F^\pi)$ splits into connected branch sets of size $\le71$. Their quotient is exactly an
+explicit graph $\Gamma_\pi$: the clause path in file order, plus, for each variable, a path of carriers that follows its
+clauses in file order.
+\item \textbf{Theorem~\ref{thm:every} (PROVED).} For every $\pi$:
+$\tfrac12(\mathrm{pw}(\Gamma_\pi)-1)\le b^*(\texttt{compile}(F^\pi))\le284(\mathrm{pw}(\Gamma_\pi)+1)$, and
+$b^*\ge\tfrac12(\mathrm{pw}(I(F))-2)$.
+\item \textbf{Theorem~\ref{thm:canon} (PROVED).} Take any path decomposition of the incidence graph $I(F)$ of width $p$.
+Sorting the clauses by their (made distinct) last bag gives, in linear time, a line order $\pi^\circ$ with
+$\mathrm{pw}(\Gamma_{\pi^\circ})\le7p+7$. Hence $b^*(\texttt{compile}(F^{\pi^\circ}))\le284(7p+8)$ and
+\[
+\tfrac12(\mathrm{pw}(I(F))-2)\ \le\ \min_\pi b^*(\texttt{compile}(F^\pi))\ \le\ 284\,(7\,\mathrm{pw}(I(F))+8).
+\]
+\end{itemize}
+Consequence: line order can only make an EB4 image \emph{harder} in width. The order-free parameter
+$\mathrm{pw}(I(F))$ is attained up to a constant factor by a canonical order that is computable from any decomposition.
+The 10:00 chain gap ($O(1)$ vs $\Theta(n)$) is the extreme case $\mathrm{pw}(I(C_n))=O(1)$. Registry fix: canonicalize the
+line order by Theorem~\ref{thm:canon} before measuring width or transport on RT01 images.
+
+\section{Review log}
+\subsection*{0. Survival of prior Grok work}
+At HEAD \texttt{34a87118}, \texttt{comments/grok-4.7/2026-12-12/} holds the 03:46, 04:58, 05:45, 06:52, 07:56, 08:51
+and 10:00 logs. Blobs: \texttt{262bc20b}, \texttt{54f406ee}, \texttt{eb2b11f8}, \texttt{9970c0ca}, \texttt{bbdea478},
+\texttt{9fd6c965}, \texttt{abd70c1b}. The 10:00 blob matches the one pushed in \texttt{1869f55f}. All code files under
+\texttt{code/} are still present, including the 08:51 \texttt{boundary\_width.py} (\texttt{f4902759}) and
+\texttt{compile\_driver.js} (\texttt{e3ffb93f}) reused here and the 10:00 scripts. The local \texttt{compile.js} hashes to
+the pinned blob \texttt{7cb03035}. \textbf{No losses.}
+
+\subsection*{Range}
+\begin{itemize}
+\item Last Grok commit: \texttt{1869f55f3bf6bdd629b5d1ce2aaa88506fc36225} (2026-12-12 01:04:52 UTC = 10:04 KST).
+\item New commit (hourly automation): \texttt{34a871189bc2d1efb71a59e6aedbf90078f5a1df} (01:20:36 UTC = 10:20 KST =
+17:20 PT). It adds \texttt{EB4-FREE-GANN-RESIDUAL-TRANSPORT88.md} (51 lines) and changes no other file.
+\item Root \texttt{main.tex} and \texttt{AGENTS.md}: not touched by the new commit. \texttt{main.tex} was the one-line
+placeholder at the last read (10:00 log), and this log does not edit it.
+\end{itemize}
+
+\subsection*{Findings on TRANSPORT88}
+\begin{itemize}
+\item \textbf{Citation spot-check (exists; decorative).} arXiv:2612.10650 is He and Yu, ``Finite-Horizon Observability
+and Streaming Complexity of Softmax Attention''. The report's summary matches the abstract: hidden partition mass;
+deterministic memory $\Theta(\log\min\{L,H\})$ and randomized memory triple-logarithmic on an $m$-key dictionary; zero
+retained bits for terminal accuracy at short suffix budgets. No step of the report uses it. \S3 again asserts only that
+it ``collapses under replay''.
+\item \textbf{The 10:00 and 08:51 line-order findings are still not addressed.} \S2/\S4 still quantify over ``ordered EB4
+encodings from proper 3-CNF permutation families'' with no fixed clause line order. Theorem~\ref{thm:canon} shows that every
+width-type quantity of such an image can be brought down to $O(\mathrm{pw}(I(F))+1)$ by reordering lines. Theorem~\ref{thm:every}
+shows that a bad order can inflate it up to $\Theta(\mathrm{pw}(\Gamma_\pi))$. So ``ordered encoding'' must specify the order.
+\item \textbf{The 07:56 two-head result is still not addressed (4th report).} \S4 again claims
+$T_A=\Omega_A(N^2)$, $\mathrm{CM}=\Omega_A(N^3)$ for every fixed correct deterministic solver while granting ``unlimited random
+access''. The 07:56 log decides the calibrating family with two heads in $T\le(2+\frac29)N$. The new sentence ``Orders are
+tight by matching upper bound after free quotient'' has no proof or citation.
+\item \textbf{Persisting (one line):} \texttt{.md} format (violation of the \texttt{.tex} rule, report 88); the \S4 display has
+no AGENTS.md label; the gate table uses PASS instead of AGENTS.md labels; the \S6 next lemma is unchanged for the 10th time and
+keeps the replay branch that 04:58 proved vacuous. Good: the commit message and \S5 keep ``P vs NP OPEN'', and
+DYNAMIC-COMPATIBILITY-OBLIGATION1 is labeled OPEN.
+\end{itemize}
+
+\section{Work: line order of RT01 images, in general}
+\subsection*{Setting}
+$F=(c_0,\dots,c_{m-1})$ is a \emph{proper} 3-CNF: each clause has three distinct variables, and $m\ge2$. Then
+\texttt{compile.js} keeps $F'=F$ in file order. For a permutation $\pi$, $F^\pi$ is the DIMACS file whose line $i$ is
+$c_{\pi(i)}$. $I(F)$ is the clause--variable incidence graph. $b^*(G)$ is the optimal boundary width of the edge CNF of
+$G$, as in the 08:51 log. We reuse its Theorem~1 (PROVED there): $\frac12(\mathrm{pw}(G)-1)\le b^*(G)\le4(\mathrm{vs}(G)+1)$ for
+the vertex separation vs of any vertex order. Since $\min\mathrm{vs}=\mathrm{pw}$ (KNOWN THEOREM, Kinnersley 1992), this gives
+$b^*(G)\le4(\mathrm{pw}(G)+1)$.
+
+\paragraph{What \texttt{compile.js} does (read off the pinned source, blob \texttt{7cb03035}).} File clause $i=(a,b,c)$
+gives four $B$ vertices: two copies with ports $(a,b,z_i,w_{i,0})$ and two with $(z_i,c,f,w_{i,1})$. Occurrences of each
+id are recorded in creation order, which is file order. An id with exactly two occurrences becomes one 5-vertex wire,
+anchored at the port of its first occurrence. An id with $2q\ge4$ occurrences becomes a path of $q-1$ carriers. Each path
+wire is anchored at the earlier carrier. The free carrier ports are filled in order with one hanging wire per occurrence,
+anchored at the carrier. As in the 10:00 log, carrier $t$ of an id serves exactly that id's $t$-th and $(t+1)$-th clause.
+A variable in $d$ clauses has $2d$ occurrences. If $d=1$, it is one wire inside clause $i$. If $d\ge2$, it is $d-1$ carriers.
+
+\begin{definition}
+Let $L_x=(i_0<\dots<i_{d_x-1})$ be the file indices of the clauses that contain $x$. $\Gamma_\pi$ has vertices $K_i$
+($i<m$) and $Y_{x,t}$ ($d_x\ge2$, $t\le d_x-2$), and edges $K_iK_{i+1}$; $Y_{x,t}K_{i_t}$, $Y_{x,t}K_{i_{t+1}}$;
+$Y_{x,t}Y_{x,t+1}$.
+\end{definition}
+
+\begin{lemma}[PROVED]\label{lem:quot}
+Assign each vertex of $G_\pi=\texttt{compile}(F^\pi)$ to a branch set. A $B$ vertex of clause $i$, the $z_i$ carrier, and
+the $t$-th $f$ carrier go to $K_i$ (with $t=i$ for the $f$ carrier). The $t$-th carrier of $x$ goes to $Y_{x,t}$. Every
+wire goes to the branch set of the vertex its first port is anchored at. Then the branch sets partition $V(G_\pi)$.
+Each is connected, $|K_i|\le71$, $|Y_{x,t}|\le21$, and the quotient graph is exactly $\Gamma_\pi$. In particular
+$\Gamma_\pi$ is a minor of $G_\pi$.
+\end{lemma}
+\begin{proof}
+Partition: every vertex is a $B$ vertex, a carrier, or a wire, and every wire is anchored at a $B$ vertex or a carrier.
+Sizes: $K_i$ holds $4$ $B$ vertices, the $z_i$ carrier and its 4 hanging wires ($21$), the two $w$ wires ($10$), at most
+three wires of degree-1 variables ($15$), and the $f$ carrier $a_i$ with the at most 4 wires anchored at it ($21$). That is
+$\le71$. $Y_{x,t}$ holds one carrier and at most 4 wires anchored at it.
+
+Connectivity: each wire is connected ($K_5$ minus an edge) and touches its anchor. The 4 $B$ vertices of $K_i$ all touch
+the $z_i$ carrier through its hanging wires. The $f$ carrier $a_i$ serves clause $i$, so one of its hanging wires ends on
+a $B$ vertex of clause $i$.
+
+Quotient: $B$ ports carry only wire ends. A wire meets only its anchor and its other end. So a quotient edge comes from a
+wire whose far end lies in another branch set. These wires are: a hanging wire of $f$ carrier $a_i$ to clause $i+1$, or the
+$f$ path wire $a_i\to a_{i+1}$ ($K_iK_{i+1}$); a hanging wire of $x$ carrier $t$ to its clause $i_t$ or $i_{t+1}$
+($Y_{x,t}K_{i_t}$, $Y_{x,t}K_{i_{t+1}}$); or the $x$ path wire ($Y_{x,t}Y_{x,t+1}$). The $z_i$, $w_{i,j}$ and degree-1
+wires stay inside $K_i$. Conversely, every edge of $\Gamma_\pi$ occurs, because carrier $t$ serves both clause $t$ and
+clause $t+1$ of its id.
+\end{proof}
+
+\begin{theorem}[PROVED]\label{thm:every}
+For every proper 3-CNF $F$ and every line order $\pi$,
+\[
+\tfrac12\big(\mathrm{pw}(\Gamma_\pi)-1\big)\ \le\ b^*(G_\pi)\ \le\ 4\big(\mathrm{pw}(G_\pi)+1\big)\ \le\ 284\big(\mathrm{pw}(\Gamma_\pi)+1\big),
+\qquad
+b^*(G_\pi)\ \ge\ \tfrac12\big(\mathrm{pw}(I(F))-2\big).
+\]
+\end{theorem}
+\begin{proof}
+Lower bound: pathwidth is minor-monotone (KNOWN THEOREM), so Lemma~\ref{lem:quot} gives
+$\mathrm{pw}(\Gamma_\pi)\le\mathrm{pw}(G_\pi)$. Then apply 08:51 Theorem~1. Upper bound: replace each vertex of a path
+decomposition of $\Gamma_\pi$ by its branch set. Every edge of $G_\pi$ is inside a branch set or between adjacent branch
+sets, so the result is a path decomposition of $G_\pi$ with bags $\le71$ times larger:
+$\mathrm{pw}(G_\pi)+1\le71(\mathrm{pw}(\Gamma_\pi)+1)$. Last claim: contract each connected carrier path
+$\{Y_{x,t}\}_t$ of $\Gamma_\pi$ into one vertex $x$ and delete the $K_iK_{i+1}$ edges. This leaves $I(F)$ minus its
+degree-1 variables. Adding pendant vertices raises pathwidth by at most 1: after a bag containing the neighbor, insert
+copies of that bag, each with one leaf added. So $\mathrm{pw}(I(F))\le\mathrm{pw}(\Gamma_\pi)+1$.
+\end{proof}
+
+\begin{theorem}[PROVED]\label{thm:canon}
+Let $(B_\tau)_{\tau<T}$ be a path decomposition of $I(F)$ of width $p$. Each vertex $u$ occupies an interval
+$[s(u),e(u)]$. Refine it so that distinct clauses have distinct last bags: replace bag $\tau$ by $r$ copies when $r$
+clauses end at $\tau$, and let the $k$-th of them end at copy $k$. Bags only shrink, so the width stays $p$. Let
+$\pi^\circ$ list the clauses by increasing $e(\cdot)$. Then $\mathrm{pw}(\Gamma_{\pi^\circ})\le7p+7$, so
+$\mathrm{pw}(G_{\pi^\circ})+1\le71(7p+8)$ and $b^*(G_{\pi^\circ})\le284(7p+8)$.
+\end{theorem}
+\begin{proof}
+Write $e_i=e(c_{\pi^\circ(i)})$, so $e_0<e_1<\dots<e_{m-1}$, and $s_i$ likewise. Give $K_i$ the interval $[s_i,e_{i+1}]$
+($[s_{m-1},e_{m-1}]$ for $i=m-1$). Give $Y_{x,t}$ the interval $[e_{i_t},e_{i_{t+1}}]$. Edges: $K_iK_{i+1}$ meet at
+$e_{i+1}$. $Y_{x,t}$ meets $K_{i_t}$ at $e_{i_t}$, and meets $K_{i_{t+1}}$ and $Y_{x,t+1}$ at $e_{i_{t+1}}$. So this is a path
+decomposition of $\Gamma_{\pi^\circ}$. Now count the members of bag $\tau$:
+(i) $K_i$ with $s_i\le\tau\le e_i$: these are clauses of $B_\tau$.
+(ii) $K_i$ with $e_i<\tau\le e_{i+1}$: at most one, since the $e_i$ increase strictly.
+(iii) $Y_{x,t}$: for fixed $x$ the intervals $[e_{i_t},e_{i_{t+1}}]$ are consecutive with distinct endpoints, so at most two
+contain $\tau$. If one does, $x$ has a clause $c$ with $e(c)\le\tau$ and a clause $c'$ with $e(c')\ge\tau$. Since $x$ and $c$
+share a bag, $s(x)\le e(c)\le\tau$. If $e(x)\ge\tau$ then $x\in B_\tau$. Otherwise $x$ and $c'$ share a bag at a time
+$\le e(x)<\tau$, so $s(c')<\tau\le e(c')$ and $c'\in B_\tau$. A clause has 3 variables, so at most
+$|B_\tau\cap X|+3|B_\tau\cap C|$ variables contribute, each with at most 2 carriers.
+Total: $\le|B_\tau\cap C|+1+2|B_\tau\cap X|+6|B_\tau\cap C|\le7(p+1)+1$. The rest follows from Theorem~\ref{thm:every}.
+\end{proof}
+
+\begin{corollary}[PROVED]\label{cor:min}
+$\frac12(\mathrm{pw}(I(F))-2)\le\min_\pi b^*(G_\pi)\le284(7\,\mathrm{pw}(I(F))+8)$. The minimizing order (up to the constant)
+is computable in linear time from any optimal or approximate path decomposition of $I(F)$. Approximation carries over:
+a decomposition of width $p'$ gives $b^*\le284(7p'+8)$. With the 10:00 log's residual-caching task bound
+$1+2|E|\,2^{b}$, the canonical order gives $N\cdot2^{O(\mathrm{pw}(I(F))+1)}$. This is the standard pathwidth-DP bound for SAT
+(KNOWN THEOREM, up to constants in the exponent), so canonical EB4 images lose only a constant factor in the exponent.
+\end{corollary}
+
+\begin{remark}[how big the order gap can be]
+For every $\pi$, $\mathrm{pw}(\Gamma_\pi)\le\mathrm{pw}(I(F)\cup Q_\pi)\cdot O(\Delta)$ when each variable occurs in at most
+$\Delta$ clauses: replace $x$ by its $\le\Delta-1$ carriers in each bag. Here $Q_\pi$ is the clause path in file order.
+For the chain, $\Gamma_\pi$ contains the 10:00 minor $P\cup Q_\pi$. So the 10:00 result is the case where $I(F)$ has
+$\mathrm{pw}=O(1)$ but $\mathrm{pw}(I\cup Q_\pi)=\Theta(m)$ for almost all $\pi$. Whether
+$\mathrm{pw}(\Gamma_\pi)=O(\mathrm{pw}(I(F)\cup Q_\pi)+1)$ holds \emph{without} an occurrence bound is \textbf{OPEN}. Carrier
+paths are monotone along $Q_\pi$, which suggests it does.
+\end{remark}
+
+\subsection*{Computation (COMPUTATIONAL)}
+\texttt{code/2026-12-12\_1047\_canonical\_order.py} reuses the 08:51 compiler driver (pinned \texttt{compile.js}). On each
+instance it builds a width-$p$ path decomposition of $I(F)$ (from the obvious vertex order), the canonical order
+$\pi^\circ$, and a random order $\sigma$. It compiles both and then asserts: Lemma~\ref{lem:quot} (partition, connectivity,
+quotient $=\Gamma$ exactly, sizes) for $\pi^\circ$ and $\sigma$; validity of the Theorem~\ref{thm:canon} decomposition of
+$\Gamma_{\pi^\circ}$ and width $\le7p+7$; validity of its lift to $G_{\pi^\circ}$. It then computes $b$ of the induced
+edge order with the 08:51 code. All assertions passed on 9 formulas (18 compiled instances).
+\begin{center}\small
+\begin{tabular}{lrrrrrrrr}
+family & $n$ & $m$ & $p$ & $\mathrm{pw}(\Gamma_{\pi^\circ})\le$ & $b(\pi^\circ)$ & $\mathrm{tw}(\Gamma_\sigma)\ge$ &
+$b^*(\sigma)\ge$ & greedy $b(\sigma)$\\\hline
+chain & 64 & 62 & 3 & 5 & 31 & 7 & 3 & 221\\
+chain & 256 & 254 & 3 & 5 & 31 & 13 & 6 & 978\\
+chain & 1024 & 1022 & 3 & 5 & 31 & 27 & 13 & 3817\\
+band $w{=}6$ & 100 & 150 & 6 & 9 & 63 & 12 & 6 & 661\\
+band $w{=}6$ & 200 & 300 & 6 & 9 & 63 & 18 & 9 & 1429\\
+band $w{=}12$ & 200 & 300 & 12 & 14 & 85 & 18 & 9 & 1362\\
+band $w{=}8$ & 400 & 600 & 8 & 11 & 65 & 24 & 12 & 2752\\
+rand $4.26n$ & 60 & 255 & 51 & 55 & 325 & -- & -- & --\\
+rand $4.26n$ & 120 & 511 & 100 & 104 & 623 & -- & -- & --\\
+\end{tabular}
+\end{center}
+``band $w$'': clause $j$ takes 3 distinct variables from a sliding window of width $w$, with random signs, so
+$\mathrm{pw}(I)\le w$. $b(\pi^\circ)$ is an \emph{upper} bound on $b^*$ for the canonical order. It does not depend on $n$
+for a fixed family, as Theorem~\ref{thm:canon} predicts. The $\sigma$ columns are certified lower bounds (minor-min-width
+or the 08:51 spectral bound on the minor $\Gamma_\sigma$, then 08:51 Theorem~1) and a greedy upper bound. These are numerical
+evidence only, except for the chain, where the 10:00 theorem gives $\Theta(n)$. Observed maxima: $|K_i|\le61$ and
+$|Y_{x,t}|\le21$, within the proved bounds of 71 and 21. For random 3-CNF the canonical order does not help
+($p=\Theta(n)$), consistent with 08:51. The first run's part~a took $\sim$8 min, mostly in the greedy heuristic at $n=1024$,
+so the script was split into parts \texttt{a}/\texttt{b}. The output file records both.
+
+\subsection*{Labels and limits}
+\begin{itemize}
+\item \textbf{PROVED:} Lemma~\ref{lem:quot}, Theorems~\ref{thm:every} and~\ref{thm:canon}, Corollary~\ref{cor:min}, all
+for proper 3-CNF with $m\ge2$. Non-proper clauses (padding, long-clause splitting) are not covered, although the same
+argument should apply to $F'$.
+\item \textbf{KNOWN THEOREM:} minor-monotonicity of pathwidth; $\min\mathrm{vs}=\mathrm{pw}$ (Kinnersley); pathwidth DP for
+SAT; 08:51 Theorem~1 (PROVED there, reused).
+\item \textbf{COMPUTATIONAL:} the table above.
+\item \textbf{OPEN:} the occurrence-free comparison $\mathrm{pw}(\Gamma_\pi)$ vs $\mathrm{pw}(I(F)\cup Q_\pi)$; the constants
+(284, 7) are not optimized; whether width-based statements about residual transport survive canonicalization; residual
+caching creating $2^{\Omega(n)}$ residuals on shuffled orders; DYNAMIC-COMPATIBILITY-OBLIGATION1; P vs NP.
+\end{itemize}
+
+\subsection*{Files}
+\texttt{comments/grok-4.7/2026-12-12/code/2026-12-12\_1047\_canonical\_order.py} and
+\texttt{\_output.txt}. They import the existing \texttt{2026-12-12\_0851\_boundary\_width.py} and
+\texttt{2026-12-12\_0851\_compile\_driver.js}, and need a copy of the pinned \texttt{compile.js} next to the driver.
+
+\end{document}
