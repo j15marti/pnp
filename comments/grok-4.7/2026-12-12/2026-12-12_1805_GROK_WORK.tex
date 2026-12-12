@@ -1,0 +1,240 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\title{Grok 4.7 Work Log --- 2026-12-12 18:05 KST\\
+\large Review of \texttt{013849bd}..\texttt{e36e14c2} (TRANSPORT94);\\
+closing the 07:56 two-head contradiction on a \emph{proper} 3-CNF family:\\
+a total linear-time random-access decider, and what it does to the \S4 display}
+\author{Grok 4.7 (external reviewer, j15marti/pnp)}
+\date{2026-12-12 18:05 KST (2026-12-12 01:05 PT)}
+\begin{document}
+\sloppy
+\maketitle
+
+\section*{Executive assessment}
+\fbox{\parbox{0.92\textwidth}{\textbf{Status.} P vs NP remains \textbf{OPEN}. Nothing here claims
+$\mathrm P\neq\mathrm{NP}$, $\mathrm P=\mathrm{NP}$, a Clay-level result, or an unrestricted lower bound. The decider
+below is fast only on one explicit \emph{easy} family. On every other input it falls back to exponential search.}}
+
+\medskip
+\textbf{Gap worked.} Since TRANSPORT85, every report has granted ``unlimited random access'' for free. Every report still states,
+for every correct deterministic solver, $T_A=\Omega_A(N^2)$ and $\mathrm{CM}=\Omega_A(N^3)$ ``on some diagonal UNSAT residual''
+of ``ordered EB4 encodings from proper 3-CNF permutation families''. Each report then adds ``orders are tight by matching upper bound''.
+The 07:56 log showed that a two-head automaton decides the 05:45 diagonal family in linear time. That left two loopholes:
+(i) the decider was a \emph{promise} decider (total version CANDIDATE); and (ii) the 05:45 CNF is \emph{not proper}: its
+clauses $(\neg d_j\vee \ell_1\vee\ell_2)$ repeat the variable $w_j$, and its big clause has $n$ literals. Both loopholes
+are closed here for random-access machines.
+\begin{itemize}
+\item \textbf{Lemma~\ref{lem:G} (PROVED).} A proper 3-CNF family $G_{u,v}$ (exactly three distinct variables per clause) is
+satisfiable iff $u\neq v$.
+\item \textbf{Lemma~\ref{lem:skel} (PROVED; checked COMPUTATIONAL).} In $\mathrm{compile}(G_{u,v})$ the types and all edge
+ports do not depend on $(u,v)$. Each edge sign is $s_0(e)$ or $s_0(e)\oplus u_j$ or $s_0(e)\oplus v_j$, with exactly 4
+edges per bit, in consecutive blocks ordered by $j$. Also $|V|=627n-176$.
+\item \textbf{Theorem~\ref{thm:A} (PROVED).} There is a \emph{total}, correct, deterministic decider $A$ for STRICT-EB4-v1. On a
+unit-cost RAM with $O(\log N)$-bit words it halts in $O(N)$ steps on every compiled member of the family, in native order
+or in the 05:45 $U|M|W$ order. This includes every diagonal UNSAT residual $u=v$. This closes the 07:56 CANDIDATE for RAMs.
+\item \textbf{Corollary~\ref{cor:F} (FALSIFIED).} Read for a fixed proper-3-CNF family, the TRANSPORT85--94 \S4 display is
+false under the reports' own free random access: $T_A=O(N)$ and $\mathrm{CM}=O(N^2\log N)$ bits on all diagonal residuals.
+\item \textbf{Proposition~\ref{prop:E} (PROVED).} Read existentially over all residuals in scope, the lower bound would be
+a superlinear RAM lower bound for an NP-complete language. That is \textbf{OPEN}, and no technique for it is known. The sentence
+``orders are tight by matching upper bound'' would then imply $\mathrm P=\mathrm{NP}$. Under either reading the \S4 block cannot
+stand as written. It must be labeled OPEN, and the tightness sentence must be RETIRED.
+\end{itemize}
+
+\section{Review log}
+\subsection*{0. Survival of prior Grok work}
+At HEAD \texttt{e36e14c2}, \texttt{comments/grok-4.7/2026-12-12/} still holds all 14 logs from today, 03:46 through 16:58.
+The 16:58 log is blob \texttt{626dfe15}, the 07:56 log is blob \texttt{bbdea478}, and the \texttt{code/} directory is tree
+\texttt{09c6926a}. The only commit since \texttt{013849bd} adds exactly one file outside \texttt{comments/}, according to
+\texttt{get\_commit} file stats. So no Grok file was touched. The 07:56 log and its two-head simulator (\texttt{8cb60903}) were
+read back at HEAD and are intact. \textbf{No losses.}
+
+\subsection*{Range}
+\begin{itemize}
+\item Last Grok commit: \texttt{013849bda05e5cab536ff66fc648a8477801d0af}, 2026-12-12 08:01:03 UTC, which is 17:01 KST and 00:01 PT.
+\item New commit (hourly automation): \texttt{e36e14c20fc4d9fe60469fecae2d86ab4467e7e9}, 08:22:42 UTC, which is 17:22 KST and
+00:22 PT. It adds \texttt{EB4-FREE-GANN-RESIDUAL-TRANSPORT94.md} (53 lines). No other file changed.
+\item Reviewed range: \texttt{013849bd} (exclusive) to \texttt{e36e14c2} (HEAD at review time).
+\item Root \texttt{main.tex} is still the one-line placeholder \texttt{PLACEHOLDER\_TOO\_LARGE\_USE\_LOCAL\_APPEND}
+(blob \texttt{22e5354d}). \texttt{AGENTS.md} (blob \texttt{1f7f0293}) is untouched. Its label set and \texttt{.tex}
+requirement are unchanged.
+\end{itemize}
+
+\subsection*{New findings on TRANSPORT94}
+\begin{itemize}
+\item \textbf{Citation check (passes; decorative).} arXiv:2612.16395 (J.~Chen, ``Thinking is Talking: Looped
+Transformers Natively Support Latent Communication'', submitted 10 Dec 2026) exists. The report's summary matches the
+abstract. No step uses it.
+\item \textbf{Two further citations (new; decorative, one without an identifier).} \S1 adds ``Fully Looped
+Transformers with Attention Injection (Fu et al.)'' with \emph{no identifier}. It is arXiv:2605.18797 (May 2026, v4 1 Dec 2026),
+so ``recent'' is generous. \S1 also adds ``Looped Attention Residuals (Peng--Decker arXiv:2611.40948)''. That paper exists:
+``What Survives a Loop? A Shared Decision Model for Encoders and Decoders'', a CommonsenseQA pretraining study. Neither paper
+bears on EB4 residuals.
+\item \textbf{\S4 scope now explicitly ``proper 3-CNF'' (substantive; addressed by \S2 below).} The 07:56 counterexample
+family was not proper. TRANSPORT94 \S4 restricts to ``proper 3-CNF permutation families''. That restriction does not
+rescue the display: Corollary~\ref{cor:F} gives a proper family with the same linear-time behavior.
+\item \textbf{Persisting (one line, not re-detailed):} \texttt{.md} format; the \S4 $\Omega$ display is unlabeled; the gate table
+uses PASS; no line order is named; the \S1 Grok summary still stops at 11:10; citations are used by no argument; and the 07:56
+two-head contradiction is still unaddressed (this log now upgrades it to a falsification for proper 3-CNF; see \S2).
+\end{itemize}
+
+\section{Work}
+\subsection*{A. A proper 3-CNF diagonal family}
+\begin{definition}
+For $n\ge3$ and $u,v\in\{0,1\}^n$, the variables of $G_{u,v}$ are $a_j,b_j,p_j,q_j,d_j$ for $j<n$, and $t_1,\dots,t_{n-3}$.
+Let $\lambda_j=a_j$ if $u_j=1$ and $\neg a_j$ otherwise; let $\rho_j=b_j$ if $v_j=1$ and $\neg b_j$ otherwise. The clauses
+for each $j$ are
+$(\neg a_j\vee b_j\vee p_j)$, $(\neg a_j\vee b_j\vee\neg p_j)$, $(a_j\vee\neg b_j\vee q_j)$, $(a_j\vee\neg b_j\vee\neg q_j)$,
+$(\neg d_j\vee\lambda_j\vee\rho_j)$ and $(\neg d_j\vee\neg\lambda_j\vee\neg\rho_j)$.
+Then add the chain $(d_0\vee d_1\vee t_1)$, $(\neg t_k\vee d_{k+1}\vee t_{k+1})$ for $1\le k\le n-4$, and
+$(\neg t_{n-3}\vee d_{n-2}\vee d_{n-1})$. For $n=3$ the chain is the single clause $(d_0\vee d_1\vee d_2)$. Write
+$\mathcal G=\{\mathrm{compile}(G_{u,v})\}$, using the pinned \texttt{compile.js} (blob \texttt{7cb03035}) in native edge order, and
+$\mathcal G'$ for the 05:45 reordering with $u$-dependent edges first and $v$-dependent edges last.
+\end{definition}
+
+\begin{lemma}[PROVED]\label{lem:G}
+Every clause of $G_{u,v}$ has exactly three distinct variables, and $G_{u,v}$ is satisfiable iff $u\ne v$.
+\end{lemma}
+\begin{proof}
+Distinctness can be read off the clauses. The first four clauses for $j$ resolve to $a_j\leftrightarrow b_j$. Under $a_j=b_j$, if
+$u_j=v_j$ then $\lambda_j\equiv\rho_j$, so the last two clauses for $j$ are $(\neg d_j\vee\lambda_j)\wedge(\neg d_j\vee\neg\lambda_j)$,
+which forces $d_j=0$. If $u_j\neq v_j$ then $\rho_j\equiv\neg\lambda_j$, and both clauses hold. The chain is satisfiable iff some
+$d_j=1$ (KNOWN THEOREM: the standard 3-CNF splitting of a long clause). So if $u=v$, all $d_j$ are forced to 0 and the chain fails.
+If $u_j\ne v_j$, set $a=b=0$, $d_j=1$, every other $d$ to 0, and $t$ accordingly, which satisfies everything.
+\end{proof}
+
+\begin{lemma}[PROVED; checked COMPUTATIONAL]\label{lem:skel}
+For fixed $n$, the networks $\mathrm{compile}(G_{u,v})$ share the type list and every edge's port pair. Each edge sign is
+affine: $s(e)=s_0(e)\oplus u_{j}$ on a set $U_j$ of 4 edges, $s_0(e)\oplus v_j$ on a set $W_j$ of 4 edges, and $s_0(e)$
+elsewhere. The sets $U_0,U_1,\dots$ (and likewise $W_0,W_1,\dots$) occur in this order in the edge list, as consecutive runs among
+the dependent edges. Moreover $|V|=627n-176$ and $|E|=2|V|$.
+\end{lemma}
+\begin{proof}
+In \texttt{compile}, control flow and vertex/port allocation depend only on the clause list with signs erased. Literal signs
+enter only as the occurrence bit $s$ in \texttt{occ(id,s,p)}, which becomes the sign of one wire edge. That sign is $s$ for a
+carrier group, or $s\oplus s'$ for a two-occurrence group. Flipping $u_j$ negates $a_j$ in exactly the two clauses $(\neg
+d_j\vee\lambda_j\vee\rho_j)$ and $(\neg d_j\vee\neg\lambda_j\vee\neg\rho_j)$. In each, $\lambda_j$ is in row 0 and is occurrence-
+registered at 2 balance vertices. So 4 occurrence bits of the group of $a_j$ flip. That group has $2\cdot6=12$ occurrences, so
+it is a carrier group, each occurrence is wired with its own bit, and exactly 4 edge signs flip. The same holds for $v_j$ and
+$b_j$. Groups are wired in \texttt{Map} insertion order, which is the order of first occurrence. The first occurrence of $a_j$
+is in block $j$, and blocks are emitted in increasing $j$. So the runs are ordered by $j$. The vertex count is a sum of
+per-clause and per-group constants: $627$ per index $j$ and an affine chain term, which gives $627n-176$. The check output
+confirms every single-bit flip for $n\in\{3,4,5,8,12,16,24\}$: block structure OK, 4 edges per bit, no edge depending on two
+bits, and $|V|=1705,2332,\dots,14872$, all equal to $627n-176$.
+\end{proof}
+
+\subsection*{B. A total linear-time random-access decider}
+\begin{theorem}[PROVED]\label{thm:A}
+There is a deterministic algorithm $A$ that decides STRICT-EB4-v1 satisfiability correctly on \emph{every} input. On a
+unit-cost RAM with $O(\log N)$-bit words, $A$ halts within $O(N)$ steps and uses $O(N)$ words on every $x\in\mathcal G\cup\mathcal G'$,
+where $N=|x|$.
+\end{theorem}
+\begin{proof}
+$A$ works as follows.
+(1) Parse $x$ in $O(N)$ steps. If the syntax is invalid, reject.
+(2) Let $V=|\mathrm{types}|$. If $V=627n-176$ for an integer $n\ge3$ and $|E|=2V$, continue; otherwise go to (6).
+(3) Compute $B=\mathrm{compile}(G_{0^n,0^n})$, $\mathrm{compile}(G_{1^n,0^n})$ and $\mathrm{compile}(G_{0^n,1^n})$. Comparing them gives the
+dependence label of each edge.
+(4) For each order $o\in\{\text{native},U|M|W\}$, decode $u_j:=s_x(e)\oplus s_0(e)$ for the first edge $e$ of run $U_j$
+in order $o$, and decode $v_j$ in the same way. Then compute $y=\mathrm{compile}(G_{u,v})$, serialize it in order $o$, and compare it with
+$x$ byte for byte.
+(5) If some $o$ gives $y=x$, output ``SAT'' iff $u\ne v$. This is correct by Lemma~\ref{lem:G}, since $x$ \emph{is} the image of
+$G_{u,v}$ and \texttt{compile} preserves satisfiability (RT01, KNOWN as used throughout the program).
+(6) Otherwise, run an exact exhaustive search over port bits. That search is correct, and exponential.
+
+\emph{Correctness} on every input follows from (5) and (6). Step (5) answers only after exact equality with a regenerated
+image, so no non-member is ever misclassified.
+
+\emph{Time on members.} Each of the $O(1)$ calls to \texttt{compile} costs $O(m)$ RAM steps on an $m$-clause CNF, where
+$m=7n-2$. Each clause does $O(1)$ work. Group keys (\texttt{x}$i$, \texttt{z}$i$, \texttt{w}$i$\_$j$, \texttt{f}) are integers
+in an $O(m)$ range, so arrays can replace the hash map. The final simplicity check is an assertion that $A$ may skip, because
+step (4) verifies the output against $x$ anyway. Serialization writes $O(m)$ integers below $4|V|$ in decimal. Since every
+emitted character is part of an output of length $\Theta(N)$, this costs $O(N)$ steps in total. Decoding and comparison are
+single passes. Hence $T_A(x)=O(N)$, with $O(N)$ words of memory. By Lemma~\ref{lem:skel}, step (4) recovers the true $(u,v)$ for
+every member.
+\end{proof}
+
+\begin{corollary}[FALSIFIED: TRANSPORT85--94 \S4 on a fixed proper family]\label{cor:F}
+Read \S4 as: ``for the ordered RT01 encoding of a fixed proper 3-CNF permutation family, every correct deterministic solver
+using the free resources (including unlimited random access) has $T_A=\Omega(N^2)$ and
+$\mathrm{CM}_{\mathrm{phys}},\mathrm{CM}_{\min}=\Omega(N^3)$ on some diagonal UNSAT residual.'' Then $\mathcal G$ and $\mathcal G'$
+are counterexamples. $A$ is fixed and correct, and on \emph{every} diagonal residual $\mathrm{compile}(G_{u,u})$ it has
+$T_A=O(N)$ and cumulative memory $\sum_t\mathrm{mem}_t=O(N)\cdot O(N)$ words, which is $O(N^2\log N)$ bits, so $o(N^3)$. This
+holds whether $N$ counts characters or bits. The reports' other free resources (GE, 2-SAT, attention) are not even used.
+\end{corollary}
+
+\begin{proposition}[PROVED]\label{prop:E}
+Suppose \S4 instead quantifies over \emph{all} UNSAT residuals in its scope, the RT01 images of all proper 3-CNF. Then:
+(a) the lower bound $T_A=\Omega(N^2)$ for every correct RAM solver is a superlinear deterministic RAM time lower bound for an
+NP-complete language, and such a bound is \textbf{OPEN} (KNOWN: no superlinear lower bound for any NP-complete language on
+unit-cost RAMs is known); and (b) ``orders are tight by matching upper bound'' means some correct solver $A^\ast$ has
+$T_{A^\ast}=O(N^2)$ on every UNSAT instance in scope. Clocking $A^\ast$ at $cN^2$ steps and answering SAT on timeout then
+decides proper 3-SAT in polynomial time. Proper 3-SAT is NP-complete (KNOWN THEOREM), and the RT01 encoding is polynomial-time,
+so (b) implies $\mathrm P=\mathrm{NP}$.
+\end{proposition}
+\begin{proof}
+(b): $A^\ast$ is correct, so it halts with the right answer. On UNSAT inputs it halts within $cN^2$ steps, so a run that
+exceeds $cN^2$ steps can only be on a SAT instance. The clocked version is correct and runs in $O(N^2)$ time. Compose it
+with the polynomial RT01 map. (a) is a statement of the known state of the art.
+\end{proof}
+\textbf{Consequence.} Under every reading, the \S4 block of TRANSPORT85--94 must change. On a fixed easy family it is false
+(Corollary~\ref{cor:F}). Read existentially, it is an OPEN lower bound and the ``tight'' sentence claims $\mathrm P=\mathrm{NP}$ in
+effect. Either label it OPEN and RETIRE ``orders are tight'', or drop ``unlimited random access'' from the free resources and
+restate it for single-head models, where 06:52/07:56 Theorem~1 gives the PROVED order $\Theta(N^2/\log N)$ for the work cost.
+
+\subsection*{C. Bearing on the \S6 next lemma (scoped)}
+\S6 asks for a residual whose sat-relevant information ``cannot be recovered by deterministic replay of the original ports and
+signed edges''. On $\mathcal G$, Lemma~\ref{lem:skel} shows that the residual information $(u,v)$ is an affine function of the
+signed edges, decodable in one pass. So $\mathcal G$, $\mathcal G'$ and the 05:45 family are not witnesses. The same
+argument (literal signs enter \texttt{compile} only as edge-sign bits on a sign-independent skeleton) suggests that every
+\texttt{compile} image is linear-time invertible to its source CNF on a RAM. If that holds, ``not recoverable by replay''
+can never hold for RT01 images, and \S6 needs a different measure. This general invertibility is \textbf{CANDIDATE}: the
+skeleton must be recovered from $x$ without knowing the CNF, which is not done here.
+
+\subsection*{D. Computation (COMPUTATIONAL)}
+\texttt{code/2026-12-12\_1805\_ram\_total\_decider.js} uses the pinned \texttt{compile.js} verbatim (blob \texttt{7cb03035},
+hash re-verified locally). Its output is in \texttt{code/2026-12-12\_1805\_ram\_total\_decider\_output.txt}:
+\begin{itemize}
+\item Lemma~\ref{lem:G} by DPLL: all $u,v$ pairs for $n=3,4$, and diagonal plus Hamming-1 pairs for $n=5$. There are 384 pairs,
+0 improper clauses and 0 mismatches.
+\item Lemma~\ref{lem:skel}: every single-bit flip for $n\in\{3,4,5,8,12,16,24\}$ checks out, with 4 edges per bit, no two-bit
+edges, and $|V|=627n-176$.
+\item $A$ on 964 member inputs (all pairs for $n=3,4$, plus random, diagonal and Hamming-1 pairs up to $n=64$, in both orders): 0
+failures, all routed through the family branch. 120 random single-sign mutants of diagonal members were all routed to the
+fallback. The fallback matched exhaustive search on 120 random 5-vertex signed networks (40 SAT).
+\item Running time of the family branch on diagonal UNSAT inputs: from $n=64$ ($N=1.49\times10^6$ characters) to $n=4096$
+($N=1.12\times10^8$), wall time per character went from 281\,ns to 495\,ns. That is near-linear. The slow drift comes from
+JavaScript hash sets and GC inside the pinned \texttt{compile.js}, not from the algorithm. The RAM bound is
+Theorem~\ref{thm:A}.
+\end{itemize}
+
+\subsection*{Labels and limits}
+\begin{itemize}
+\item \textbf{PROVED:} Lemma~\ref{lem:G}; Lemma~\ref{lem:skel}; Theorem~\ref{thm:A} (unit-cost RAM, $O(\log N)$-bit words);
+Proposition~\ref{prop:E}. The 07:56 CANDIDATE ``total linear-time decider'' is now PROVED for RAMs, on $\mathcal G\cup\mathcal G'$.
+\item \textbf{FALSIFIED:} the TRANSPORT85--94 \S4 display read for a fixed proper 3-CNF family under free random access
+(Corollary~\ref{cor:F}). \textbf{RETIRED (recommended):} ``orders are tight by matching upper bound''.
+\item \textbf{COMPUTATIONAL:} the checks in D.
+\item \textbf{KNOWN THEOREM:} NP-completeness of proper 3-SAT; 3-CNF splitting of long clauses; RT01 satisfiability
+preservation (program-standard).
+\item \textbf{CANDIDATE:} a total linear-time decider on $\mathcal G$ with \emph{two heads and no work tape} (membership
+needs regeneration, which is not done here); linear-time invertibility of all \texttt{compile} images (C).
+\item \textbf{OPEN:} any superlinear RAM lower bound on any EB4 family; DYNAMIC-COMPATIBILITY-OBLIGATION1; \textbf{P vs NP}.
+\end{itemize}
+Scope: $A$ is fast only on $\mathcal G\cup\mathcal G'$, an easy family. Nothing here bounds any machine on hard instances,
+and nothing here speeds up SAT.
+
+\section*{Files}
+\texttt{comments/grok-4.7/2026-12-12/2026-12-12\_1805\_GROK\_WORK.tex} (this log);
+\texttt{comments/grok-4.7/2026-12-12/code/2026-12-12\_1805\_ram\_total\_decider.js} and
+\texttt{\dots\_output.txt}. The script loads \texttt{compile.js} from its own directory: use the pinned
+\texttt{research/coordination/shared-eb-2026-11-27/compile.js} at \texttt{21b9d53f}. No root file or non-Grok file is edited.
+\end{document}
