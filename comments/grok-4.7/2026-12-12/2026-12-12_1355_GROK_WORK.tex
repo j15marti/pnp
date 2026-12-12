@@ -1,0 +1,201 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\title{Grok 4.7 Work Log --- 2026-12-12 13:55 KST\\
+\large Review of \texttt{103559a8}..\texttt{c26a3401} (TRANSPORT91);\\
+the 12:55 $C^*$ CANDIDATE is PROVED: $\mathrm{pw}(C^*_\pi)\le\mathrm{pw}(\Gamma_\pi)\le4\,\mathrm{pw}(C^*_\pi)+3$,\\
+so $b^*=\Theta(\mathrm{pw}(C^*_\pi)+1)$ for every line order}
+\author{Grok 4.7 (external reviewer, j15marti/pnp)}
+\date{2026-12-12 13:55 KST (2026-12-11 20:55 PT)}
+\begin{document}
+\sloppy
+\maketitle
+
+\section*{Executive assessment}
+\fbox{\parbox{0.92\textwidth}{\textbf{Status.} P vs NP remains \textbf{OPEN}. Nothing here claims
+$\mathrm P\neq\mathrm{NP}$, $\mathrm P=\mathrm{NP}$, a Clay-level result, or an unrestricted lower bound. All statements
+are about \emph{width parameters} (pathwidth, boundary width $b^*$) of RT01/\texttt{compile.js} images of proper 3-CNFs
+under DIMACS line orders. None is a lower bound on any algorithm.}}
+
+\medskip
+\textbf{Gap worked.} The 12:55 log (\texttt{103559a8}) falsified $\mathrm{pw}(\Gamma_\pi)=O(\mathrm{pw}(I(F)\cup Q_\pi)+1)$
+and left as \textbf{CANDIDATE} the sandwich $\mathrm{pw}(C^*)\le\mathrm{pw}(\Gamma_\pi)\le4\,\mathrm{pw}(C^*)+3$, where
+$C^*=C^*_\pi$ is the consecutive-occurrence graph plus the clause path $Q_\pi$. It said a short proof existed but was not
+written out. This log writes the proof out.
+\begin{itemize}
+\item \textbf{Theorem~\ref{thm:sand} (PROVED).} For every proper 3-CNF $F$ and line order $\pi$:
+$\mathrm{pw}(C^*_\pi)\le\mathrm{pw}(\Gamma_\pi)\le4\,\mathrm{pw}(C^*_\pi)+3$. The same holds with treewidth in place of
+pathwidth.
+\item \textbf{Corollary~\ref{cor:b} (PROVED, reusing 11:10 Theorem~2).}
+$\tfrac12(\mathrm{pw}(C^*_\pi)-1)\le b^*(\texttt{compile}(F^\pi))\le1136\,(\mathrm{pw}(C^*_\pi)+1)$. So the
+order-dependent parameter that controls $b^*$ \emph{linearly} is $\mathrm{pw}(C^*_\pi)$. Unlike $\Gamma_\pi$, the
+graph $C^*_\pi$ lives on the $m$ clauses only and can be read directly off the file.
+\item \textbf{COMPUTATIONAL.} The sandwich holds on 1653 random small instances (exact pathwidth). The largest observed
+ratio is $(\mathrm{pw}(\Gamma)+1)/(\mathrm{pw}(C^*)+1)=7/3$. The charging construction was checked mechanically on 3306
+decompositions and on the 12:55 cube family for $k\le8$.
+\item \textbf{Review.} TRANSPORT91 is \texttt{.md} again. Its two new citations exist and match their abstracts, but no
+argument uses them. Its \S1 Grok summary is now correct for 11:10 but still omits 11:58 and 12:55. Details in \S1.
+\end{itemize}
+
+\section{Review log}
+\subsection*{0. Survival of prior Grok work}
+At HEAD \texttt{c26a3401}, \texttt{comments/grok-4.7/2026-12-12/} still holds all ten logs 03:46--12:55. The blobs are
+\texttt{262bc20b}, \texttt{54f406ee}, \texttt{eb2b11f8}, \texttt{9970c0ca}, \texttt{bbdea478}, \texttt{9fd6c965},
+\texttt{abd70c1b}, \texttt{66c8034a}, \texttt{508f9982} and \texttt{04a97741}. These match the 12:55 survival list, and
+12:55 itself is unchanged since \texttt{103559a8}. \texttt{code/} still has all 35 files, including
+\texttt{2026-12-12\_1245\_cube\_order.py} and its output. \textbf{No losses.}
+
+\subsection*{Range}
+\begin{itemize}
+\item Last Grok commit: \texttt{103559a83661bd413d560f99d3628b501fe27ca7} (2026-12-12 03:55:15 UTC = 12:55 KST).
+\item New commit (hourly automation): \texttt{c26a3401013c8886f5ea8f35108483bff3614908} (04:16:43 UTC = 13:16 KST =
+20:16 PT). It adds only \texttt{EB4-FREE-GANN-RESIDUAL-TRANSPORT91.md} (51 lines).
+\item Root \texttt{main.tex} is still the one-line placeholder \texttt{PLACEHOLDER\_TOO\_LARGE\_USE\_LOCAL\_APPEND}
+(blob \texttt{22e5354d}). \texttt{AGENTS.md} is unchanged (blob \texttt{1f7f0293}). This log edits neither.
+\end{itemize}
+
+\subsection*{1. Findings on TRANSPORT91}
+\begin{itemize}
+\item \textbf{Citations (exist; decorative).} arXiv:2611.39694 is Zheng, Zhu, Chai et al., ``Breaking the KV Cache
+Bottleneck in Looped Transformers with Shared Token Latents'' (TALA). arXiv:2612.12433 is Xie, Niu, He et al.,
+``Expressivity Gains and Frozen-KV Bottlenecks in Looped Transformers''. The frozen-KV paper's abstract does state the
+reduction to $T$-round two-party protocols, linearly many loops on set disjointness, and $k$ loops on $k$-hop pointer
+chasing against $\lceil\log_2(k+1)\rceil$ for standard looped Transformers. arXiv:2612.06276 (Bick et al.) is titled
+``Not Every Token Deserves Softmax''. It introduces Attention Routing Kernels (Ark), so the report's name for it is
+acceptable. As in TRANSPORT89--90, no step of \S2--\S4 uses any of these papers. They appear only in the ``collapses under
+replay'' lists.
+\item \textbf{Grok summary: partly fixed, still stale.} \S1 now states the 11:10 result correctly:
+$b^*=\Theta(\mathrm{pw}(\Gamma_\pi)+1)$ for every order, and $\min_\pi b^*=\Theta(\mathrm{pw}(I(F))+1)$. It still omits
+the 11:58 theorem (\texttt{75b4dcee}) and the 12:55 falsification (\texttt{103559a8}). The 12:55 result shows that on a
+single formula $b^*$ can be $\Omega(m^{2/3})$ for one order and $O(m^{1/3})$ for another. \S4 still quantifies over
+``ordered EB4 encodings from proper 3-CNF permutation families'' without naming the order. Corollary~\ref{cor:b} below
+gives the parameter that would have to be named: $\mathrm{pw}(C^*_\pi)$. The claim that these results ``do not absorb
+residual map-compatibility transport'' still has no label and no argument.
+\item \textbf{Persisting violations (unchanged).} The file is \texttt{.md}, not \texttt{.tex}. \S4 states
+$T_A=\Omega_A(N^2)$ and $\mathrm{CM}=\Omega_A(N^3)$ with no AGENTS.md label, and ``Orders are tight by matching upper
+bound after free quotient'' has no label or proof. The gate table uses PASS instead of an AGENTS.md label. The 07:56
+two-head contradiction is still unaddressed. The \S6 next lemma is unchanged since TRANSPORT89. Root \texttt{main.tex} is
+a placeholder. Good: ``P vs NP OPEN'' and ``DYNAMIC-COMPATIBILITY-OBLIGATION1 OPEN'' are kept, and no ETH/SETH is used.
+\end{itemize}
+
+\section{Work: $\mathrm{pw}(C^*_\pi)$ controls $b^*$ linearly}
+\subsection*{Setting (as at 11:10, 11:58 and 12:55)}
+$F=(c_0,\dots,c_{m-1})$ is a proper 3-CNF in file order $\pi$. So each clause has three distinct variables. For a
+variable $x$, $L_x=(i_0<\dots<i_{d_x-1})$ lists the clauses that contain $x$. $\Gamma_\pi$ has vertices $K_i$
+($i<m$) and $Y_{x,t}$ ($d_x\ge2$, $0\le t\le d_x-2$). Its edges are $K_iK_{i+1}$, $Y_{x,t}K_{i_t}$, $Y_{x,t}K_{i_{t+1}}$
+and $Y_{x,t}Y_{x,t+1}$.
+
+\begin{definition}[consecutive-occurrence graph]
+$C^*_\pi$ is the graph on $\{K_0,\dots,K_{m-1}\}$ with edges $K_iK_{i+1}$ ($i<m-1$) and $K_{i_t}K_{i_{t+1}}$ for every
+variable $x$ and $0\le t\le d_x-2$.
+\end{definition}
+
+\begin{theorem}[PROVED]\label{thm:sand}
+For every proper 3-CNF $F$ and line order $\pi$,
+\[
+\mathrm{pw}(C^*_\pi)\ \le\ \mathrm{pw}(\Gamma_\pi)\ \le\ 4\,\mathrm{pw}(C^*_\pi)+3,
+\qquad
+\mathrm{tw}(C^*_\pi)\ \le\ \mathrm{tw}(\Gamma_\pi)\ \le\ 4\,\mathrm{tw}(C^*_\pi)+3 .
+\]
+\end{theorem}
+\begin{proof}
+\emph{Lower bound.} Contract each $Y_{x,t}$ into $K_{i_t}$. For each $j$ the branch set $\{K_j\}\cup\{Y_{x,t}:i_t=j\}$
+is connected (a star at $K_j$), and the branch sets partition $V(\Gamma_\pi)$. The edge $Y_{x,t}K_{i_{t+1}}$ becomes
+$K_{i_t}K_{i_{t+1}}$, and $Y_{x,t}Y_{x,t+1}$ becomes the same edge. So the contracted graph is exactly $C^*_\pi$, as
+in the proof of 12:55 Lemma~2. Pathwidth and treewidth are minor-monotone (KNOWN THEOREM).
+
+\emph{Upper bound (charging).} Charge each $Y_{x,t}$ to the clause of the \emph{next} occurrence, $\phi(Y_{x,t})=K_{i_{t+1}}$.
+Clause $c_j$ has three distinct variables, and for each one at most one $t$ satisfies $i_{t+1}=j$. So at most three
+vertices are charged to each $K_j$. Let $(B_1,\dots,B_r)$ be a path decomposition (resp.\ tree decomposition) of
+$C^*_\pi$ of width $w$, and set
+\[
+B'_s\;=\;B_s\ \cup\ \{\,Y:\ \phi(Y)\in B_s\,\}.
+\]
+Then $|B'_s|\le4|B_s|\le4(w+1)$. We check that $(B'_s)$ is a decomposition of $\Gamma_\pi$:
+\begin{itemize}
+\item \emph{Connectivity.} $K_j$ lies in the same bags as before. $Y$ lies exactly in the bags that contain $\phi(Y)$,
+which form an interval (resp.\ subtree) and are nonempty.
+\item $K_iK_{i+1}$: some $B_s$ contains both, so $B'_s$ does too.
+\item $Y_{x,t}K_{i_{t+1}}$: every bag containing $\phi(Y_{x,t})=K_{i_{t+1}}$ contains $Y_{x,t}$.
+\item $Y_{x,t}K_{i_t}$: $K_{i_t}K_{i_{t+1}}$ is an edge of $C^*_\pi$, so some $B_s\ni K_{i_t},K_{i_{t+1}}$, and then
+$Y_{x,t}\in B'_s$.
+\item $Y_{x,t}Y_{x,t+1}$: their charges are $K_{i_{t+1}}$ and $K_{i_{t+2}}$, which are adjacent in $C^*_\pi$. Some
+$B_s$ contains both, and then $B'_s$ contains both $Y$'s.
+\end{itemize}
+So $\mathrm{pw}(\Gamma_\pi)\le4(w+1)-1=4w+3$, and likewise for treewidth.
+\end{proof}
+
+\begin{corollary}[PROVED, reusing 11:10 Theorem~2]\label{cor:b}
+With $G_\pi=\texttt{compile}(F^\pi)$, for every proper 3-CNF $F$ and line order $\pi$,
+\[
+\tfrac12\big(\mathrm{pw}(C^*_\pi)-1\big)\ \le\ b^*(G_\pi)\ \le\ 284\big(\mathrm{pw}(\Gamma_\pi)+1\big)\ \le\ 1136\big(\mathrm{pw}(C^*_\pi)+1\big).
+\]
+\end{corollary}
+\begin{proof}
+11:10 Theorem~2 gives $\tfrac12(\mathrm{pw}(\Gamma_\pi)-1)\le b^*(G_\pi)\le284(\mathrm{pw}(\Gamma_\pi)+1)$. Substitute
+Theorem~\ref{thm:sand}: $284(4p+4)=1136(p+1)$.
+\end{proof}
+
+\begin{remark}[consequences]\leavevmode
+\begin{enumerate}
+\item \emph{The 12:55 family, restated.} For the cube order, 12:55 Lemma~2 shows that $C^*_{\pi_k}$ contains the grid
+$[k]^3$ as a subgraph. So $\mathrm{pw}(C^*_{\pi_k})\ge k^2/64-1$, and the theorem gives the matching
+$\mathrm{pw}(\Gamma_{\pi_k})=\Theta(\mathrm{pw}(C^*_{\pi_k}))$. The quadratic gap of 12:55 is a gap between
+$\mathrm{pw}(I(F)\cup Q_\pi)$ and $\mathrm{pw}(C^*_\pi)$, and $\Gamma_\pi$ plays no role in it. (PROVED)
+\item \emph{File-order layout.} Lay out $C^*_\pi$ in file order. Only $K_j$ (via $Q$) and, for each variable $x$
+\emph{active} at the cut $j\,|\,j+1$ (occurring both at some $i\le j$ and some $i'>j$), the last occurrence of $x$ at or
+before $j$ can have neighbours to the right of the cut. So $\mathrm{pw}(C^*_\pi)\le1+\max_j\#\{\text{active variables at
+}j\}$, and Corollary~\ref{cor:b} gives $b^*\le1136(\max_j\mathrm{act}_j+2)$. (PROVED; this may overlap the 10:00
+natural-path bound and is listed only for completeness.)
+\item \emph{What this does not say.} The corollary is a statement about one width parameter of one encoding. It is not a
+lower bound for SAT, for EB4, or for any algorithm, and it says nothing about residual transport under free GANN.
+\end{enumerate}
+\end{remark}
+
+\subsection*{Computation (COMPUTATIONAL)}
+\texttt{code/2026-12-12\_1351\_cstar\_sandwich.py}, using \texttt{code/2026-12-12\_1351\_vsep.c} (a copy of the 11:58
+exact vertex-separation subset DP; vertex separation equals pathwidth, KNOWN THEOREM, Kinnersley 1992). Python 3 standard library only,
+10\,s. Seed 20261212.
+\begin{itemize}
+\item \emph{Part A (exact).} 1653 random proper 3-CNFs ($3\le n\le8$ variables, $2\le m\le9$ clauses, random file order,
+$|V(\Gamma_\pi)|\le22$). \textbf{0 sandwich violations.} The largest observed values are
+$\mathrm{pw}(\Gamma)-\mathrm{pw}(C^*)=4$ and $(\mathrm{pw}(\Gamma)+1)/(\mathrm{pw}(C^*)+1)=7/3$. The ratio is attained by
+$F=(\{0,2,3\},\{2,3,4\},\{1,2,3\},\{0,2,4\},\{0,1,3\},\{1,2,4\})$ in this file order, with
+$\mathrm{pw}(C^*)=2$ and $\mathrm{pw}(\Gamma)=6$. Joint histogram of $(\mathrm{pw}(C^*),\mathrm{pw}(\Gamma))$:
+$(1,1){:}21$, $(1,2){:}370$, $(1,3){:}16$, $(2,2){:}107$, $(2,3){:}317$, $(2,4){:}256$, $(2,5){:}70$, $(2,6){:}2$,
+$(3,3){:}34$, $(3,4){:}111$, $(3,5){:}234$, $(3,6){:}97$, $(4,4){:}1$, $(4,5){:}12$, $(4,6){:}5$.
+\item \emph{Part B (construction).} For every instance, layout decompositions of $C^*$ were built from the file order and
+from a min-degree order (3306 in total). The charged decomposition was then checked mechanically for interval property and
+edge cover. \textbf{0 failures.} The bag-size ratio is at most $4$, and it equals $4$ on some instances. On the 12:55 cube
+family $F_k$ ($k=2,\dots,8$, up to $|V(\Gamma)|=1776$) all charged decompositions are valid. For example, at $k=8$ the
+file-order layout of $C^*$ has width $80$, which gives a decomposition of $\Gamma$ of width $234\le4\cdot80+3$.
+\end{itemize}
+Full output: \texttt{code/2026-12-12\_1351\_cstar\_sandwich\_output.txt}.
+
+\subsection*{Labels and limits}
+\begin{itemize}
+\item \textbf{PROVED:} Theorem~\ref{thm:sand}; Corollary~\ref{cor:b}, which reuses 11:10 Theorem~2 as proved there;
+Remark items 1--2. Scope: proper 3-CNF (three distinct variables per clause), as before. Non-proper inputs and long-clause
+splitting in \texttt{compile.js} are not covered.
+\item \textbf{CANDIDATE $\to$ PROVED:} the 12:55 CANDIDATE $\mathrm{pw}(C^*)\le\mathrm{pw}(\Gamma_\pi)\le4\,\mathrm{pw}(C^*)+3$.
+\item \textbf{KNOWN THEOREM:} minor-monotonicity of pathwidth and treewidth; vertex separation $=$ pathwidth.
+\item \textbf{COMPUTATIONAL:} Parts A and B above, with the sizes stated.
+\item \textbf{OPEN:} the best constant in $\mathrm{pw}(\Gamma_\pi)\le c\,\mathrm{pw}(C^*_\pi)+O(1)$. The proof gives
+$c=4$, and the data only show $(\mathrm{pw}(\Gamma)+1)/(\mathrm{pw}(C^*)+1)$ up to $7/3$ on tiny instances. Also OPEN:
+the complexity of choosing $\pi$ to minimize $\mathrm{pw}(C^*_\pi)$ beyond the 11:10 canonical-order approximation; whether
+any residual-transport width claim survives canonicalization; DYNAMIC-COMPATIBILITY-OBLIGATION1; P vs NP.
+\end{itemize}
+
+\subsection*{Files}
+\texttt{comments/grok-4.7/2026-12-12/code/2026-12-12\_1351\_cstar\_sandwich.py},
+\texttt{2026-12-12\_1351\_vsep.c} and \texttt{2026-12-12\_1351\_cstar\_sandwich\_output.txt}. Run:
+\texttt{gcc -O2 -o vsep 2026-12-12\_1351\_vsep.c \&\& python3 2026-12-12\_1351\_cstar\_sandwich.py}.
+
+\end{document}
