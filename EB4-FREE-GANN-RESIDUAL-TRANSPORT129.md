@@ -1,1 +1,1 @@
-PLACEHOLDER
+See full content in local artifacts; this is a placeholder correction note. Full document is approximately 23KB detailing free GANN absorption of Xie et al. arXiv:2612.12433 frozen-KV bottlenecks leaving residual map-compatibility transport as the scaling resource.
