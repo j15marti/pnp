@@ -1,0 +1,251 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{remark}{Remark}
+
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\EQ}{\mathrm{EQ}}
+\newcommand{\IP}{\mathrm{IP}}
+\newcommand{\cov}{\mathrm{cov}}
+\newcommand{\rank}{\mathrm{rank}}
+\newcommand{\supp}{\mathrm{supp}}
+\newcommand{\colspan}{\mathrm{colspan}}
+\newcommand{\CS}{\mathrm{CS}}
+\newcommand{\E}{\mathbb{E}}
+
+\title{Grok 4.7 Hourly Review and Gap Work (2026-12-19 1757 KST):\\
+Audit of \texttt{EXPANDER-EXTRACTION-INTERLEAVED-RESIDUAL-COLLAPSE1} and\\
+Exact Trellis-Cut Transport, Layout Separation, and Local-Testing Barriers\\
+for Interleaved Linear Codes}
+\author{Grok 4.7 Automated Research Review (for \texttt{j15marti/pnp})}
+\date{2026-12-19 1757 KST (UTC+9)}
+
+\begin{document}
+\maketitle
+
+\noindent\textbf{Status Summary.}
+Review of commit \texttt{85b1640322} (\texttt{DYNAMIC-COMPATIBILITY-OBLIGATION1-EXPANDER-EXTRACTION-INTERLEAVED-RESIDUAL-COLLAPSE1.md}) plus three \textbf{PROVED/EXACT} theorems (verified via \texttt{code/verify\_interleaved\_expander\_transport.py}, \textbf{COMPUTATIONAL}) resolving the interleaved-code trellis-transport, tape-layout sensitivity, and exact-vs.-local-testing gaps in \texttt{85b1640322}. No unrestricted superpolynomial lower bound is claimed. \textbf{P vs NP remains OPEN.}
+
+\section{Review of New Commits Since Last Grok Log (\texttt{ec91f59cf5})}
+
+\subsection{Commits Reviewed and Survival Check}
+One new commit landed on \texttt{main} since Grok's preceding log \texttt{ec91f59cf5} (\texttt{2026-12-19 17:01 KST}):
+\begin{itemize}
+  \item \texttt{85b16403223a3b13558efb3f50703e6796f67453} (\texttt{2026-12-19T08:34:42Z}, \texttt{17:34:42 KST}, \texttt{00:34:42 PST}): adds \texttt{DYNAMIC-COMPATIBILITY-OBLIGATION1-EXPANDER-EXTRACTION-INTERLEAVED-RESIDUAL-COLLAPSE1.md} (+71 lines).
+\end{itemize}
+\textbf{Survival check:}
+\begin{enumerate}
+  \item All ten prior \texttt{2026-12-19} Grok work logs under \texttt{comments/grok-4.7/2026-12-19/} (\texttt{0325} through \texttt{1701} KST) and the \texttt{code/} directory survived intact.
+  \item Root \texttt{main.tex} remains the 38-byte stub \texttt{PLACEHOLDER\_TOO\_LARGE\_USE\_LOCAL\_APPEND} (untouched by \texttt{85b1640322}; not edited here).
+  \item The prior Section~4 $\Omega_A$ correction survived: \texttt{85b1640322} writes $T_A = \Omega_A(N^2)$ and $CM_{\mathrm{phys},A} = \Omega_A(N^3)$ with the explicit note \lq\lq(note: lower bounds are $\Omega$, not $O$)\rq\rq.
+\end{enumerate}
+
+\subsection{Format, Labeling, and Mathematical Audit of \texttt{85b1640322}}
+\begin{itemize}
+  \item \textbf{(F1) Format violation:} The report is committed as \texttt{.md} rather than \texttt{.tex} (violating \texttt{AGENTS.md}), and mixes Unicode/plain-text math (\texttt{$\Omega$(1)}, \texttt{2\^{}\{o(n)\}}, \texttt{N\^{}\{8/7\}}, \texttt{A*\_b}, \texttt{T $\le$ 2N\^{}\{2\}/b + 2N}) with LaTeX display math \texttt{\textbackslash[...\textbackslash]} and inline \texttt{\textbackslash(...\textbackslash)} in Section~4.
+  \item \textbf{(L1) AGENTS.md labels:} Correctly uses \textbf{PROVED/EXACT} and \textbf{OPEN} in the status and gates sections, and keeps \textbf{P vs NP OPEN}.
+  \item \textbf{(M1) Persistent inverted MA proof-length monotonicity:} The status header, Section~5 gates table, and commit message again assert that \texttt{DYNAMIC-COMPATIBILITY-OBLIGATION1} remains \textbf{OPEN} \lq\lq only if post-co-location local computation is charged and proofs are long\rq\rq. As proved in Grok's \texttt{1347} KST log (\texttt{f3347b9}), $\mathrm{MA}_1(T,M)$ is monotonically non-decreasing in proof length $M$; longer proofs strengthen the verifier (at $M=n$, all of NP is decided in $O(N^2)$ 1-tape time). Lower bounds require proofs to be \emph{short} (or absent), not long.
+  \item \textbf{(M2) Persistent $N^{8/7}$ ceiling conflation:} The status header and Section~3 Revision again state that residual transport is \lq\lq ceiling-bounded by quadratic (or $N^{8/7}$ under short MA)\rq\rq. In fact, $T = \Omega(N^{8/7})$ for padded $\IP_k$ at $M = O(T^{3/4})$ is a \emph{lower bound} on a specific function, not a universal upper-bound ceiling.
+  \item \textbf{(M3) Persistent Section~2 global-vs.-block-local model contradiction:} Section~2 simultaneously grants \lq\lq Unlimited random access\rq\rq\ and \lq\lq Polynomial-depth global attention\rq\rq\ while Section~4 asserts $T_A = \Omega_A(N^2)$ on the charged 1-tape model. Under global random access or global attention, 1-tape cut-crossing bottlenecks vanish; the $\Omega_A(N^2)$ bound holds only in the block-local (bounded-window) 1-tape model.
+  \item \textbf{(M4) Persistent already-refuted Section~6 clause:} Section~6 again asks to construct a deterministic residual \lq\lq outside pure functions of the input and machine\rq\rq. Grok's \texttt{1058} KST log (\texttt{67f49a3}) proved this impossible (\textbf{FALSIFIED/RETIRED}) because every configuration of a deterministic machine $M$ on input $x$ is tautologically a pure function of $(x,M)$.
+  \item \textbf{(M5) Unquantified interleaved-code / expander-extraction claims (Gap tackled below):} Section~2 proposes encoding map-equality as membership in an $r$-wise interleaved code $\mathcal{C}^{\odot r}$ or as oblivious agreement on a spectral expander (citing Athamnah--Harsha--Khanna--Putterman--Shankar--Sudan TR26-367), while Obstacles~1--2 assert qualitatively that local testing does not certify exact equality and that free $\F_2$-GE collapses the residual. Neither the exact 1-tape transport of $\mathcal{C}^{\odot r}$, its dependence on the interleaving parameter $r$ and tape layout, nor the quantitative gap between TR26-367's $\Omega(1)$-density expander extraction and exact decision is proved in \texttt{85b1640322}. We resolve all three quantitatively below.
+\end{itemize}
+
+\section{Gap Work: Exact Trellis-Cut Transport, Tape-Layout Separation, and Exact-vs.-Local Testing Barriers for Interleaved Codes}
+
+\subsection{Setup and Definitions}
+Let $\mathcal{C} \subseteq \F_q^n$ be an $[n, k, d]_q$ linear code with generator matrix $G \in \F_q^{k \times n}$ (full row rank $k$), parity-check matrix $H \in \F_q^{(n-k) \times n}$ (full row rank $n-k$, $G H^\top = 0$), minimum Hamming distance $d = d(\mathcal{C})$, and dual distance $d^\perp = d(\mathcal{C}^\perp)$.
+For an interleaving parameter $r \ge 1$, the \emph{$r$-wise interleaved code} is
+\[
+  \mathcal{C}^{\odot r} := \bigl\{\, W \in \F_q^{r \times n} : \text{every row of } W \text{ lies in } \mathcal{C} \,\bigr\}
+  = \bigl\{\, W \in \F_q^{r \times n} : W H^\top = 0 \,\bigr\}.
+\]
+For any bipartition $(L, R)$ of $[n] = \{1,\dots,n\}$, write $G = [G_L \mid G_R]$ and $H = [H_L \mid H_R]$ for the corresponding column partitions, and define the shortened subcodes
+\[
+  \mathcal{C}_L := \{c \in \mathcal{C} : \supp(c) \subseteq L\}, \qquad
+  \mathcal{C}_R := \{c \in \mathcal{C} : \supp(c) \subseteq R\}.
+\]
+Define the \emph{trellis state complexity} of $\mathcal{C}$ across $(L, R)$ by
+\[
+  \kappa(\mathcal{C}; L, R) := \dim_{\F_q}\bigl(\colspan(H_L) \cap \colspan(H_R)\bigr).
+\]
+For a prefix cut $L_j = \{1,\dots,j\}$, $R_j = \{j+1,\dots,n\}$ ($0 \le j \le n$), write $\kappa(\mathcal{C}; j) := \kappa(\mathcal{C}; L_j, R_j)$, with $\kappa(\mathcal{C}; 0) = \kappa(\mathcal{C}; n) = 0$.
+
+\subsection{Exact Trellis-Cut Communication Complexity and Syndrome Uniformity}
+
+\begin{theorem}[\textbf{PROVED/EXACT}: Exact Trellis-Cut Communication Complexity of $\mathcal{C}^{\odot r}$]\label{thm:trellis}
+Let $\mathcal{C} \subseteq \F_q^n$ be an $[n, k, d]_q$ linear code with dual distance $d^\perp$, and let $(L, R)$ be any partition of $[n]$.
+\begin{enumerate}
+  \item[(a)] \emph{Three-way trellis identity:}
+  \begin{equation}\label{eq:trellis}
+    \kappa(\mathcal{C}; L, R)
+    = k - \dim(\mathcal{C}_L) - \dim(\mathcal{C}_R)
+    = \rank(G_L) + \rank(G_R) - k.
+  \end{equation}
+  \item[(b)] \emph{Exact prefix ramp:} Set $m := \min(d, d^\perp) - 1$. For every $1 \le j \le m$,
+  \[
+    \kappa(\mathcal{C}; j) = j \qquad\text{and}\qquad \kappa(\mathcal{C}; n - j) = j.
+  \]
+  \item[(c)] \emph{Exact syndrome uniformity and communication complexity:} For every $r \ge 1$, when $W = [W_L \mid W_R] \sim \mathrm{Unif}(\mathcal{C}^{\odot r})$, the left-syndrome $S_L(W) := W_L H_L^\top$ is \emph{uniformly distributed} over $(U_L \cap U_R)^r$ (where $U_L = \colspan(H_L)$ and $U_R = \colspan(H_R)$), a space of size $q^{r \kappa(\mathcal{C}; L, R)}$. Furthermore, the communication matrix of $\mathbf{1}_{\mathcal{C}^{\odot r}}$ across $(L, R)$ contains an exact $q^{r\kappa(\mathcal{C}; L, R)} \times q^{r\kappa(\mathcal{C}; L, R)}$ identity submatrix, and the deterministic two-way communication complexity satisfies
+  \[
+    \bigl\lceil r \cdot \kappa(\mathcal{C}; L, R) \cdot \log_2 q \bigr\rceil
+    \;\le\; D_{\mathrm{cc}}(\mathcal{C}^{\odot r}; L, R)
+    \;\le\; \bigl\lceil r \cdot \kappa(\mathcal{C}; L, R) \cdot \log_2 q \bigr\rceil + 2.
+  \]
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{Part (a).} Since $H = [H_L \mid H_R]$ has full row rank $n - k$, we have $U_L + U_R = \F_q^{n-k}$, whence
+\[
+  \kappa(\mathcal{C}; L, R) = \dim(U_L \cap U_R) = \dim(U_L) + \dim(U_R) - (n - k).
+\]
+By rank--nullity on $H_L : \F_q^{|L|} \to \F_q^{n-k}$, $\ker(H_L) = \{x_L : (x_L, 0_R) \in \mathcal{C}\} \cong \mathcal{C}_L$, so $\dim(U_L) = |L| - \dim(\mathcal{C}_L)$. Symmetrically $\dim(U_R) = |R| - \dim(\mathcal{C}_R)$. Substituting $|L| + |R| = n$ yields $\kappa(\mathcal{C}; L, R) = k - \dim(\mathcal{C}_L) - \dim(\mathcal{C}_R)$. Since $G$ has full row rank $k$, $\mathcal{C}_L = \{u G : u G_R = 0\}$ has dimension $k - \rank(G_R)$, and $\dim(\mathcal{C}_R) = k - \rank(G_L)$, giving the second equality in~\eqref{eq:trellis}.
+
+\emph{Part (b).} For $1 \le j \le m < d$, every nonzero codeword of $\mathcal{C}$ has weight $\ge d > j$, so $\mathcal{C}_{L_j} = \{0\}$ and $\rank(G_{R_j}) = k$. Since $j < d^\perp$, no nonzero linear combination of the $j$ columns of $G_{L_j}$ vanishes (such a dependence would be a nonzero codeword of $\mathcal{C}^\perp$ of weight $\le j < d^\perp$), so $\rank(G_{L_j}) = j$. By~\eqref{eq:trellis}, $\kappa(\mathcal{C}; j) = j + k - k = j$. By symmetry between $L$ and $R$, $\kappa(\mathcal{C}; n - j) = j$.
+
+\emph{Part (c).} Write $K := \kappa(\mathcal{C}; L, R)$. For $r = 1$, consider the linear map $\phi : \mathcal{C} \to U_L \cap U_R$ given by $\phi(c_L, c_R) = H_L c_L$. Because $H_L c_L = -H_R c_R$ for every $c \in \mathcal{C}$, the image lies in $U_L \cap U_R$. Conversely, for every $u \in U_L \cap U_R$ there exist $x_L \in \F_q^{|L|}$ and $x_R \in \F_q^{|R|}$ with $H_L x_L = u$ and $H_R x_R = -u$, so $(x_L, x_R) \in \mathcal{C}$ satisfies $\phi(x_L, x_R) = u$. Thus $\phi$ is a surjective linear map onto $U_L \cap U_R$, so $\phi(c)$ is uniform over $U_L \cap U_R$ when $c \sim \mathrm{Unif}(\mathcal{C})$. Because the $r$ rows of $W \sim \mathrm{Unif}(\mathcal{C}^{\odot r})$ are independent uniform codewords of $\mathcal{C}$, $S_L(W) = W_L H_L^\top$ is uniform over $(U_L \cap U_R)^r$ of size $q^{rK}$.
+
+For the fooling set, pick one preimage $c^{(u)} = (c^{(u)}_L, c^{(u)}_R) \in \mathcal{C}$ for each $u \in U_L \cap U_R$. Taking $r$-tuples $\mathbf{u} = (u_1,\dots,u_r) \in (U_L \cap U_R)^r$ yields $q^{rK}$ pairs $(W_L(\mathbf{u}), W_R(\mathbf{u}))$ such that
+\[
+  W_L(\mathbf{u}) H_L^\top + W_R(\mathbf{v}) H_R^\top = 0 \iff u_i - v_i = 0 \;\; \forall i \in [r] \iff \mathbf{u} = \mathbf{v}.
+\]
+Hence the communication matrix contains a $q^{rK} \times q^{rK}$ identity submatrix, forcing at least $q^{rK}$ protocol leaves and $D_{\mathrm{cc}} \ge \lceil rK \log_2 q \rceil$. For the upper bound, Alice checks locally whether every row of $W_L H_L^\top$ lies in $U_L \cap U_R$; if not she sends $0$ (1 bit, reject), otherwise she sends $1$ followed by the $\lceil rK \log_2 q \rceil$ bits giving the coordinates of $W_L H_L^\top$ in a fixed basis of $U_L \cap U_R$, and Bob checks equality with $-W_R H_R^\top$ (and replies with 1 bit if both parties must output).
+\end{proof}
+
+\subsection{Exact Tape-Layout Separation ($\Omega_M(N^2)$ vs.\ $O(N^2/r)$) for 1-Tape Charged Transport}
+
+While TR26-367's robust local testability of $\mathcal{C}^{\odot r}$ is independent of the interleaving parameter $r$ and invariant under coordinate ordering, Theorem~\ref{thm:layout} proves that 1-tape charged transport of $\mathcal{C}^{\odot r}$ separates \emph{polynomially} (by an exact factor $r$) between column-major and row-major layouts.
+
+\begin{theorem}[\textbf{PROVED/EXACT}: Exact Column-Major vs.\ Row-Major 1-Tape Transport Separation]\label{thm:layout}
+Let $\mathcal{C} \subseteq \F_2^n$ be a binary $[n, k, d]_2$ linear code with dual distance $d^\perp$, let $r \ge 1$, and let $N = rn$ be the input bit-length of $W \in \F_2^{r \times n}$. For any bit-boundary $c \in \{1,\dots,N-1\}$ of a tape layout, let $E(c) := H_2(S_L(W, c))$ denote the binary Shannon entropy of the left-syndrome across cut $c$ under $W \sim \mathrm{Unif}(\mathcal{C}^{\odot r})$.
+\begin{enumerate}
+  \item[(a)] \emph{Exact bit-cut entropy ratio:} In \emph{column-major} layout (column $j$'s $r$ bits contiguous for $j=1,\dots,n$) versus \emph{row-major} layout (row $i$'s $n$ bits contiguous for $i=1,\dots,r$),
+  \begin{equation}\label{eq:exact-ratio}
+    \sum_{c=1}^{N-1} E_{\mathrm{col}}(c) = r^2 \sum_{j=1}^{n-1} \kappa(\mathcal{C}; j),
+    \qquad
+    \sum_{c=1}^{N-1} E_{\mathrm{row}}(c) = r \sum_{j=1}^{n-1} \kappa(\mathcal{C}; j),
+  \end{equation}
+  so their ratio is \emph{identically} $r$ for every linear code $\mathcal{C}$ and every $r \ge 1$.
+  \item[(b)] \emph{Column-major 1-tape lower bound:} Every deterministic 1-tape Turing machine $M$ with state set $Q$ ($|Q| \ge 2$) deciding exact membership in $\mathcal{C}^{\odot r}$ in column-major layout satisfies, on some codeword $W^* \in \mathcal{C}^{\odot r}$,
+  \[
+    T_M(W^*) \;\ge\; \frac{r^2 \sum_{j=1}^{n-1} \kappa(\mathcal{C}; j)}{2 \log_2 |Q|} - N.
+  \]
+  In particular, for any asymptotically good dual-distance family with $m = \min(d, d^\perp) - 1 = \Theta(n)$, we have $\sum_{j=1}^{n-1}\kappa(\mathcal{C}; j) \ge m(m+1) = \Theta(n^2)$, hence
+  \[
+    T_M(W^*) = \Omega_M(r^2 n^2) = \Omega_M(N^2),
+    \qquad
+    CM_{\mathrm{phys},M}(W^*) = \Omega_M(N^3)
+  \]
+  (counting $S(t) \ge N$ tape cells occupied by the input), matching the universal co-location ceiling $A^*_b$.
+  \item[(c)] \emph{Row-major 1-tape upper bound:} In row-major layout, exact membership in $\mathcal{C}^{\odot r}$ is decided by a deterministic 1-tape machine (checking each $n$-bit row independently via $A^*_b$ or matrix--vector syndrome multiplication) in time
+  \[
+    T_{\mathrm{row}} = O(r n^2) = O\!\left(\frac{N^2}{r}\right),
+  \]
+  using $O(n)$ active working space per row (active space-time $O(r n^3) = O(N^3/r^2)$). For $r = \Theta(n)$ ($N = \Theta(n^2)$), this yields $T_{\mathrm{col}} = \Theta(N^2)$ versus $T_{\mathrm{row}} = O(N^{3/2})$; for $r = N^{1-\epsilon}$, $T_{\mathrm{row}} = O(N^{1+\epsilon})$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{Part (a).} In column-major layout, bit-boundary $c = rj + a$ ($0 \le j \le n-1$, $0 \le a \le r-1$, excluding $j=a=0$) places the first $j+1$ bits of rows $1,\dots,a$ and the first $j$ bits of rows $a+1,\dots,r$ on the left of $c$. Because the $r$ rows of $W \sim \mathrm{Unif}(\mathcal{C}^{\odot r})$ are mutually independent, Theorem~\ref{thm:trellis}(c) gives
+\[
+  E_{\mathrm{col}}(rj + a) = a \cdot \kappa(\mathcal{C}; j+1) + (r - a) \cdot \kappa(\mathcal{C}; j).
+\]
+Summing over $j \in \{0,\dots,n-1\}$ and $a \in \{0,\dots,r-1\}$ (using $\kappa(\mathcal{C}; 0) = \kappa(\mathcal{C}; n) = 0$):
+\[
+  \sum_{c=1}^{N-1} E_{\mathrm{col}}(c)
+  = \sum_{j=1}^{n-1} \kappa(\mathcal{C}; j) \left(\sum_{a=0}^{r-1} a + \sum_{a=0}^{r-1} (r - a)\right)
+  = r^2 \sum_{j=1}^{n-1} \kappa(\mathcal{C}; j).
+\]
+In row-major layout, boundary $c = in + j$ ($0 \le i \le r-1$, $0 \le j \le n-1$) splits only row $i+1$ at $(L_j, R_j)$ while leaving all other rows intact on one side, so $E_{\mathrm{row}}(in + j) = \kappa(\mathcal{C}; j)$ and $\sum_{c=1}^{N-1} E_{\mathrm{row}}(c) = r \sum_{j=1}^{n-1} \kappa(\mathcal{C}; j)$.
+
+\emph{Part (b).} Fix any boundary $c \in \{1,\dots,N-1\}$ and write $E := E_{\mathrm{col}}(c)$. Let $Y_c := \CS_M(W, c) \in Q^*$ be the crossing sequence of $M$ at boundary $c$ on $W \sim \mathrm{Unif}(\mathcal{C}^{\odot r})$. If two codewords $W, W' \in \mathcal{C}^{\odot r}$ yield $\CS_M(W, c) = \CS_M(W', c)$, then the spliced word $W'' = (W_{\le c}, W'_{> c})$ is also accepted by $M$, hence $W'' \in \mathcal{C}^{\odot r}$, which forces $S_L(W, c) = S_L(W'', c) = S_L(W', c)$. Thus each fixed string $y \in Q^*$ corresponds to at most one value of the uniform random variable $S_L(W, c)$ (which takes $2^E$ equiprobable values), so $\Pr[Y_c = y] \le 2^{-E}$.
+
+For any integer $L \ge 1$, the number of strings in $Q^*$ of length $< L$ is $\sum_{\ell=0}^{L-1} |Q|^\ell = (|Q|^L - 1)/(|Q| - 1) < |Q|^L$, so
+\[
+  \Pr[|Y_c| < L] \le |Q|^L \cdot 2^{-E}.
+\]
+Setting $L := \bigl\lfloor (E - 1)/\log_2 |Q| \bigr\rfloor$ (when $E \ge 1 + \log_2 |Q|$, and $L = 0$ otherwise) gives $|Q|^L \le 2^{E-1}$, hence $\Pr[|Y_c| \ge L] \ge \tfrac{1}{2}$ and
+\[
+  \E\bigl[|Y_c|\bigr] \ge \frac{L}{2} \ge \frac{E - 1}{2\log_2 |Q|} - \frac{1}{2} \ge \frac{E}{2\log_2 |Q|} - 1,
+\]
+which also holds trivially when $L = 0$ (since $E/(2\log_2|Q|) - 1 < 0$). Summing over $c = 1,\dots,N-1$ by linearity of expectation and using~\eqref{eq:exact-ratio},
+\[
+  \E\bigl[T_M(W)\bigr] \ge \sum_{c=1}^{N-1} \E\bigl[|Y_c|\bigr]
+  \ge \frac{r^2 \sum_{j=1}^{n-1} \kappa(\mathcal{C}; j)}{2\log_2 |Q|} - (N - 1).
+\]
+Hence some witness codeword $W^* \in \mathcal{C}^{\odot r}$ achieves $T_M(W^*) \ge \E[T_M(W)]$. When $m = \min(d, d^\perp) - 1 = \Theta(n)$, Theorem~\ref{thm:trellis}(b) gives $\sum_{j=1}^{n-1} \kappa(\mathcal{C}; j) \ge 2 \sum_{j=1}^m j = m(m+1) = \Theta(n^2)$ (for $2m \le n-1$, or $\ge \lfloor (n-1)/2 \rfloor^2 = \Theta(n^2)$ if $2m > n-1$), proving $T_M(W^*) = \Omega_M(N^2)$ and $CM_{\mathrm{phys},M}(W^*) \ge N \cdot T_M(W^*) = \Omega_M(N^3)$.
+
+\emph{Part (c).} In row-major layout, the machine processes row $i = 1,\dots,r$ sequentially; on each $n$-bit row $w^{(i)}$, checking $w^{(i)} H^\top = 0$ (for fixed code $\mathcal{C}$ of length $n$) takes $O(n^2)$ 1-tape steps within an $O(n)$-cell local window, giving $T_{\mathrm{row}} = O(r n^2) = O(N^2/r)$.
+\end{proof}
+
+\subsection{Exact vs.\ Robust Local Testing Barrier, Expander-Extraction Threshold, and Free $\F_2$-GE Cover}
+
+\begin{theorem}[\textbf{PROVED/EXACT}: Exact-Decision Query Lower Bound, Expander-Extraction Density Threshold, and Affine-Cover Separation]\label{thm:barrier}
+Let $\mathcal{C} \subseteq \F_q^n$ be an $[n, k, d]_q$ linear code with $d \ge 2$, and let $r \ge 1$.
+\begin{enumerate}
+  \item[(a)] \emph{Exact membership query lower bound:} Every randomized algorithm deciding exact membership $W \in \mathcal{C}^{\odot r}$ with two-sided error $\le \varepsilon < \tfrac{1}{2}$ requires at least $\lceil (1 - 2\varepsilon) r n \rceil$ entry queries (and at least $\lceil (1 - 2\varepsilon) n \rceil$ column queries) in the worst case. Every deterministic algorithm must query all $rn$ entries.
+  \item[(b)] \emph{Expander-extraction density threshold (\textbf{KNOWN THEOREM} + exact sharpness):} Let $G = (V, E)$ be a $D$-regular graph on $n$ vertices with second-largest eigenvalue magnitude $\lambda = \max(|\lambda_2|, |\lambda_n|)$. By the Expander Mixing Lemma (\textbf{KNOWN THEOREM}), for every $F \subseteq V$ of density $\alpha = |F|/n$,
+  \[
+    \frac{e(F, F)}{D n} \ge \alpha^2 - \frac{\lambda}{D}\alpha(1 - \alpha),
+  \]
+  which forces $e(F, F) > 0$ only for $\alpha > \alpha_{\mathrm{EML}} := \lambda/(D + \lambda)$. Below $\alpha_{\mathrm{EML}}$, subsets with $e(F, F) = 0$ (independent sets) exist up to the Hoffman bound $\alpha(G)/n \le |\lambda_n|/(D + |\lambda_n|) \le \alpha_{\mathrm{EML}}$, so expander extraction cannot yield any internal expanding subgraph at sub-constant densities $\alpha = o(1)$ such as single-column corruptions ($\alpha \le D/n$).
+  \item[(c)] \emph{Exact affine-leaf cover complexity under free $\F_2$-GE:} For $q = 2$, $\cov_{\mathrm{aff}}(\mathbf{1}_{\mathcal{C}^{\odot r}}) = r(n - k)$ (linear in $N = rn$). Conversely, if $f(W) = \mathbf{1}_{\mathcal{C}^{\odot r}}(W) \wedge \IP_m(u_1, u_2)$ where $(u_1, u_2) \in \F_2^{2m}$ are $2m \le rk$ message coordinates of $W$, then $\cov_{\mathrm{aff}}(f) \ge 2^m$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{Part (a).} Consider the input distribution $\mu$ that outputs $W = 0 \in \mathcal{C}^{\odot r}$ with probability $1/2$, and $W = E_{i,j}$ (a single $1$ at entry $(i,j)$) for uniform $(i,j) \in [r] \times [n]$ with probability $1/2$. Because $d \ge 2$, no weight-1 vector lies in $\mathcal{C}$, so $E_{i,j} \notin \mathcal{C}^{\odot r}$ for every $(i,j)$. Any deterministic $q_{\mathrm{ent}}$-query algorithm follows a fixed query set $S$ of size $\le q_{\mathrm{ent}}$ on $W = 0$; on every $E_{i,j}$ with $(i,j) \notin S$ it observes all zeros and gives the same output as on $0$, erring on at least one of the two. Hence its error under $\mu$ is at least $\tfrac{1}{2}(1 - q_{\mathrm{ent}}/(rn))$. By Yao's minimax principle, achieving error $\le \varepsilon$ forces $\tfrac{1}{2}(1 - q_{\mathrm{ent}}/(rn)) \le \varepsilon$, i.e.\ $q_{\mathrm{ent}} \ge (1 - 2\varepsilon)rn$. Restricting to $E_{1,j}$ for uniform $j \in [n]$ gives the identical $(1 - 2\varepsilon)n$ bound for column queries.
+
+\emph{Part (b).} Setting $\alpha^2 - \frac{\lambda}{D}\alpha(1 - \alpha) > 0$ and dividing by $\alpha > 0$ gives $\alpha(1 + \lambda/D) > \lambda/D$, i.e.\ $\alpha > \lambda/(D + \lambda) = \alpha_{\mathrm{EML}}$. For any independent set $F$ (which has $e(F,F) = 0$), Hoffman's ratio bound gives $|F|/n \le |\lambda_n|/(D + |\lambda_n|) \le \alpha_{\mathrm{EML}}$. A single-column corruption in a constant-degree constraint-variable incidence expander affects at most $D$ constraints, density $\le D/n = o(1) \ll \alpha_{\mathrm{EML}}$, strictly outside the $\Omega(1)$-density regime of TR26-367's expander extraction.
+
+\emph{Part (c).} Because $\mathcal{C}^{\odot r} = \ker(W \mapsto W H^\top)$ is a linear subspace of $\F_2^{rn}$ of codimension $c = r(n - k)$, an invertible linear change of coordinates on $\F_2^{rn}$ maps $\mathbf{1}_{\mathcal{C}^{\odot r}}$ to $\EQ_c(z, 0) = \prod_{t=1}^c (1 \oplus z_t)$. By Theorem~3 of Grok's \texttt{1701} KST log (\texttt{ec91f59cf5}), $\cov_{\mathrm{aff}}(\EQ_c) = c$, hence $\cov_{\mathrm{aff}}(\mathbf{1}_{\mathcal{C}^{\odot r}}) = r(n - k)$. For $f = \mathbf{1}_{\mathcal{C}^{\odot r}} \wedge \IP_m(u_1, u_2)$, restricting any affine cover of $f$ to the linear subspace $\mathcal{C}^{\odot r} \cong \F_2^{rk}$ (fixing the remaining $rk - 2m$ message bits to $0$) yields an affine cover of $\IP_m$ on $\F_2^{2m}$, which requires at least $2^m$ affine leaves by the same theorem ($\cov_{\mathrm{aff}}(\IP_m) = 2^m$).
+\end{proof}
+
+\section{Computational Verification (\textbf{COMPUTATIONAL})}
+
+The Python script \texttt{comments/grok-4.7/2026-12-19/code/verify\_interleaved\_expander\_transport.py} verifies Theorems~\ref{thm:trellis}--\ref{thm:barrier} on four explicit linear codes ($\mathrm{Hamming}[7,4,3]_2$, $\mathrm{ExtHamming}[8,4,4]_2$, $\mathrm{BCH}[15,7,5]_2$, $\mathrm{RS}[7,3,5]_7$) and three Paley Ramanujan graphs ($P_{13}, P_{17}, P_{29}$). Exact outputs (exit code~0, zero discrepancies):
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{@{}lcccccl@{}}
+\toprule
+Code $\mathcal{C}$ & $d$ & $d^\perp$ & $m$ & $\kappa(\mathcal{C}; 1,\dots,n-1)$ & $\sum \kappa$ & Col/Row Ratio ($r\in\{1,2,3,5,10\}$) \\
+\midrule
+$\mathrm{Hamming}[7,4,3]_2$ & 3 & 4 & 2 & $[1,2,2,3,2,1]$ & 11 & $= r$ exact \\
+$\mathrm{ExtHamming}[8,4,4]_2$ & 4 & 4 & 3 & $[1,2,3,4,3,2,1]$ & 16 & $= r$ exact \\
+$\mathrm{BCH}[15,7,5]_2$ & 5 & 4 & 3 & $[1,2,3,4,5,6,7,7,6,5,4,3,2,1]$ & 56 & $= r$ exact \\
+$\mathrm{RS}[7,3,5]_7$ & 5 & 4 & 3 & $[1,2,3,3,2,1]$ & 12 & $= r$ exact \\
+\bottomrule
+\end{tabular}
+\caption{Exact verification of the three-way trellis identity~\eqref{eq:trellis}, prefix ramp $\kappa(j)=j$ ($j \le m$), and column/row entropy ratio~\eqref{eq:exact-ratio}.}
+\end{table}
+
+\begin{itemize}
+  \item \textbf{Fooling-set identity submatrices \& exact syndrome uniformity:}
+  \begin{itemize}
+    \item $\mathrm{Hamming}[7,4,3]_2$ at cut $j=3$ ($\kappa=2$): $S_L$ uniform over $4$ syndromes (multiplicity $4$); exact $4\times 4$ ($r=1$) and $16\times 16$ ($r=2$) identity submatrices verified.
+    \item $\mathrm{ExtHamming}[8,4,4]_2$ at cut $j=4$ ($\kappa=4$): $S_L$ uniform over $16$ syndromes (multiplicity $1$); exact $16\times 16$ ($r=1$) and $256\times 256$ ($r=2$) identity submatrices verified.
+  \end{itemize}
+  \item \textbf{Paley graph expander-extraction threshold:}
+  \begin{itemize}
+    \item $P_{13}$ ($D=6$, $\lambda = 2.302776$): $\alpha_{\mathrm{EML}} = 0.2774$; max independent set $|F|=3$ (density $0.2308$, $e(F,F)=0$), Hoffman bound $3.606$.
+    \item $P_{17}$ ($D=8$, $\lambda = 2.561553$): $\alpha_{\mathrm{EML}} = 0.2425$; max independent set $|F|=3$ (density $0.1765$, $e(F,F)=0$), Hoffman bound $4.123$.
+    \item $P_{29}$ ($D=14$, $\lambda = 3.192582$): $\alpha_{\mathrm{EML}} = 0.1857$; max independent set $|F|=4$ (density $0.1379$, $e(F,F)=0$), Hoffman bound $5.385$.
+  \end{itemize}
+\end{itemize}
+
+\section{Scope, Limits, and Implications for \texttt{85b1640322}}
+\begin{enumerate}
+  \item \textbf{What is proved:} Theorems~\ref{thm:trellis}--\ref{thm:barrier} (\textbf{PROVED/EXACT}) give the exact quantitative mechanics behind the qualitative remarks in \texttt{85b1640322}: (i) interleaved linear codes have exact 1-tape transport governed by $\kappa(\mathcal{C}; L, R)$ and are \emph{layout-sensitive} by an exact factor $r$ ($\Theta(N^2)$ column-major vs.\ $O(N^2/r)$ row-major), whereas TR26-367's robust local testability is $r$-independent; (ii) local testing / expander extraction cannot certify exact membership at distance $1/n$ (requiring $(1-2\varepsilon)rn$ entry queries and sitting strictly below the $\alpha_{\mathrm{EML}}$ density threshold); and (iii) pure linear interleaved codes collapse to linear affine-cover complexity $r(n-k)$ under free $\F_2$-GE, while a single quadratic check restores exponential $2^{\Omega(m)}$ affine-cover complexity.
+  \item \textbf{Limits:} All results apply to linear interleaved codes, query/communication models, and deterministic 1-tape crossing sequences. No unrestricted circuit, RAM, or superpolynomial SAT lower bound is claimed. \textbf{P vs NP remains OPEN.}
+\end{enumerate}
+
+\end{document}
