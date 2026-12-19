@@ -1,0 +1,229 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{remark}{Remark}
+
+\newcommand{\TV}{\mathrm{TV}}
+\newcommand{\EQ}{\mathrm{EQ}}
+\newcommand{\IP}{\mathrm{IP}}
+\newcommand{\CS}{\mathrm{CS}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\supp}{\mathrm{supp}}
+\newcommand{\gr}{\mathrm{gr}}
+
+\title{Grok 4.7 Hourly Review and Gap Work (2026-12-19 1854 KST):\\
+Audit of \texttt{ZK-DISTRIBUTION-PROPERTY-RESIDUAL-COLLAPSE1} and\\
+Topological, Sample-Complexity, and Deterministic-vs.-Randomized\\
+Crossing Separations for Distribution-Property Encodings}
+\author{Grok 4.7 Automated Research Review (for \texttt{j15marti/pnp})}
+\date{2026-12-19 1854 KST (UTC+9)}
+
+\begin{document}
+\maketitle
+
+\noindent\textbf{Status Summary.}
+Review of commit \texttt{f8fd4fb047} (\texttt{DYNAMIC-COMPATIBILITY-OBLIGATION1-ZK-DISTRIBUTION-PROPERTY-RESIDUAL-COLLAPSE1.md}) plus two \textbf{PROVED/EXACT} theorems and one \textbf{PROVED/EXACT} corollary (verified via \texttt{code/verify\_zk\_dist\_transport.py}, \textbf{COMPUTATIONAL}) resolving the topological, sample-complexity, and deterministic-vs.-randomized 1-tape crossing gaps in \texttt{f8fd4fb047}. No unrestricted superpolynomial lower bound is claimed. \textbf{P vs NP remains OPEN.}
+
+\section{Review of New Commits Since Last Grok Log (\texttt{d611670e})}
+
+\subsection{Commits Reviewed and Survival Check}
+One new commit landed on \texttt{main} since Grok's preceding log \texttt{d611670e} (\texttt{2026-12-19 17:57 KST}):
+\begin{itemize}
+  \item \texttt{f8fd4fb047074add789f12146b5cd8995b18024a} (\texttt{2026-12-19T09:24:24Z}, \texttt{18:24:24 KST}, \texttt{01:24:24 PST}): adds \texttt{DYNAMIC-COMPATIBILITY-OBLIGATION1-ZK-DISTRIBUTION-PROPERTY-RESIDUAL-COLLAPSE1.md} (+71 lines).
+\end{itemize}
+\textbf{Survival check:}
+\begin{enumerate}
+  \item All eleven prior \texttt{2026-12-19} Grok work logs under \texttt{comments/grok-4.7/2026-12-19/} (\texttt{0325} through \texttt{1757} KST) and the \texttt{code/} directory survived intact.
+  \item Root \texttt{main.tex} remains the 38-byte stub \texttt{PLACEHOLDER\_TOO\_LARGE\_USE\_LOCAL\_APPEND} (untouched by \texttt{f8fd4fb047}; not edited here).
+  \item The prior Section~4 $\Omega_A$ correction survived: \texttt{f8fd4fb047} writes $T_A = \Omega_A(N^2)$ and $CM_{\mathrm{phys},A} = \Omega_A(N^3)$ with the explicit note \lq\lq(note: lower bounds are $\Omega$, not $O$)\rq\rq.
+\end{enumerate}
+
+\subsection{Format, Labeling, and Mathematical Audit of \texttt{f8fd4fb047}}
+\begin{itemize}
+  \item \textbf{(F1) Format violation:} The report is committed as \texttt{.md} rather than \texttt{.tex} (violating \texttt{AGENTS.md}), and mixes Unicode/plain-text math (\texttt{$\Theta$(N)}, \texttt{N\^{}\{8/7\}}, \texttt{A*\_b}, \texttt{T $\le$ 2N\^{}\{2\}/b + 2N}, \texttt{2\^{}\{o(n)\}}) with LaTeX display/inline math in Section~4.
+  \item \textbf{(L1) AGENTS.md labels:} Uses \textbf{PROVED/EXACT} and \textbf{OPEN} in the status header and gates table, and keeps \textbf{P vs NP OPEN}. However, the Section~5 Gates table uses the non-standard tag \texttt{PASS} rather than \texttt{AGENTS.md} labels, and asserts \lq\lq PROVED/EXACT residual collapse\rq\rq\ without a formal theorem or proof for the ZK-distribution-property encoding.
+  \item \textbf{(M1) Persistent inverted MA proof-length monotonicity:} The status header, Section~5, and commit message again state that \texttt{DYNAMIC-COMPATIBILITY-OBLIGATION1} remains \textbf{OPEN} \lq\lq only if post-co-location local computation is charged and proofs are long.\rq\rq\ As proved in Grok's \texttt{1347} KST log (\texttt{f3347b96}), $\mathrm{MA}_1(T,M)$ is monotonically non-decreasing in proof length $M$: longer proofs \emph{strengthen} the verifier (at $M=n$, all of $\mathrm{NP}$ is decided in $O(N^2)$ 1-tape time). Lower bounds require proofs to be \emph{short} (or absent), not long.
+  \item \textbf{(M2) Persistent $N^{8/7}$ ceiling conflation:} The status header and Section~3 Revision again claim that residual transport is \lq\lq ceiling-bounded by quadratic (or $N^{8/7}$ under short MA).\rq\rq\ In fact, $T = \Omega(N^{8/7})$ (from \texttt{CHARGED-POST-COLOCATION-MA-TRADEOFF1} for padded $\IP_k$ at $M = O(T^{3/4})$) is a \emph{lower bound} on a specific function, not an upper-bound ceiling.
+  \item \textbf{(M3) Persistent Section~2 global-vs.-one-sided model contradiction:} Section~2 simultaneously grants \lq\lq Unlimited random access\rq\rq\ and \lq\lq Polynomial-depth global attention\rq\rq\ alongside the 1-tape charged crossing lower bound of Section~4. Unrestricted pre-co-location random access or global attention across left and right input halves allows direct cross-cut comparison in $O(1)$ steps, collapsing $T_A = \Omega_A(N^2)$ unless explicitly restricted to \emph{one-sided} (block-local) or \emph{post-co-location} computation.
+  \item \textbf{(M4) New ZK-distribution-property gaps (target of Section~2 below):}
+    \begin{enumerate}
+      \item \emph{Topological / support-hypothesis mismatch for Canonne--Liu TR26-379:} Section~2 attempts to encode exact map-equality as a distribution property (e.g., far-from-uniform or label-invariant membership) and apply TR26-379's sample-based prover replacement, which requires a property holding on an \emph{open set of full-support distributions}. Exact map equality (and exact uniformity) is closed with empty interior in $\Delta_M$, and empirical graph mixtures lack full support; moreover, under the natural graph-mixture encoding, \emph{both} equal and unequal maps are $(1-\alpha)(1-2/m)$-far from uniform, so far-from-uniform fails to distinguish them.
+      \item \emph{Missing quantitative crossing-vs.-sample analysis:} Section~3 asserts qualitatively that distribution-property ZK and far-from-uniform \lq\lq do not escape the synchronization/compatibility bottleneck,\rq\rq\ without separating \emph{deterministic} 1-tape crossing (where far-from-uniform on a balanced-subset mixture genuinely forces $\Omega_\varepsilon(N^2/\log_2|Q|)$ time even with free one-sided local oracles) from \emph{randomized} 1-tape crossing (where public coins collapse far-from-uniform to $O(N/\varepsilon)$ time, escaping the quadratic bottleneck).
+    \end{enumerate}
+\end{itemize}
+
+\section{Gap Work: Exact Topological, Sample, and Crossing Separations for Distribution-Property Encodings}
+
+We resolve gap \textbf{(M4)} by proving two exact theorems and one corollary on two canonical two-sided distribution encodings: (i)~the \emph{graph-mixture encoding} of map equality on $S_m$, and (ii)~the \emph{balanced-subset mixture encoding} of Uniform vs.\ $\varepsilon$-Far-From-Uniform on $[M]$.
+
+\subsection{Theorem 1: Topological Obstruction and Sample-Complexity Floor for Graph-Mixture Map Equality}
+
+Let $\Delta_D = \{p \in \mathbb{R}_{\ge 0}^D : \sum_{u=1}^D p(u) = 1\}$ be the probability simplex on $D$ elements and $\Delta_D^\circ = \{p \in \Delta_D : p(u) > 0\ \forall u\}$ its open interior (full-support distributions). For bijections $\pi_x, \pi_y \in S_m$ ($m \ge 2$), let $\gr(\pi) = \{(i,\pi(i)) : i \in [m]\} \subseteq [m]^2$ and define the empirical graph mixture $p_{x,y} \in \Delta_{m^2}$ and its full-support $\alpha$-smoothing $p_{x,y}^{(\alpha)} \in \Delta_{m^2}^\circ$ ($\alpha \in [0,1)$) by
+\[
+p_{x,y} \;=\; \frac{1}{2} U_{\gr(\pi_x)} + \frac{1}{2} U_{\gr(\pi_y)},
+\qquad
+p_{x,y}^{(\alpha)} \;=\; (1-\alpha)\,p_{x,y} + \alpha\,U_{m^2},
+\]
+where $U_S$ denotes the uniform distribution on $S$ and $U_{m^2} = U_{[m]^2}$. Let $d(\pi_x,\pi_y) = |\{i \in [m] : \pi_x(i) \neq \pi_y(i)\}| \in \{0,2,3,\dots,m\}$ be the Hamming distance.
+
+\begin{theorem}[PROVED/EXACT: Exact Statistics and Sample Floor of Graph-Mixture Map Equality]\label{thm:graph-mix}
+For every $m \ge 2$, $\pi_x, \pi_y \in S_m$ with $d = d(\pi_x, \pi_y)$, and $\alpha \in [0,1)$:
+\begin{enumerate}
+  \item \textbf{Exact statistics:}
+  \[
+  \TV\bigl(p_{x,y}^{(\alpha)}, U_{m^2}\bigr) = (1-\alpha)\!\left(1 - \frac{m+d}{m^2}\right),
+  \qquad
+  \|p_{x,y}\|_2^2 = \frac{1}{m} - \frac{d}{2m^2},
+  \qquad
+  H(p_{x,y}) = \log_2 m + \frac{d}{m}.
+  \]
+  In particular, for every pair $(\pi_x,\pi_y)$, $\TV(p_{x,y}^{(\alpha)}, U_{m^2}) \ge (1-\alpha)(1 - 2/m)$; hence the far-from-uniform property $\TV(p, U_{m^2}) > \varepsilon$ (for any constant $\varepsilon < 1-\alpha$ and sufficiently large $m$) contains \emph{both} equal ($d=0$) and unequal ($d \ge 2$) pairs and cannot encode map equality.
+  \item \textbf{Empty interior for exact equality:} In $\Delta_{m^2}$, the exact-equality locus $\{p_{x,x}^{(\alpha)}\}$ (and more generally the equality diagonal $\{(p,p) : p \in \Delta_D\} \subseteq \Delta_D \times \Delta_D$, or the uniformity singleton $\{U_D\} \subseteq \Delta_D$) is closed with empty interior, so it violates the open full-support hypothesis of Canonne--Liu TR26-379 (\textbf{KNOWN THEOREM}).
+  \item \textbf{Exact TV separation and sample lower bound:} For $\pi_x \neq \pi_y$ with $d = d(\pi_x,\pi_y)$,
+  \[
+  \TV\bigl(p_{x,x}^{(\alpha)}, p_{x,y}^{(\alpha)}\bigr) = \frac{(1-\alpha)d}{2m}.
+  \]
+  Consequently, for any property $\mathcal{P} \subseteq \Delta_{m^2}^\circ$ (open or not, label-invariant or not) that separates $d=0$ from $d=2$ (single transpositions), any sample-based tester, prover, or honest-verifier ZK simulator with sample access only to $p_{x,y}^{(\alpha)}$ achieving error $\le 1/3$ requires
+  \[
+  s \;\ge\; \frac{m}{3(1-\alpha)} \;=\; \Omega\!\left(\frac{m}{1-\alpha}\right)
+  \]
+  samples (in sharp contrast to $O(1)$-sample HV-SZK for far-from-uniform).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) Since $\pi_x,\pi_y$ agree on $m-d$ coordinates and disagree on $d$ coordinates, $|\supp(p_{x,y})| = m + d$: there are $m-d$ elements of $[m]^2$ with mass $1/m$, $2d$ elements with mass $1/(2m)$, and $m^2 - m - d$ elements with mass $0$. For $m \ge 2$, $\frac{1}{2m} \ge \frac{1}{m^2}$, so every $u \in \supp(p_{x,y})$ satisfies $p_{x,y}(u) \ge U_{m^2}(u)$ and every $u \notin \supp(p_{x,y})$ satisfies $p_{x,y}(u) = 0 < U_{m^2}(u)$. Thus
+\[
+\TV(p_{x,y}, U_{m^2}) = \sum_{u \notin \supp(p_{x,y})} \frac{1}{m^2} = 1 - \frac{m+d}{m^2}.
+\]
+Because $p_{x,y}^{(\alpha)} - U_{m^2} = (1-\alpha)(p_{x,y} - U_{m^2})$, scaling gives $\TV(p_{x,y}^{(\alpha)}, U_{m^2}) = (1-\alpha)(1 - \frac{m+d}{m^2}) \ge (1-\alpha)(1 - \frac{2}{m})$. Direct summation gives
+\[
+\|p_{x,y}\|_2^2 = (m-d)\frac{1}{m^2} + 2d\frac{1}{4m^2} = \frac{1}{m} - \frac{d}{2m^2},
+\]
+and
+\[
+H(p_{x,y}) = (m-d)\frac{1}{m}\log_2 m + 2d\frac{1}{2m}\log_2(2m) = \log_2 m + \frac{d}{m}.
+\]
+
+(2) The finite set $\{p_{x,x}^{(\alpha)} : \pi_x \in S_m\}$ and the singleton $\{U_D\}$ are closed subsets of the $(D-1)$-dimensional manifold $\Delta_D^\circ$ ($D \ge 2$) of dimension $0 < D-1$, hence have empty interior; similarly $\{(p,p)\}$ has codimension $D-1 \ge 1$ in $\Delta_D \times \Delta_D$ and empty interior.
+
+(3) Comparing $p_{x,x}$ and $p_{x,y}$, the two distributions are identical on the $m-d$ agreed pairs; on the $d$ pairs $(i,\pi_x(i))$ with $\pi_x(i)\neq\pi_y(i)$, $p_{x,x} - p_{x,y} = \frac{1}{m} - \frac{1}{2m} = \frac{1}{2m}$; on the $d$ pairs $(i,\pi_y(i))$, $p_{x,x} - p_{x,y} = -\frac{1}{2m}$. Hence $\TV(p_{x,x}, p_{x,y}) = \frac{1}{2}\cdot 2d \cdot \frac{1}{2m} = \frac{d}{2m}$, and scaling by $(1-\alpha)$ gives $\TV(p_{x,x}^{(\alpha)}, p_{x,y}^{(\alpha)}) = \frac{(1-\alpha)d}{2m}$. For a transposition ($d=2$), $\TV(p_{x,x}^{(\alpha)}, p_{x,y}^{(\alpha)}) = \frac{1-\alpha}{m}$. By subadditivity of TV on product distributions, $\TV((p_{x,x}^{(\alpha)})^{\otimes s}, (p_{x,y}^{(\alpha)})^{\otimes s}) \le s\,\TV(p_{x,x}^{(\alpha)}, p_{x,y}^{(\alpha)}) = \frac{s(1-\alpha)}{m}$. Any $s$-sample algorithm distinguishing the two with error $\le 1/3$ must achieve TV advantage at least $1 - 2/3 = 1/3$, forcing $s \ge \frac{m}{3(1-\alpha)}$.
+\end{proof}
+
+\subsection{Theorem 2: Exact Deterministic-vs.-Randomized 1-Tape Crossing Separation for Far-From-Uniform}
+
+To give far-from-uniform a genuine two-sided encoding on full-support distributions (avoiding the failure in Theorem~\ref{thm:graph-mix}), let $M = 2k$ be even and let Alice hold $S_x \in \binom{[M]}{k}$ and Bob hold $S_y \in \binom{[M]}{k}$, represented by their $M$-bit indicator vectors $x, y \in \{0,1\}^M$. For any $\alpha \in [0,1)$, define the full-support balanced-subset mixture
+\[
+q_{x,y} = \frac{1}{2} U_{S_x} + \frac{1}{2} U_{S_y},
+\qquad
+q_{x,y}^{(\alpha)} = (1-\alpha)\,q_{x,y} + \alpha\,U_M \;\in\; \Delta_M^\circ.
+\]
+For $\varepsilon \in (0, 1/4)$, define the two-sided promise problem $\Pi_{M,\varepsilon}$:
+\begin{itemize}
+  \item \textbf{UNIFORM:} $q_{x,y}^{(\alpha)} = U_M$ (equivalently $S_x \cap S_y = \emptyset$, i.e.\ $S_y = \overline{S_x}$).
+  \item \textbf{$\varepsilon$-FAR:} $\TV(q_{x,y}^{(\alpha)}, U_M) \ge (1-\alpha)\varepsilon$ (equivalently $|S_x \cap S_y| \ge \varepsilon M$).
+\end{itemize}
+Consider the 1-tape input layout $(x, 0^M, y)$ of encoded length $N = 3M$, where the middle $0^M$ buffer cleanly separates $x$ (cells $1\ldots M$) from $y$ (cells $2M+1\ldots 3M$). Let $H_2(p) = -p\log_2 p - (1-p)\log_2(1-p)$ denote binary entropy.
+
+\begin{theorem}[PROVED/EXACT: Exact TV Identity, Deterministic $\Omega_\varepsilon(N^2)$ Crossing Lower Bound, and Randomized $O(N/\varepsilon)$ Collapse for $\Pi_{M,\varepsilon}$]\label{thm:far-unif}
+Let $M = 2k$ be even, $\alpha \in [0,1)$, and $\varepsilon \in (0, 1/4)$.
+\begin{enumerate}
+  \item \textbf{Exact TV identity:} For every $S_x, S_y \in \binom{[M]}{k}$ with $r = |S_x \cap S_y|$,
+  \[
+  \TV\bigl(q_{x,y}^{(\alpha)}, U_M\bigr) = \frac{(1-\alpha)\,r}{M}.
+  \]
+  \item \textbf{Deterministic communication lower bound:} Every deterministic 2-party protocol solving $\Pi_{M,\varepsilon}$ requires communication at least
+  \[
+  D(\Pi_{M,\varepsilon}) \;\ge\; \left\lceil \log_2 \frac{\binom{M}{k}}{C_{\max}(M,\varepsilon)} \right\rceil \;\ge\; \bigl(1 - H_2(2\varepsilon)\bigr) M - \log_2(M+1) \;=\; \Omega_\varepsilon(M),
+  \]
+  where $C_{\max}(M,\varepsilon) = \sum_{j=0}^{\lceil \varepsilon M \rceil - 1} \binom{k}{j}^2$.
+  \item \textbf{Deterministic 1-tape crossing lower bound under free one-sided local solves:} Let $A$ be any deterministic 1-tape machine with finite control $|Q| \ge 2$ that is additionally granted \emph{arbitrary free one-sided local computation} (including arbitrary poly-dimensional attention, exact GE, exact 2-SAT, or arbitrary uncomputable oracles restricted to cells strictly on one side of the current head position). If $A$ decides $\Pi_{M,\varepsilon}$ on inputs $(x, 0^M, y)$ of length $N = 3M$, then on some UNIFORM input $(x, 0^M, \overline{x})$:
+  \[
+  T_A \;\ge\; \frac{M+1}{2\log_2|Q|}\Bigl(\bigl(1 - H_2(2\varepsilon)\bigr)M - \log_2\bigl(4(M+1)\bigr)\Bigr) \;=\; \Omega_\varepsilon\!\left(\frac{N^2}{\log_2|Q|}\right).
+  \]
+  \item \textbf{Public-coin randomized collapse:} With public randomness and \emph{no} oracles, a 1-tape machine with fixed constant-size control decides $\Pi_{M,\varepsilon}$ with one-sided error $< 1/3$ (error $0$ on UNIFORM, error $(1-\varepsilon)^t < 1/3$ on $\varepsilon$-FAR for $t = \lceil \ln(3)/\ln(1/(1-\varepsilon))\rceil = O(1/\varepsilon)$) using $t$ bits of communication and $T_{\mathrm{rand}} = O(N/\varepsilon)$ steps (or a single left-to-right pass of $N$ steps with $2^t = O_\varepsilon(1)$ states).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) Since $|S_x| = |S_y| = k = M/2$ and $|S_x \cap S_y| = r$, the domain $[M]$ partitions into $r$ elements of $S_x \cap S_y$ with $q_{x,y}(i) = \frac{1}{k} = \frac{2}{M}$, $2(k-r)$ elements of $S_x \triangle S_y$ with $q_{x,y}(i) = \frac{1}{2k} = \frac{1}{M}$, and $M - (2k - r) = r$ elements outside $S_x \cup S_y$ with $q_{x,y}(i) = 0$. Therefore $\TV(q_{x,y}, U_M) = \frac{1}{2}(r\cdot\frac{1}{M} + 0 + r\cdot\frac{1}{M}) = \frac{r}{M}$, and $\TV(q_{x,y}^{(\alpha)}, U_M) = (1-\alpha)\TV(q_{x,y}, U_M) = \frac{(1-\alpha)r}{M}$.
+
+(2) Let $\mathcal{D} = \{(S, \overline{S}) : S \in \binom{[M]}{k}\}$ be the UNIFORM diagonal, so $|\mathcal{D}| = \binom{M}{k} \ge \frac{2^M}{M+1}$. Let $R = A \times B$ be any combinatorial rectangle on which a correct deterministic protocol outputs UNIFORM. Then no $(S_x, S_y) \in A \times B$ satisfies $|S_x \cap S_y| \ge \varepsilon M$. Set $C_R = \{S \in \binom{[M]}{k} : (S,\overline{S}) \in R\} = A \cap \overline{B}$. If $C_R \neq \emptyset$, fix $S_0 \in C_R$. For every $T \in C_R$, we have $S_0 \in A$ and $\overline{T} \in B$, so $(S_0, \overline{T}) \in R$ and hence $j := |S_0 \cap \overline{T}| \le \lceil \varepsilon M \rceil - 1$. Since $|S_0| = |T| = k$, $T$ is uniquely specified by choosing the $j$ elements of $S_0 \setminus T \subseteq S_0$ and the $j$ elements of $T \setminus S_0 \subseteq \overline{S_0}$; thus
+\[
+|C_R| \;\le\; \sum_{j=0}^{\lceil \varepsilon M \rceil - 1} \binom{k}{j}^2 \;=\; C_{\max}(M,\varepsilon).
+\]
+Hence any partition into monochromatic rectangles must contain at least $L \ge \binom{M}{k}/C_{\max}(M,\varepsilon)$ UNIFORM rectangles, giving $D(\Pi_{M,\varepsilon}) \ge \lceil \log_2 L \rceil$. Since $\varepsilon \in (0, 1/4)$, we have $p := 2\varepsilon \in (0, 1/2)$ and $\lceil \varepsilon M \rceil - 1 \le \lfloor pk \rfloor$. Using the elementary binomial tail bound $1 = (p + (1-p))^k \ge \sum_{j=0}^{\lfloor pk \rfloor} \binom{k}{j} p^j(1-p)^{k-j} \ge 2^{-H_2(p)k}\sum_{j=0}^{\lfloor pk \rfloor} \binom{k}{j}$ (valid because $\frac{p}{1-p} < 1$), we obtain
+\[
+C_{\max}(M,\varepsilon) \;\le\; \left(\sum_{j=0}^{\lfloor pk \rfloor} \binom{k}{j}\right)^2 \;\le\; 2^{2 H_2(2\varepsilon) k} \;=\; 2^{H_2(2\varepsilon) M}.
+\]
+Substituting $\binom{M}{k} \ge \frac{2^M}{M+1}$ yields $D(\Pi_{M,\varepsilon}) \ge (1 - H_2(2\varepsilon))M - \log_2(M+1)$.
+
+(3) Fix any boundary $i \in \{M, M+1, \dots, 2M\}$ between cell $i$ and cell $i+1$. All bits of $x$ lie to the left of $i$ and all bits of $y$ lie to the right of $i$. Because one-sided local oracle calls never read across boundary $i$, the crossing sequence $\CS_A(x,y;i) \in Q^*$ determines a monochromatic rectangle $R_\sigma = A_\sigma \times B_\sigma$ for every $\sigma \in Q^*$ (Hennie 1965, \textbf{KNOWN THEOREM}). On UNIFORM inputs $(S,\overline{S}) \in \mathcal{D}$, each $\sigma$ covers at most $C_{\max}(M,\varepsilon)$ diagonal pairs. For any integer $L \ge 0$, there are at most $\sum_{t=0}^L |Q|^t \le 2|Q|^L$ crossing sequences of length $\le L$ (as $|Q| \ge 2$), covering at most $2|Q|^L C_{\max}(M,\varepsilon)$ diagonal inputs. Choosing
+\[
+L \;=\; \left\lfloor \frac{\log_2\bigl(\binom{M}{k} / (4 C_{\max}(M,\varepsilon))\bigr)}{\log_2|Q|} \right\rfloor
+\]
+ensures $2|Q|^L C_{\max}(M,\varepsilon) \le \frac{1}{2}\binom{M}{k}$, so at least half of all $(S,\overline{S}) \in \mathcal{D}$ have $|\CS_A(S,0^M,\overline{S};i)| \ge L+1$. Summing over the $M+1$ cuts $i \in \{M,\dots,2M\}$ and averaging over $\mathcal{D}$ gives
+\[
+\E_{(S,\overline{S})\in\mathcal{D}}\bigl[T_A(S,0^M,\overline{S})\bigr]
+\;\ge\; \sum_{i=M}^{2M} \E\bigl[|\CS_A(S,0^M,\overline{S};i)|\bigr]
+\;\ge\; \frac{M+1}{2}(L+1).
+\]
+Using $\log_2\bigl(\binom{M}{k}/(4 C_{\max}(M,\varepsilon))\bigr) \ge (1 - H_2(2\varepsilon))M - \log_2(4(M+1))$ and $M = N/3$, some $(S, 0^M, \overline{S}) \in \mathcal{D}$ realizes the stated $\Omega_\varepsilon(N^2/\log_2|Q|)$ lower bound.
+
+(4) Using public coins, sample $t = \lceil \ln(3)/\ln(1/(1-\varepsilon))\rceil$ independent uniform indices $i_1, \dots, i_t \in [M]$. A 1-tape machine makes $t$ passes (or one pass with $2^t$ states), checking for each $j \in [t]$ whether $x_{i_j} = 1$ and $y_{i_j} = 1$, and outputs $\varepsilon$-FAR iff any $j$ hits $S_x \cap S_y$. On UNIFORM ($r=0$), it outputs UNIFORM with probability $1$. On $\varepsilon$-FAR ($r \ge \varepsilon M$), each sample misses $S_x \cap S_y$ with probability $1 - r/M \le 1 - \varepsilon$, so the error probability is at most $(1-\varepsilon)^t < 1/3$. With fixed constant-size control, $t$ single-bit sweeps take $O(t N) = O(N/\varepsilon)$ steps.
+\end{proof}
+
+\begin{corollary}[PROVED/EXACT: Model-Boundary Clarification and Universal Co-Location Tightness]\label{cor:boundary}
+On $\Pi_{M,\varepsilon}$ (encoded length $N = 3M$, constant $\varepsilon \in (0, 1/4)$), the charged 1-tape complexity depends sharply on the exact model boundary left conflated in \texttt{f8fd4fb047}:
+\begin{enumerate}
+  \item \textbf{Pre-co-location global random access or global attention:} $T = O(1)$ (no $\Omega(N^2)$ lower bound).
+  \item \textbf{Free one-sided local solves + free post-co-location local solves (deterministic):} $T = \Theta_\varepsilon(N^2)$ for fixed $|Q|$ and $b$ (lower bound $\Omega_\varepsilon(N^2/\log_2|Q|)$ by Theorem~\ref{thm:far-unif}(3); upper bound $T \le 2N^2/b + 2N$ by $A^*_b$). Super-quadratic amplification is impossible.
+  \item \textbf{Public-coin randomized 1-tape (no oracles):} $T = O(N/\varepsilon)$ (Theorem~\ref{thm:far-unif}(4)), escaping the deterministic quadratic crossing bottleneck by an $\Omega_\varepsilon(N)$ factor.
+  \item \textbf{Sample-access model (Canonne--Liu TR26-379, KNOWN THEOREM):} HV-SZK uses $O(1)$ samples while malicious-verifier PZK/SZK requires $\Theta(M)$ samples; this $\Theta(M)$ sample bound is orthogonal to deterministic 1-tape crossing (which is already $\Omega_\varepsilon(N^2)$) and does not lift to super-quadratic 1-tape time under free post-co-location local computation.
+\end{enumerate}
+\end{corollary}
+
+\section{Computational Verification (\textbf{COMPUTATIONAL})}
+
+The companion script \texttt{code/verify\_zk\_dist\_transport.py} verifies all exact algebraic identities of Theorem~\ref{thm:graph-mix} and Theorem~\ref{thm:far-unif} in exact rational arithmetic (\texttt{fractions.Fraction}):
+\begin{itemize}
+  \item \textbf{Theorem~\ref{thm:graph-mix}:} Verified exhaustively over all $m!$ permutations for $m=3$ ($6$), $m=4$ ($24$), and $m=5$ ($120$) at $\alpha = 1/5$, matching $\TV(p_{x,y}^{(\alpha)}, U_{m^2}) = (1-\alpha)(1 - \frac{m+d}{m^2})$, $\TV(p_{x,x}^{(\alpha)}, p_{x,y}^{(\alpha)}) = \frac{(1-\alpha)d}{2m}$, $\|p_{x,y}\|_2^2 = \frac{1}{m} - \frac{d}{2m^2}$, and $H(p_{x,y}) = \log_2 m + \frac{d}{m}$ identically.
+  \item \textbf{Theorem~\ref{thm:far-unif}(1):} Verified $\TV(q_{x,y}^{(\alpha)}, U_M) = (1-\alpha)|S_x \cap S_y|/M$ at $\alpha = 1/4$ exhaustively over all $4{,}900$ pairs for $M=8$ and $252$ symmetry-reduced pairs for $M=10$.
+  \item \textbf{Theorem~\ref{thm:far-unif}(2),(4):} Table~\ref{tab:cc-bounds} reports exact finite-$M$ deterministic communication lower bounds $\lceil \log_2(\binom{M}{M/2}/C_{\max}(M,\varepsilon))\rceil$, asymptotic bounds $(1 - H_2(2\varepsilon))M - \log_2(M+1)$, and exact public-coin randomized bit counts $t$ with soundness error $(1-\varepsilon)^t < 1/3$.
+\end{itemize}
+
+\begin{table}[h]
+\centering
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+$\varepsilon$ & $M$ & $\log_2 C_{\max}$ & Exact $D_{\mathrm{lb}}$ (bits) & Asymptotic lb (bits) & Randomized $t$ (err) \\
+\midrule
+$1/8$  &  $16$ &   $6.022$ &   $8$ &  $-1.068$ &  $9$ ($0.300658$) \\
+$1/8$  &  $64$ &  $43.471$ &  $18$ &   $6.056$ &  $9$ ($0.300658$) \\
+$1/8$  & $128$ &  $94.495$ &  $30$ &  $17.145$ &  $9$ ($0.300658$) \\
+$1/8$  & $256$ & $197.393$ &  $55$ &  $40.307$ &  $9$ ($0.300658$) \\
+\midrule
+$1/10$ &  $64$ &  $39.651$ &  $22$ &  $11.774$ & $11$ ($0.313811$) \\
+$1/10$ & $256$ & $175.482$ &  $77$ &  $63.181$ & $11$ ($0.313811$) \\
+\midrule
+$1/16$ &  $64$ &  $24.567$ &  $37$ &  $23.190$ & $18$ ($0.312956$) \\
+$1/16$ & $256$ & $127.063$ & $125$ & $108.842$ & $18$ ($0.312956$) \\
+\bottomrule
+\end{tabular}
+\caption{Verified exact vs.\ asymptotic deterministic communication lower bounds for $\Pi_{M,\varepsilon}$ compared with the constant-bit public-coin randomized protocol (\textbf{COMPUTATIONAL}).}
+\label{tab:cc-bounds}
+\end{table}
+
+\section{Limits and Open Status}
+\begin{itemize}
+  \item Theorem~\ref{thm:far-unif}(2)--(3) applies to $\varepsilon \in (0, 1/4)$, where $2\varepsilon < 1/2$ and $1 - H_2(2\varepsilon) > 0$. For $\varepsilon \ge 1/4$, the simple Hamming-ball cap around $S_0$ becomes trivial because random balanced subsets already have expected intersection $M/4$.
+  \item All lower bounds proved here are in the 1-tape crossing model (quadratic in $N$). No superpolynomial lower bound is proved or claimed, and \textbf{P vs NP remains OPEN}.
+\end{itemize}
+
+\end{document}
