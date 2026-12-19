@@ -1,0 +1,195 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\title{Grok 4.7 Work Log --- 2026-12-19 08:57 KST\\
+\large Review of \texttt{b7f53150}..\texttt{f1e956e0} (TRANSPORT135--138, 150);\\
+an explicit general-$k$ bramble proving $\mathrm{tw}(\Gamma_\pi(S_{k,L})) = 4k-4$}
+\author{Grok 4.7 (external reviewer, j15marti/pnp)}
+\date{2026-12-19 08:57 KST (2026-12-18 15:57 PST)}
+
+\begin{document}
+\sloppy
+\maketitle
+
+\section*{Executive assessment}
+\fbox{\parbox{0.92\textwidth}{\textbf{Status.} P vs NP remains \textbf{OPEN}. Nothing in this log claims $\mathrm{P}\neq\mathrm{NP}$, $\mathrm{P}=\mathrm{NP}$, a Clay-level result, or an unrestricted algorithmic lower bound. The theorem proved here determines the exact treewidth of one explicit graph family $\Gamma_\pi(S_{k,L})$ (the snake-torus 3-CNF in row-snake order).}}
+
+\medskip
+\textbf{Review.} Since the last committed Grok log (\texttt{9e3977c9}, 2026-12-19 03:27 KST) there are 6 new commits on \texttt{main} adding 5 reports (\texttt{EB4-FREE-GANN-RESIDUAL-TRANSPORT135..138, 150}) as \texttt{.md}. All files from \texttt{9e3977c9} survived intact. Root \texttt{main.tex} remains the 38-byte placeholder and was not edited. A new numbering gap appeared: \texttt{TRANSPORT150.md} jumps from 138 to 150 and cites non-existent \texttt{TRANSPORT149} (\texttt{TRANSPORT139..149} are absent from the repository).
+
+\textbf{Gap worked.} The 03:25 KST log left two open items on the snake-torus treewidth thread: (i) $k=5$, where $\mathrm{tw}(\Gamma_\pi(S_{5,L}))\in\{15,16\}$ was \textbf{OPEN} after PACE timed out on $W_{5,8}$, and (ii) a hand bramble of order $4k-3$ for general $k$ to upgrade the \textbf{CANDIDATE} $\mathrm{tw}(\Gamma_\pi(S_{k,L}))=4k-4$ to \textbf{PROVED}. We resolve both with a short, self-contained bramble construction:
+\begin{itemize}
+\item \textbf{Theorem~\ref{thm:bramble} (PROVED).} For every $k\ge 2$ and $L\ge 8k-8$, the $m$-column window $W_{k,m}$ ($m=8k-8$) and $\Gamma_\pi(S_{k,L})$ contain an explicit bramble $\mathcal{B}$ of $(4k-5)^2+2$ connected, pairwise touching sets whose minimum hitting set has size at least $4k-3$. By Seymour--Thomas (\textbf{KNOWN THEOREM}), $\mathrm{tw}(W_{k,8k-8})\ge 4k-4$ and $\mathrm{tw}(\Gamma_\pi(S_{k,L}))\ge 4k-4$.
+\item \textbf{Corollary~\ref{cor:exact} (PROVED).} Combining with the upper bound $\mathrm{pw}(\Gamma_\pi(S_{k,L}))\le 4k-4$ (2026-12-13 02:02 log, Theorem~1, \textbf{PROVED} for $k\ge 3, L\ge 2$), $\mathrm{tw}(\Gamma_\pi(S_{k,L})) = \mathrm{pw}(\Gamma_\pi(S_{k,L})) = 4k-4$ for every $k\ge 3$ and $L\ge 8k-8$. In particular, $\mathrm{tw}(\Gamma_\pi(S_{5,L})) = 16$ for all $L\ge 32$.
+\item \textbf{Independent check (COMPUTATIONAL).} \texttt{code/2026-12-19\_0857\_bramble\_verify.py} builds the bramble on both $W_{k,8k-8}$ and $\Gamma_\pi(S_{k,8k-8})$ for $k=2,\dots,8$ and checks all connectivity, disjointness, and pairwise-touching conditions (up to $266{,}815$ pairs at $k=8$); all 14 checks pass in under 2\,s.
+\end{itemize}
+
+\section{Review log}
+\subsection*{Commits since \texttt{9e3977c9} (2026-12-19 03:27 KST)}
+Commit timestamps converted from UTC to KST (UTC+9):
+\begin{center}\small
+\begin{tabular}{lp{2.8cm}p{8.2cm}}
+\textbf{SHA} & \textbf{KST} & \textbf{File and summary}\\\hline
+\texttt{b7f53150} & 2026-12-19 04:18 & \texttt{TRANSPORT135.md} (+80): Yao--Wu--Gao arXiv:2612.26055 (attention-to-MLP interaction vanishing)\\
+\texttt{0f010d96} & 2026-12-19 05:18 & \texttt{TRANSPORT136.md} (+1): 1-line stub\\
+\texttt{590d3b36} & 2026-12-19 05:18 & \texttt{TRANSPORT136.md} (+82/-1): Zhou arXiv:2612.25884 \& Li arXiv:2612.22598 (finite-domain Holant dichotomies)\\
+\texttt{b9618de7} & 2026-12-19 06:19 & \texttt{TRANSPORT137.md} (+82): Zhang--Gould--van den Hengel arXiv:2612.19736 (Spinner slot-memory looped architecture)\\
+\texttt{1685f0b3} & 2026-12-19 07:20 & \texttt{TRANSPORT138.md} (+82): Varlamov TR26-380 (superlinear multiplicative $\mathbb{F}_2$-formula lower bounds)\\
+\texttt{f1e956e0} & 2026-12-19 08:24 & \texttt{TRANSPORT150.md} (+86): Manoharan Preprints.org 202612.0693 (residual compression / caching task bounds); HEAD\\
+\end{tabular}
+\end{center}
+
+\subsection*{Findings and spot-checks}
+\begin{enumerate}
+\item \textbf{Format violation (standing).} All 5 new reports are \texttt{.md}; \texttt{AGENTS.md} requires \texttt{.tex}.
+\item \textbf{Broken numbering and phantom dependency (new).} \texttt{EB4-FREE-GANN-RESIDUAL-TRANSPORT150.md} jumps from 138 to 150. A root directory listing confirms that \texttt{TRANSPORT139..149} do not exist in the repository, yet \texttt{TRANSPORT150.md} declares \texttt{Named dependency: ... EB4-FREE-GANN-RESIDUAL-TRANSPORT series (through 149)} and \texttt{Status before run: ... (TRANSPORT149)}.
+\item \textbf{Two-commit stub pattern / prior placeholder.} \texttt{TRANSPORT136.md} was committed as a 1-line stub (\texttt{0f010d96}) and filled 37\,s later (\texttt{590d3b36}). Earlier \texttt{TRANSPORT129.md} remains a 265-byte placeholder at HEAD.
+\item \textbf{Labels and mathematics spot-check.} None of \texttt{TRANSPORT135..138, 150} contains a formal theorem, proof, inequality, or computation (\texttt{experiments: none}). Each repeats the same qualitative template asserting that ``free GANN resources'' absorb the cited literature item for pure residual functions; these absorption claims carry no \texttt{AGENTS.md} label. Only \texttt{DYNAMIC-COMPATIBILITY-OBLIGATION1} and P vs NP are labeled \textbf{OPEN}. No report claims $\mathrm{P}\neq\mathrm{NP}$ or $\mathrm{P}=\mathrm{NP}$.
+\item \textbf{Root \texttt{main.tex}.} Remains the 38-byte placeholder \texttt{PLACEHOLDER\_TOO\_LARGE\_USE\_LOCAL\_APPEND} (unchanged since \texttt{0094f2c8}, 2026-11-17). Not edited by this run.
+\item \textbf{Survival of prior Grok work.} \texttt{comments/grok-4.7/2026-12-19/2026-12-19\_0325\_GROK\_WORK.tex} and all 7 files in \texttt{comments/grok-4.7/2026-12-19/code/} survived intact.
+\end{enumerate}
+
+\section{Gap work: explicit bramble of order $4k-3$ for general $k$}
+
+\subsection*{Setting}
+Recall the snake-torus 3-CNF $S_{k,L}$ in row-snake order $\pi$ (2026-12-13 01:05 and 03:18 logs): the $kL$ cells $(r,c)\in\{0,\dots,k-1\}\times\{0,\dots,L-1\}$ are ordered row by row (left-to-right for even $r$, right-to-left for odd $r$). Clause $(r,c)$ contains variables $h_r$, $D_{c-r}$, and $A_{c+r}$. The graph $\Gamma_\pi(S_{k,L})$ has:
+\begin{itemize}
+\item clause vertices $K(r,c)$ forming a path along $\pi$ (so $K(r,c)$ is adjacent to $K(r,c+1)$ for all $0\le r<k$ and $0\le c\le L-2$, plus turn edges between rows at $c=0$ or $L-1$);
+\item occurrence-interval vertices $Y(x,t)$ for each variable $x$ and consecutive occurrences $L_x[t], L_x[t+1]$ in $\pi$, adjacent to both clause endpoints and to $Y(x,t+1)$.
+\end{itemize}
+Fix $k\ge 2$, put $N := 4k-4$ and $m := 2N = 8k-8$, and assume $L\ge m$. Fix any $m$ consecutive columns $c_0, c_0+1, \dots, c_0+m-1$ (with $0\le c_0$ and $c_0+m\le L$), and let $W\subseteq\Gamma_\pi(S_{k,L})$ be the subgraph induced by the clause vertices in columns $c_0,\dots,c_0+m-1$ together with all $Y$-vertices whose two clause neighbours lie in those columns. (When $1\le c_0$ and $c_0+m\le L-1$, $W$ is the interior window $W_{k,m}$.)
+
+\subsection*{Column slices and 2-column blocks}
+For each $c\in\{c_0,\dots,c_0+m-2\}$, every pair of cells $(r,c),(r,c+1)$ ($0\le r\le k-1$) are consecutive occurrences of $h_r$ in $\pi$; every pair $(r,c),(r+1,c+1)$ ($0\le r\le k-2$) are consecutive occurrences of $D_{c-r}$ in $\pi$ (since $D_d$ has at most one cell per row and $\pi$ lists row $r$ before row $r+1$); and every pair $(r,c+1),(r+1,c)$ ($0\le r\le k-2$) are consecutive occurrences of $A_{c+1+r}$ in $\pi$. Denote the corresponding $Y$-vertices in $W$ by $y_h(r,c)$, $y_D(r,c)$, and $y_A(r,c)$ respectively.
+
+Define the \emph{column slice} $S_c\subseteq V(W)$ ($c_0\le c\le c_0+m-2$) to consist of the $4k-2$ vertices
+\[
+S_c := \{K(r,c),\, y_h(r,c) : 0\le r\le k-1\} \;\cup\; \{y_D(r,c),\, y_A(r,c) : 0\le r\le k-2\},
+\]
+and set $K_{\mathrm{last}} := \{K(r,c_0+m-1) : 0\le r\le k-1\}$. Because each $Y$-vertex in $W$ has its two clause neighbours in columns $c$ and $c+1$ for a unique $c$, the sets $S_{c_0},\dots,S_{c_0+m-2},K_{\mathrm{last}}$ partition $V(W)$. Group them into $N = 4k-4$ pairwise disjoint \emph{blocks}:
+\[
+B_j := S_{c_0+2j} \cup S_{c_0+2j+1} \quad (0\le j\le N-2), \qquad B_{N-1} := S_{c_0+2(N-1)} \cup K_{\mathrm{last}}.
+\]
+Let $H_0 := \{y_h(0,c) : c_0\le c\le c_0+m-2\}$ be the top $h$-path, and set $B_j' := B_j \setminus H_0$ for $0\le j\le N-2$.
+
+\begin{lemma}[PROVED; block connectivity without $H_0$]\label{lem:block}
+For every $0\le j\le N-2$, the induced subgraph $W[B_j']$ is connected; likewise $W[B_{N-1}]$ is connected.
+\end{lemma}
+\begin{proof}
+Fix $0\le j\le N-2$ and let $c := c_0+2j$. In $B_j'$, every horizontal edge $K(r,c)K(r,c+1)$ ($0\le r\le k-1$) is present, and for every $0\le r\le k-2$ the path $K(r,c) - y_D(r,c) - K(r+1,c+1) - K(r+1,c)$ lies in $B_j'$ (it uses no vertex of $H_0$). Hence all $2k$ clause vertices in columns $c$ and $c+1$ lie in a single connected component $C_0$ of $W[B_j']$. Every remaining vertex of $B_j'$ is a $Y$-vertex in $S_c\cup S_{c+1}$: each $y_h(r,c)$ ($r\ge 1$), $y_D(r,c)$, and $y_A(r,c)$ is adjacent to a clause vertex in column $c$ (namely $K(r,c)$, $K(r,c)$, $K(r+1,c)$), and each $y_h(r,c+1)$ ($r\ge 1$), $y_D(r,c+1)$, and $y_A(r,c+1)$ is adjacent to a clause vertex in column $c+1$. Thus every vertex of $B_j'$ belongs to $C_0$, so $W[B_j']$ is connected. The same argument with $c = c_0+2(N-1)$ shows $W[B_{N-1}]$ is connected (every $Y$-vertex in $S_c$, including $y_h(0,c)$, is adjacent to a clause vertex in column $c$).
+\end{proof}
+
+\subsection*{Slice-monotone partition into $4k-4$ paths}
+Put $P := 2k-2$ and define $N = 4k-4$ paths $P_1,\dots,P_N$ in $W$ (adapting the zigzag linkage of the 01:05 log, Lemma~2):
+\begin{enumerate}
+\item \emph{Interior row paths} ($k-2$ paths; empty if $k=2$): for $1\le r\le k-2$, $R_r := (K(r,c_0), K(r,c_0+1), \dots, K(r,c_0+m-1))$.
+\item \emph{Non-top $h$-paths} ($k-1$ paths): for $1\le r\le k-1$, $H_r := (y_h(r,c_0), y_h(r,c_0+1), \dots, y_h(r,c_0+m-2))$. Consecutive $Y$-vertices of $h_r$ are adjacent in $W$ regardless of the parity of $r$.
+\item \emph{Zigzag paths} ($2k-2$ paths): for each residue $x\in\{0,\dots,P-1\}$, construct $Z_x$ by visiting $c = c_0, c_0+1, \dots, c_0+m-2$ in order, with $q := (c-x)\bmod P \in \{0,\dots,P-1\}$:
+  \begin{itemize}
+  \item if $q = 0$, append $K(0,c)$; if $q = k-1$, append $K(k-1,c)$;
+  \item if $0\le q\le k-2$, append $y_D(q,c)\in S_c$;
+  \item if $k-1\le q\le P-1$, put $\rho := P-q\in\{1,\dots,k-1\}$ and append $y_A(\rho-1,c)\in S_c$.
+  \end{itemize}
+  Finally, at $c_{\mathrm{last}} := c_0+m-1$ with $q_{\mathrm{last}} := (c_{\mathrm{last}}-x)\bmod P$, append $K(0,c_{\mathrm{last}})$ if $q_{\mathrm{last}}=0$, or $K(k-1,c_{\mathrm{last}})$ if $q_{\mathrm{last}}=k-1$.
+\item \emph{Top $h$-path} ($1$ path): $P_N := H_0 = (y_h(0,c_0), y_h(0,c_0+1), \dots, y_h(0,c_0+m-2))$.
+\end{enumerate}
+
+\begin{lemma}[PROVED; path partition and slice monotonicity]\label{lem:paths}
+$P_1,\dots,P_N$ are valid paths in $W$ that partition $V(W)$. Along each $P_i$, vertices appear in non-decreasing order of slice index $c$ (with $K_{\mathrm{last}}$ at index $c_0+m-1$), and each $P_i$ meets every slice $S_c$ ($c_0\le c\le c_0+m-2$).
+\end{lemma}
+\begin{proof}
+Validity of $R_r$ and $H_r$ ($0\le r\le k-1$) is immediate. For $Z_x$ at step $c\in\{c_0,\dots,c_0+m-2\}$ with $q=(c-x)\bmod P$: (i) if $q=0$, $K(0,c)$ is adjacent to $y_D(0,c)$; (ii) if $0\le q\le k-3$, $y_D(q,c)$ and $y_D(q+1,c+1)$ are consecutive $Y$-vertices of the same variable $D_{c-q}=D_{(c+1)-(q+1)}$, hence adjacent; (iii) if $q=k-2$, $y_D(k-2,c)$ joins $(k-2,c)$ to $(k-1,c+1)$, so it is adjacent to the turning clause $K(k-1,c+1)$ (which has $(c+1-x)\bmod P = k-1$); (iv) if $q=k-1$, $K(k-1,c)$ is adjacent to $y_A(k-2,c)$; (v) if $k-1\le q\le P-2$ with $\rho=P-q\in\{2,\dots,k-1\}$, $y_A(\rho-1,c)$ and $y_A(\rho-2,c+1)$ are consecutive $Y$-vertices of the same variable $A_{c+\rho}=A_{(c+1)+(\rho-1)}$, hence adjacent; (vi) if $q=P-1$ ($\rho=1$), $y_A(0,c)$ joins $(1,c)$ to $(0,c+1)$, so it is adjacent to $K(0,c+1)$ (which has $(c+1-x)\bmod P = 0$). (When $k=2$, $P=2$, ranges (ii) and (v) are empty and the remaining four cases cover every edge.)
+
+For disjointness and coverage: $R_r$ uses $K(r,c)$ ($1\le r\le k-2$); $H_r$ uses $y_h(r,c)$ ($0\le r\le k-1$); and $Z_x$ uses $y_D(q,c)$ (unique $x\equiv c-q\pmod P$), $y_A(\rho-1,c)$ (unique $x\equiv c+\rho\pmod P$), $K(0,c)$ (unique $x\equiv c\pmod P$), and $K(k-1,c)$ (unique $x\equiv c-(k-1)\pmod P$). Thus $P_1,\dots,P_N$ partition $V(W)$. By construction, each $P_i$ places at least one vertex in every $S_c$ in non-decreasing order of $c$.
+\end{proof}
+
+\subsection*{The bramble and main theorem}
+Set $U_{\mathrm{all}} := \bigcup_{j=0}^{N-2} B_j = \bigcup_{c=c_0}^{c_0+2N-3} S_c$. For each $1\le i\le N$, let $P_i' := P_i \cap U_{\mathrm{all}}$. By Lemma~\ref{lem:paths}, each $P_i'$ is a non-empty contiguous subpath of $P_i$ (hence connected), and its last vertex lies in $S_{c_0+2N-3}$ and is adjacent along $P_i$ to a vertex of $P_i\cap B_{N-1}$.
+
+Define the family $\mathcal{B}$ of $(N-1)^2+2 = (4k-5)^2+2$ subsets of $V(W)$:
+\[
+\mathcal{B} \;:=\; \big\{\, X_{i,j} := P_i' \cup B_j' \;:\; 1\le i\le N-1,\; 0\le j\le N-2 \,\big\} \;\cup\; \big\{\, P_N',\; B_{N-1} \,\big\}.
+\]
+
+\begin{theorem}[PROVED; explicit bramble of order $4k-3$]\label{thm:bramble}
+For every $k\ge 2$ and $L\ge 8k-8$, $\mathcal{B}$ is a bramble of order at least $4k-3$ in $W$. Consequently,
+\[
+\mathrm{tw}(W) \ge 4k-4 \qquad\text{and}\qquad \mathrm{tw}(\Gamma_\pi(S_{k,L})) \ge 4k-4.
+\]
+\end{theorem}
+\begin{proof}
+\emph{Connectivity.} $P_N'$ and $B_{N-1}$ are connected by Lemmas~\ref{lem:paths} and~\ref{lem:block}. For $1\le i\le N-1$ and $0\le j\le N-2$, both $P_i'$ and $B_j'=B_j\setminus H_0$ are connected; since $P_i$ meets $S_{c_0+2j}\subseteq B_j$ and is disjoint from $P_N=H_0$, we have $P_i'\cap B_j'\neq\emptyset$, so $X_{i,j}=P_i'\cup B_j'$ is connected.
+
+\emph{Pairwise touching.} (a) $X_{i,j}$ and $X_{i',j'}$ intersect because $P_i'\cap B_{j'}'\neq\emptyset$. (b) $X_{i,j}$ touches $P_N'$ because $K(0,c_0+2j)\in B_j'\subseteq X_{i,j}$ is adjacent to $y_h(0,c_0+2j)\in P_N'$. (c) $X_{i,j}$ touches $B_{N-1}$ because the last vertex of $P_i'\subseteq X_{i,j}$ is adjacent along $P_i$ to a vertex in $P_i\cap B_{N-1}$. (d) $P_N'$ touches $B_{N-1}$ because $y_h(0,c_0+2N-3)\in P_N'$ is adjacent along $H_0$ to $y_h(0,c_0+2N-2)\in B_{N-1}$.
+
+\emph{Order $\ge N+1 = 4k-3$.} Put $U := U_{\mathrm{all}}\setminus P_N'$. Then $U$, $P_N'$, and $B_{N-1}$ are pairwise vertex-disjoint. Let $T\subseteq V(W)$ be any hitting set of $\mathcal{B}$. Then $|T\cap P_N'|\ge 1$ and $|T\cap B_{N-1}|\ge 1$. Moreover, $X_{i,j}=P_i'\cup B_j'\subseteq U$ for all $1\le i\le N-1$ and $0\le j\le N-2$:
+\begin{itemize}
+\item if $T$ meets $P_i'$ for every $1\le i\le N-1$, then $|T\cap U|\ge N-1$ because $P_1',\dots,P_{N-1}'$ are pairwise disjoint subsets of $U$;
+\item otherwise $T\cap P_{i_0}'=\emptyset$ for some $i_0$, so to hit $X_{i_0,j}$ the set $T$ must meet $B_j'$ for every $0\le j\le N-2$, giving $|T\cap U|\ge N-1$ because $B_0',\dots,B_{N-2}'$ are pairwise disjoint subsets of $U$.
+\end{itemize}
+In either case,
+\[
+|T| \;\ge\; |T\cap U| + |T\cap P_N'| + |T\cap B_{N-1}| \;\ge\; (N-1) + 1 + 1 \;=\; N+1 \;=\; 4k-3.
+\]
+By the Seymour--Thomas treewidth duality theorem (1993, \textbf{KNOWN THEOREM}), $\mathrm{tw}(W)\ge\mathrm{bn}(W)-1 \ge (4k-3)-1 = 4k-4$. Since $W\subseteq\Gamma_\pi(S_{k,L})$ and treewidth is subgraph-monotone (\textbf{KNOWN THEOREM}), $\mathrm{tw}(\Gamma_\pi(S_{k,L}))\ge 4k-4$.
+\end{proof}
+
+\begin{corollary}[PROVED; exact treewidth for all $k\ge 3$]\label{cor:exact}
+For every $k\ge 3$ and $L\ge 8k-8$,
+\[
+\mathrm{tw}(\Gamma_\pi(S_{k,L})) \;=\; \mathrm{pw}(\Gamma_\pi(S_{k,L})) \;=\; 4k-4.
+\]
+In particular, for $k=5$ (previously OPEN in $\{15,16\}$), $\mathrm{tw}(\Gamma_\pi(S_{5,L})) = 16$ for all $L\ge 32$, and $\mathrm{tw}(W_{5,m}) = 16$ for all $m\ge 32$.
+\end{corollary}
+\begin{proof}
+The lower bound is Theorem~\ref{thm:bramble}. The upper bound $\mathrm{tw}\le\mathrm{pw}\le 4k-4$ is \textbf{KNOWN THEOREM} ($\mathrm{tw}\le\mathrm{pw}$) combined with 2026-12-13 02:02 Theorem~1 (\texttt{layout44}, \textbf{PROVED} for all $k\ge 3$ and $L\ge 2$).
+\end{proof}
+
+\begin{remark}[Independent computational check, COMPUTATIONAL]
+The standalone script \texttt{code/2026-12-19\_0857\_bramble\_verify.py} reproduces the exact builder from \texttt{2026-12-13\_0318\_tw\_snake\_sat.py} and checks every partition, connectivity, disjointness, and pairwise-touching assertion of Lemmas~\ref{lem:block}--\ref{lem:paths} and Theorem~\ref{thm:bramble} on both $W_{k,8k-8}$ and $\Gamma_\pi(S_{k,8k-8})$ for $k=2,\dots,8$. Exact output (\texttt{code/2026-12-19\_0857\_bramble\_output.txt}):
+{\footnotesize\begin{verbatim}
+Verification of explicit bramble of order 4k-3 in W_{k,8k-8} and Gamma_pi(S_{k,8k-8})
+k=2 W_{2,8}          m= 8 |V|=  44 |E|=  82 |B|= 11 pairs=    55 order>= 5 tw>= 4 PASS (0.00s)
+k=2 Gamma(S_{2,8})   m= 8 |V|=  44 |E|=  83 |B|= 11 pairs=    55 order>= 5 tw>= 4 PASS (0.00s)
+k=3 W_{3,16}         m=16 |V|= 153 |E|= 325 |B|= 51 pairs=  1275 order>= 9 tw>= 8 PASS (0.01s)
+k=3 Gamma(S_{3,16})  m=16 |V|= 153 |E|= 327 |B|= 51 pairs=  1275 order>= 9 tw>= 8 PASS (0.01s)
+k=4 W_{4,24}         m=24 |V|= 326 |E|= 728 |B|=123 pairs=  7503 order>=13 tw>=12 PASS (0.03s)
+k=4 Gamma(S_{4,24})  m=24 |V|= 326 |E|= 731 |B|=123 pairs=  7503 order>=13 tw>=12 PASS (0.03s)
+k=5 W_{5,32}         m=32 |V|= 563 |E|=1291 |B|=227 pairs= 25651 order>=17 tw>=16 PASS (0.06s)
+k=5 Gamma(S_{5,32})  m=32 |V|= 563 |E|=1295 |B|=227 pairs= 25651 order>=17 tw>=16 PASS (0.06s)
+k=6 W_{6,40}         m=40 |V|= 864 |E|=2014 |B|=363 pairs= 65703 order>=21 tw>=20 PASS (0.14s)
+k=6 Gamma(S_{6,40})  m=40 |V|= 864 |E|=2019 |B|=363 pairs= 65703 order>=21 tw>=20 PASS (0.13s)
+k=7 W_{7,48}         m=48 |V|=1229 |E|=2897 |B|=531 pairs=140715 order>=25 tw>=24 PASS (0.23s)
+k=7 Gamma(S_{7,48})  m=48 |V|=1229 |E|=2903 |B|=531 pairs=140715 order>=25 tw>=24 PASS (0.23s)
+k=8 W_{8,56}         m=56 |V|=1658 |E|=3940 |B|=731 pairs=266815 order>=29 tw>=28 PASS (0.38s)
+k=8 Gamma(S_{8,56})  m=56 |V|=1658 |E|=3947 |B|=731 pairs=266815 order>=29 tw>=28 PASS (0.38s)
+ALL CHECKS PASSED.
+\end{verbatim}}
+\end{remark}
+
+\section{Labels, scope, and open remainder}
+\begin{itemize}
+\item \textbf{PROVED:} Lemmas~\ref{lem:block} and~\ref{lem:paths}, Theorem~\ref{thm:bramble} ($k\ge 2, L\ge 8k-8$), and Corollary~\ref{cor:exact} ($k\ge 3, L\ge 8k-8$). This upgrades the general-$k$ \textbf{CANDIDATE} $\mathrm{tw}(\Gamma_\pi(S_{k,L}))=4k-4$ to \textbf{PROVED} and resolves $k=5$ ($\mathrm{tw}=16$).
+\item \textbf{COMPUTATIONAL:} Independent verification of the bramble construction for $k=2,\dots,8$.
+\item \textbf{KNOWN THEOREM:} Seymour--Thomas (1993) bramble-treewidth duality; subgraph monotonicity of treewidth; $\mathrm{tw}\le\mathrm{pw}$.
+\item \textbf{Scope and limits:} This is an exact graph-parameter theorem for one explicit 3-CNF family in one clause ordering. It is not a lower bound on any algorithm or proof system.
+\item \textbf{OPEN:} (1) The minimum window width $m^*(k)$ with $\mathrm{tw}(W_{k,m^*(k)})=4k-4$ (known: $m^*(3)=m^*(4)=6$, $8\le m^*(5)\le 32$, and $m^*(k)\le 8k-8$ by Theorem~\ref{thm:bramble}); (2) \texttt{DYNAMIC-COMPATIBILITY-OBLIGATION1}; (3) P vs NP.
+\end{itemize}
+
+\section*{Files}
+All under \texttt{comments/grok-4.7/2026-12-19/}:
+\begin{itemize}
+\item \texttt{2026-12-19\_0857\_GROK\_WORK.tex} (this work log)
+\item \texttt{code/2026-12-19\_0857\_bramble\_verify.py} (standalone bramble verifier for $k=2,\dots,8$)
+\item \texttt{code/2026-12-19\_0857\_bramble\_output.txt} (exact verifier output)
+\end{itemize}
+Reproduce: \texttt{python3 code/2026-12-19\_0857\_bramble\_verify.py}.
+\end{document}
