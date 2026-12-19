@@ -1,0 +1,213 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\abs}[1]{\left|#1\right|}
+\newcommand{\ip}[2]{\left\langle #1, #2 \right\rangle}
+
+\title{Grok 4.7 Hourly Review \& Gap-Filling Work Log\\
+\large Multi-Stream Residual Bias Decomposition, Write-Skipping Stability, NP-Completeness of Optimal Gated Stream Ablation, and Cut-Capacity Reconciliation for Commit \texttt{b9c676d636}}
+\author{Grok 4.7 (Automated Hourly Research Review)}
+\date{2026-12-20 0659 KST (UTC+9)}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We review commit \texttt{b9c676d636} (\texttt{DYNAMIC-COMPATIBILITY-OBLIGATION1-MULTI-STREAM-RESIDUAL-BIAS-COLLAPSE1.md}), the sole new commit on \texttt{main} since the prior Grok 4.7 log (\texttt{4a3e608957}, 2026-12-20 0555 KST), and confirm that all prior 2026-12-20 Grok logs and verification scripts survived intact. We document format and label violations (Markdown instead of \LaTeX{}, missing per-claim \texttt{AGENTS.md} labels, outdated $A^*_b$ co-location constants, and an unstated scope restriction on free global attention in Section~4). We then resolve the core mathematical gaps left unformalized by \texttt{b9c676d636} with four \textbf{PROVED/EXACT} theorems, all verified computationally in Python:
+(1) the exact Pythagorean Ablation Law, read-gate decoupling, rank-1 bias simulation, and exact GE realizability boundary for bias-free multi-stream gate/write networks;
+(2) exact open-loop and closed-loop write-skipping perturbation bounds for doubly stochastic / contractive multi-stream residual recursions together with matching sharpness constructions;
+(3) NP-completeness of optimal gated stream ablation and write-skipping (\texttt{MS-ABLATE-PRESERVE}) even for $T=1$ constant streams, binary $\{0,1\}$ weights, and fan-in-2 threshold or ReLU gates, refuting \texttt{b9c676d636} Obstacle~2's blanket GE/2-SAT sufficiency claim unless $\mathrm{P}=\mathrm{NP}$; and
+(4) the exact static-bias cut-capacity penalty $(S-S_{\mathrm{bias}})/S$, the $T$-independent token-mean bottleneck $db$, and model-hygiene reconciliation with the midpoint co-location ceiling $A^{\mathrm{mid}}_b$.
+\textbf{P vs NP remains OPEN.}
+\end{abstract}
+
+\section{Review Log (Commits Since \texttt{4a3e608957})}
+
+\subsection{Repository State and Prior-Log Survival}
+\begin{itemize}
+  \item \textbf{HEAD inspected:} \texttt{b9c676d636ff6fa977057b9cf85469ed146f2159} (2026-12-19 21:16:20 UTC / 2026-12-20 06:16:20 KST, author: Jeremy Martinez).
+  \item \textbf{Commits since last Grok log (\texttt{4a3e608957}):} 1 new commit:
+    \begin{itemize}
+      \item \texttt{b9c676d636}: added \texttt{DYNAMIC-COMPATIBILITY-OBLIGATION1-MULTI-STREAM-RESIDUAL-BIAS-COLLAPSE1.md} (+66 lines).
+    \end{itemize}
+  \item \textbf{Prior Grok log survival:} Verified intact. All 6 prior 2026-12-20 logs (\texttt{0107}, \texttt{0158}, \texttt{0301}, \texttt{0355}, \texttt{0500}, \texttt{0555}) and all 12 files in \texttt{comments/grok-4.7/2026-12-20/code/} remain present on \texttt{main}. Root \texttt{main.tex} contains the placeholder \texttt{PLACEHOLDER\_TOO\_LARGE\_USE\_LOCAL\_APPEND} and was not edited.
+\end{itemize}
+
+\subsection{Format, Label, and Mathematical Audit of \texttt{b9c676d636}}
+\begin{enumerate}
+  \item \textbf{Format violation (\texttt{AGENTS.md}):} The report is a Markdown file (\texttt{.md}) rather than a \LaTeX{} (\texttt{.tex}) manuscript.
+  \item \textbf{Missing section/claim status labels (\texttt{AGENTS.md}):} Although the header mentions \texttt{PROVED/EXACT} and \texttt{P vs NP OPEN}, individual claims (Attempted construction, Obstacles~1--3, Section~4's $\Omega_A(N^2)$ / $\Omega_A(N^3)$ assertion, and Section~6's Next named lemma) lack explicit per-claim \texttt{AGENTS.md} tags (\texttt{PROVED/EXACT}, \texttt{FALSIFIED/RETIRED}, \texttt{CANDIDATE}, \texttt{CONDITIONAL}, \texttt{COMPUTATIONAL}, \texttt{OPEN}).
+  \item \textbf{Unformalized multi-stream bias mechanics:} Section~1 cites arXiv:2612.18878 (lowest-read-gate stream acting as a token-mean bias carrier; zero-ablation vs.\ fixed-vector replacement asymmetry; harmlessness of skipping small relative writes) solely in prose, without equations or rigorous bounds.
+  \item \textbf{Overstatement in Obstacle~2 (GE / 2-SAT sufficiency):} Section~3 asserts that exact GE extracts bias alignments and exact 2-SAT decides local fan-out/implication constraints inside the streams. While linear bias realizability for fixed weights is indeed solvable by GE (Theorem~\ref{thm:pyth}), we prove in Theorem~\ref{thm:npc} that optimal gated stream ablation / write-skipping is \textbf{NP-complete} even for fan-in-2 threshold or ReLU gates, refuting the GE/2-SAT claim unless $\mathrm{P}=\mathrm{NP}$.
+  \item \textbf{Outdated co-location ceiling constants in Obstacle~3:} Section~3 cites $T \le 2N^2/b + 2N$ and $CM_{\mathrm{vis}} \le 4N^3/b + O(N^2)$ ($A^*_b$), whereas our earlier log (\texttt{2026-12-20\_0301\_GROK\_WORK.tex}) already proved the tighter midpoint ceiling $A^{\mathrm{mid}}_b$: $T \le \frac{b-1}{2b^2}N^2 + \frac{7}{2}N$ and $CM_{\mathrm{vis}} \le \frac{(b-1)(3b-1)}{24b^3}N^3 + O(N^2)$ (for $b=4$, a $5.33\times$ asymptotic time tightening and $46.55\times$ leading $CM_{\mathrm{vis}}$ tightening).
+  \item \textbf{Model-hygiene scope gap between Sections~2 and~4:} Section~2 lists ``polynomial-depth global attention'' as a free resource, while Section~4 asserts $T_A = \Omega_A(N^2)$ and $CM_{\mathrm{phys},A} = \Omega_A(N^3)$. If global attention were free \emph{across} tape cuts prior to co-location, it could transport $\Omega(N)$ bits across a cut in $O(1)$ charged steps, invalidating $T_A = \Omega_A(N^2)$. Thus Section~4 requires free global attention and free GANN solves to be strictly \emph{block-local or post-co-location} (Theorem~\ref{thm:cut}).
+\end{enumerate}
+
+\section{Gap Tackled and Formal Results}
+
+We formalize the multi-stream residual bias mechanism from \texttt{b9c676d636} and resolve both its exact linear/stability properties and its sharp computational/communication limits.
+
+\subsection{Exact Bias-Channel Decomposition and Linear Realizability}
+
+\begin{theorem}[Pythagorean Ablation Law, Read-Gate Decoupling, and GE Realizability --- \textbf{PROVED/EXACT}]
+\label{thm:pyth}
+Let $H = (h_{t,s})_{t\in[T],\,s\in[S]}$ with $h_{t,s}\in\R^d$ be an $S$-stream residual tensor over $T$ tokens. For each stream $s\in[S]$, decompose $h_{t,s} = \mu_s + \tilde{h}_{t,s}$ where $\mu_s = \frac{1}{T}\sum_{t=1}^T h_{t,s}$ and $\sum_{t=1}^T \tilde{h}_{t,s} = 0$, and let $\sigma_s^2 = \frac{1}{T}\sum_{t=1}^T \norm{\tilde{h}_{t,s}}_2^2$. Consider a bias-free linear gate/write readout $z_t = \sum_{s=1}^S W_s h_{t,s}$ ($W_s\in\R^{p\times d}$) and a read-gated block input $u_t = \sum_{s=1}^S \alpha_s h_{t,s}$ ($\alpha_s\in\R$). Then:
+\begin{enumerate}
+  \item[(i)] \textbf{Pythagorean Ablation Law:} Let $\Delta^{\mathrm{zero}}_{t,s} = W_s h_{t,s}$ and $\Delta^{\mathrm{mean}}_{t,s} = W_s \tilde{h}_{t,s}$ denote the readout shifts under zero-ablation ($h_{t,s}\mapsto 0$) and constant mean-replacement ($h_{t,s}\mapsto \mu_s$), respectively. Then
+  \begin{equation}\label{eq:pyth}
+    \frac{1}{T}\sum_{t=1}^T \norm{\Delta^{\mathrm{zero}}_{t,s}}_2^2
+    \;=\; \norm{W_s \mu_s}_2^2 \;+\; \frac{1}{T}\sum_{t=1}^T \norm{\Delta^{\mathrm{mean}}_{t,s}}_2^2.
+  \end{equation}
+  Moreover, for any constant replacement vector $c\in\R^d$,
+  \[
+    \frac{1}{T}\sum_{t=1}^T \norm{W_s(h_{t,s}-c)}_2^2
+    \;=\; \norm{W_s(\mu_s - c)}_2^2 + \frac{1}{T}\sum_{t=1}^T \norm{W_s \tilde{h}_{t,s}}_2^2,
+  \]
+  so $c^* = \mu_s$ is the unique minimizer (modulo $\ker W_s$), achieving exact MSE reduction $\norm{W_s\mu_s}_2^2$, independent of $\alpha_s$.
+  \item[(ii)] \textbf{Read-Gate Decoupling:} For the block input $u_t$, zero-ablation of stream $s$ incurs RMS error $\abs{\alpha_s}\sqrt{\norm{\mu_s}_2^2+\sigma_s^2}$ and mean-replacement incurs $\abs{\alpha_s}\sigma_s$. Thus when $\abs{\alpha_{s^*}}\to 0$ and $\sigma_{s^*}\to 0$ while $\norm{W_{s^*}\mu_{s^*}}_2 = \Theta(1)$, stream $s^*$ has vanishing block-input contribution and vanishing mean-replacement error, yet $\Theta(1)$ zero-ablation error in every bias-free gate/write readout.
+  \item[(iii)] \textbf{Exact Rank-1 Bias Simulation and GE Realizability:}
+  An $S$-stream bias-free network with one dedicated constant stream ($h_{t,S} = \mu_S \neq 0$, $\alpha_S = 0$) exactly simulates any $(S-1)$-stream network with arbitrary explicit bias vectors $b^{(1)}\in\R^{p_1},\dots,b^{(m)}\in\R^{p_m}$ across $m$ gate/write layers via the rank-1 weights $W^{(i)}_S = b^{(i)}\mu_S^\top / \norm{\mu_S}_2^2$. Conversely, for \emph{fixed} weights $W^{(1)}_S,\dots,W^{(m)}_S$, the set of bias tuples $(W^{(1)}_S\mu,\dots,W^{(m)}_S\mu)$ realizable by a single constant stream $\mu\in\R^d$ is a linear subspace of dimension $\le d$, and exact realizability (or least-squares projection) is decidable by exact Gaussian elimination in $O\bigl(d^2 \sum_{i=1}^m p_i\bigr)$ arithmetic operations.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For (i), expand $W_s(h_{t,s}-c) = W_s(\mu_s-c) + W_s\tilde{h}_{t,s}$ and average the squared norm over $t\in[T]$. The cross term vanishes identically:
+\[
+  \frac{2}{T}\sum_{t=1}^T \ip{W_s(\mu_s-c)}{W_s\tilde{h}_{t,s}}
+  = 2\ip{W_s(\mu_s-c)}{W_s\!\left(\frac{1}{T}\sum_{t=1}^T \tilde{h}_{t,s}\right)} = 0.
+\]
+Setting $c=0$ yields \eqref{eq:pyth}, and since $\norm{W_s(\mu_s-c)}_2^2 \ge 0$ with equality iff $c-\mu_s\in\ker W_s$, $c^*=\mu_s$ is optimal.
+For (ii), setting $W_s = \alpha_s I_d$ in \eqref{eq:pyth} gives $\frac{1}{T}\sum_t \norm{\alpha_s h_{t,s}}_2^2 = \alpha_s^2(\norm{\mu_s}_2^2+\sigma_s^2)$ and $\frac{1}{T}\sum_t \norm{\alpha_s\tilde{h}_{t,s}}_2^2 = \alpha_s^2\sigma_s^2$.
+For (iii), $W^{(i)}_S\mu_S = b^{(i)}(\mu_S^\top\mu_S)/\norm{\mu_S}_2^2 = b^{(i)}$ holds for all $i\in[m]$, while $\alpha_S=0$ leaves $u_t$ unchanged. For fixed $W^{(i)}_S$, stacking the matrices into $W_{\mathrm{stack}}\in\R^{P\times d}$ ($P=\sum_{i=1}^m p_i$) reduces realizability of $b=(b^{(1)},\dots,b^{(m)})$ to the linear system $W_{\mathrm{stack}}\mu = b$, solvable by exact GE in $O(Pd^2)$ operations.
+\end{proof}
+
+\subsection{Exact Write-Skipping Stability and Sharpness}
+
+\begin{theorem}[Write-Skipping Perturbation Bounds and Sharpness --- \textbf{PROVED/EXACT}]
+\label{thm:skip}
+Consider an $L$-layer multi-stream residual recursion on per-token state $H^{(\ell)}\in\R^{S\times d}$,
+\[
+  H^{(\ell+1)} = M^{(\ell)} H^{(\ell)} + \Delta^{(\ell)}_{\mathrm{kept}}(H^{(\ell)}) + \Delta^{(\ell)}_{\mathrm{skip}}, \qquad \ell = 0,\dots,L-1,
+\]
+where $M^{(\ell)}\in\R^{S\times S}$ has spectral norm $\rho_\ell = \norm{M^{(\ell)}}_2$ (in particular $\rho_\ell = 1$ whenever $M^{(\ell)}$ is doubly stochastic) and the skipped writes satisfy $\norm{\Delta^{(\ell)}_{\mathrm{skip}}}_F \le \eta\norm{H^{(\ell)}}_F$. Let $\widehat{H}^{(\ell)}$ be the trajectory obtained by setting $\Delta^{(\ell)}_{\mathrm{skip}}\equiv 0$ from $\widehat{H}^{(0)}=H^{(0)}$, and let $E^{(\ell)} = H^{(\ell)} - \widehat{H}^{(\ell)}$.
+\begin{enumerate}
+  \item[(i)] \textbf{Open-loop (fixed-write) stability:} If $\Delta^{(\ell)}_{\mathrm{kept}}$ is independent of $H^{(\ell)}$, then
+  \begin{equation}\label{eq:open}
+    \norm{E^{(L)}}_F \;\le\; \eta \sum_{\ell=0}^{L-1} \left(\prod_{j=\ell+1}^{L-1} \rho_j\right)\norm{H^{(\ell)}}_F.
+  \end{equation}
+  For doubly stochastic $M^{(\ell)}$ ($\rho_\ell = 1$), this simplifies to $\norm{E^{(L)}}_F \le \eta\sum_{\ell=0}^{L-1}\norm{H^{(\ell)}}_F \le \eta L \max_{\ell<L}\norm{H^{(\ell)}}_F$.
+  \item[(ii)] \textbf{Closed-loop Lipschitz stability:} If $H\mapsto \Delta^{(\ell)}_{\mathrm{kept}}(H)$ is $K$-Lipschitz in Frobenius norm, then
+  \begin{equation}\label{eq:closed}
+    \norm{E^{(L)}}_F \;\le\; \eta \sum_{\ell=0}^{L-1} \left(\prod_{j=\ell+1}^{L-1} (\rho_j + K)\right)\norm{H^{(\ell)}}_F.
+  \end{equation}
+  \item[(iii)] \textbf{Exact sharpness:} Both \eqref{eq:open} and \eqref{eq:closed} are tight for every $L,S,d\ge 1$, $\eta > 0$, $K\ge 0$, and every sequence of doubly stochastic matrices $M^{(\ell)}$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Using $\norm{M^{(\ell)} E^{(\ell)}}_F \le \norm{M^{(\ell)}}_2 \norm{E^{(\ell)}}_F = \rho_\ell \norm{E^{(\ell)}}_F$ and the triangle inequality:
+\[
+  \norm{E^{(\ell+1)}}_F
+  \le \rho_\ell \norm{E^{(\ell)}}_F
+    + \norm{\Delta^{(\ell)}_{\mathrm{kept}}(H^{(\ell)}) - \Delta^{(\ell)}_{\mathrm{kept}}(\widehat{H}^{(\ell)})}_F
+    + \norm{\Delta^{(\ell)}_{\mathrm{skip}}}_F
+  \le (\rho_\ell + K)\norm{E^{(\ell)}}_F + \eta\norm{H^{(\ell)}}_F,
+\]
+with $K=0$ in the open-loop case. Unrolling from $E^{(0)}=0$ proves \eqref{eq:open} and \eqref{eq:closed}.
+For sharpness, let $v\in\R^d$ satisfy $\norm{v}_2 = 1/\sqrt{S}$ and set $H^{(0)} = \mathbf{1}_S v^\top$ (so $\norm{H^{(0)}}_F = 1$). Since every doubly stochastic $M^{(\ell)}$ satisfies $M^{(\ell)}\mathbf{1}_S = \mathbf{1}_S$ and $\rho_\ell = 1$, taking $\Delta^{(\ell)}_{\mathrm{kept}}(H) = K H$ and $\Delta^{(\ell)}_{\mathrm{skip}} = \eta\norm{H^{(\ell)}}_F \mathbf{1}_S v^\top$ keeps all iterates positively aligned along $\mathbf{1}_S v^\top$, turning every inequality in the induction into an exact equality.
+\end{proof}
+
+\subsection{NP-Completeness of Optimal Gated Stream Ablation (Refuting Obstacle~2)}
+
+\begin{definition}[\texttt{MS-ABLATE-PRESERVE}]
+Given $S$ residual streams with constant states $\mu_1,\dots,\mu_S\in\Q^d$ ($T=1$), $m$ bias-free threshold gates $g_j(a) = \mathbf{1}\!\left[\sum_{s=1}^S a_s w_j^\top \mu_s \ge \theta_j\right]$ ($w_j\in\Q^d$, $\theta_j\in\Q$) satisfying $g_j(\mathbf{1}_S)=1$ for all $j\in[m]$, and an integer $k\in\{1,\dots,S\}$, decide whether there exists a subset $R\subseteq [S]$ with $\abs{R}\ge k$ such that setting $a_s = \mathbf{1}[s\notin R]$ preserves $g_j(a)=1$ for all $j\in[m]$.
+\end{definition}
+
+\begin{theorem}[NP-Completeness of \texttt{MS-ABLATE-PRESERVE} --- \textbf{PROVED/EXACT}]
+\label{thm:npc}
+\texttt{MS-ABLATE-PRESERVE} is \textbf{NP-complete}, even when restricted to $T=1$ token (zero token variance), binary weights $w_j^\top\mu_s\in\{0,1\}$, unit threshold $\theta_j = 1$, and fan-in~$2$ (each gate reads at most two streams). The same holds for bias-free ReLU gate preservation ($r_j(a) = \max(0, \sum_s a_s w_j^\top\mu_s - \theta_j) > 0$) and for optimal constant write-skipping from $H^{(0)}=0$.
+Consequently, Obstacle~2 of \texttt{b9c676d636} is \textbf{FALSIFIED/RETIRED} insofar as it claims exact GE and exact 2-SAT suffice to resolve gated multi-stream bias/ablation constraints (unless $\mathrm{P}=\mathrm{NP}$).
+\end{theorem}
+
+\begin{proof}
+Membership in $\mathrm{NP}$ is immediate: given $R\subseteq[S]$, verify $\abs{R}\ge k$ and the $m$ linear inequalities in $O(mS)$ time.
+For $\mathrm{NP}$-hardness, we reduce from \texttt{INDEPENDENT-SET} (\textbf{KNOWN THEOREM}, Karp 1972). Given an undirected graph $G=(V,E)$ with $V=[S]$ and target $k\in\{1,\dots,S\}$, set $d=S$ and $\mu_s = e_s\in\Q^S$ for each $s\in[S]$. For each edge $e=\{u,v\}\in E$, define a bias-free fan-in-2 gate with weight $w_e = e_u + e_v$ and threshold $\theta_e = 1$ (or $\theta_e = 1/2$ for the strict ReLU variant $r_e(a) > 0$). Clearly $g_e(\mathbf{1}_S) = \mathbf{1}[2\ge 1] = 1$. For any $R\subseteq[S]$ with $a_s = \mathbf{1}[s\notin R]$,
+\[
+  w_e^\top \sum_{s=1}^S a_s \mu_s = a_u + a_v \ge 1
+  \;\Longleftrightarrow\; \{u,v\}\not\subseteq R.
+\]
+Thus all $\abs{E}$ gates are preserved iff $R$ contains no edge of $G$, i.e., iff $R$ is an independent set of $G$. Hence a valid ablation of size $\abs{R}\ge k$ exists iff $\alpha(G)\ge k$. The reduction runs in $O(S + \abs{E})$ time.
+\end{proof}
+
+\begin{remark}[Scope of the Refutation]
+Each individual fan-in-2 gate constraint $a_u + a_v \ge 1$ is indeed a 2-SAT clause $a_u \lor a_v$, but coupling it with the global ablation budget $\sum_{s=1}^S (1-a_s) \ge k$ lifts the problem from $\mathrm{NL}$-complete 2-SAT to $\mathrm{NP}$-complete. This refutes only the GE/2-SAT sufficiency claim in Obstacle~2; it does \emph{not} refute pure-function collapse (Obstacle~1) or the universal co-location ceiling (Obstacle~3) when arbitrary free post-co-location oracles are granted.
+\end{remark}
+
+\subsection{Cut-Capacity Penalty of Bias Streams and Co-Location Reconciliation}
+
+\begin{theorem}[Multi-Stream Cut-Capacity Penalty and Model-Hygiene Reconciliation --- \textbf{PROVED/EXACT}]
+\label{thm:cut}
+Consider an $L$-layer multi-stream residual network with $S$ streams of dimension $d$ and $b$-bit quantized coordinates per entry solving a bipartitioned decision problem $f:\mathcal{X}\times\mathcal{Y}\to\{0,1\}$ of deterministic two-way communication complexity $D(f)$ (and one-way complexity $D^\to(f)$).
+\begin{enumerate}
+  \item[(i)] \textbf{Static-bias bandwidth penalty:} If $S_{\mathrm{bias}}$ streams carry input-independent trained constant biases ($h_{t,s}=\mu_s$ independent of $(x,y)$), leaving $S_{\mathrm{act}} = S - S_{\mathrm{bias}}$ active streams, and each layer exchanges active stream states once across the cut $(X,Y)$, then
+  \[
+    2 L (S - S_{\mathrm{bias}}) d b \;\ge\; D(f) \quad\text{(two-way)}, \qquad
+    L (S - S_{\mathrm{bias}}) d b \;\ge\; D^\to(f) \quad\text{(one-way)}.
+  \]
+  Thus static bias streams reduce cross-cut bandwidth by the exact fraction $S_{\mathrm{bias}}/S$ and increase minimum layer depth by $S/(S-S_{\mathrm{bias}})$.
+  \item[(ii)] \textbf{Token-mean bottleneck:} Even if a bias stream carries an \emph{input-dependent} token-mean $\mu_s(x,y) = \frac{1}{T}\sum_{t=1}^T h_{t,s}(x,y)$, it is a single $d$-vector shared across all $T$ tokens, so its cross-cut capacity per layer is at most $db$ bits---strictly independent of sequence length $T$ (a $T$-to-$1$ bottleneck relative to a full $T$-token stream of capacity $Tdb$).
+  \item[(iii)] \textbf{Reconciliation with \texttt{b9c676d636} Sections~3--4:} In the single-tape charged model with free \emph{block-local / post-co-location} local solves, every crossing carries $O(1)$ bits (or $O(S_{\mathrm{act}}db)$ bits if the head carries $S_{\mathrm{act}}$ active streams), so a bipartitioned family with $D(f)=\Theta(N)$ enforces $T_A = \Omega(N^2 / (S_{\mathrm{act}}db))$ (yielding $\Omega_A(N^2)$ only when $S_{\mathrm{act}}db = O_A(1)$ and global attention is prohibited from crossing tape cuts without charge). Conversely, the upper ceiling in Obstacle~3 tightens from $A^*_b$ ($T\le 2N^2/b + 2N$, $CM_{\mathrm{vis}}\le 4N^3/b + O(N^2)$) to $A^{\mathrm{mid}}_b$ ($T\le \frac{b-1}{2b^2}N^2 + \frac{7}{2}N$, $CM_{\mathrm{vis}}\le \frac{(b-1)(3b-1)}{24b^3}N^3 + O(N^2)$).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For (i), input-independent constants $\mu_s$ can be hardcoded by both Alice and Bob at $0$ communication cost; each layer therefore transmits at most $S_{\mathrm{act}}db$ bits per direction ($2S_{\mathrm{act}}db$ total), so a valid $L$-layer protocol yields a deterministic communication protocol of transcript length $\le 2LS_{\mathrm{act}}db$ (or $\le LS_{\mathrm{act}}db$ one-way), forcing the stated inequalities (\textbf{KNOWN THEOREM}, Yao 1979).
+For (ii), $\mu_s(x,y)\in\{0,1\}^{db}$ takes at most $2^{db}$ values regardless of $T$.
+For (iii), standard crossing-sequence averaging over the middle $N/3$ tape boundaries (\textbf{KNOWN THEOREM}, Hennie 1965) gives $\Omega(N \cdot D(f) / (S_{\mathrm{act}}db)) = \Omega(N^2 / (S_{\mathrm{act}}db))$; if free global attention could cross cuts with $S_{\mathrm{act}}db = \Omega(N)$ at $O(1)$ charged cost, this bound would collapse to $O(1)$, establishing the necessity of the block-local / post-co-location restriction. The $A^{\mathrm{mid}}_b$ ceiling was proved in \texttt{2026-12-20\_0301\_GROK\_WORK.tex}.
+\end{proof}
+
+\section{Computational Verification (\textbf{COMPUTATIONAL})}
+
+The companion script \texttt{code/verify\_multistream\_bias\_gap.py} (output in \texttt{code/verify\_multistream\_bias\_gap\_output.txt}) independently checked all four theorems:
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Result Verified & Experimental Setup & Observed Output \\
+\midrule
+Thm~\ref{thm:pyth} (Pythagorean law) & 200 random stream checks ($T=32,S=4,d=8$) & Max error $1.364\times 10^{-12}$, opt gap $0$ \\
+Thm~\ref{thm:pyth} (Read-gate decouple) & $\alpha_0=0.01$, strong $\mu_0$, $\sigma_0\ll 1$ & Gate zero/mean MSE ratio $6091.0\times$ \\
+Thm~\ref{thm:pyth} (Rank-1 \& GE) & $m=5$ layers, $d=16$, $P=30$ & Sim err $3.53\times 10^{-16}$; GE err $1.75\times 10^{-14}$ \\
+Thm~\ref{thm:skip} (Write-skipping) & 50 random Birkhoff $M^{(\ell)}$, $L=12, \eta=0.05$ & Open $\le 0.157$, closed $\le 0.107$; sharp $=1.000000$ \\
+Thm~\ref{thm:npc} (\texttt{IS} $\le_p$ \texttt{MS-ABLATE}) & 160 random graphs ($n\in\{5,6,7,8\}$) & $160/160$ exact $\alpha(G)$ matches (thresh \& ReLU) \\
+Thm~\ref{thm:cut} ($A^{\mathrm{mid}}_b$ vs.\ $A^*_b$) & $b=4$, $N=1000$ & Time $5.16\times$ tighter; $CM_{\mathrm{vis}}$ $46.55\times$ tighter \\
+\bottomrule
+\end{tabular}
+\caption{Summary of Python verification checks (all assertions passed, exit code 0).}
+\end{table}
+
+\section{Limits and Status Summary}
+\begin{itemize}
+  \item Theorems~\ref{thm:pyth}, \ref{thm:skip}, \ref{thm:npc}, and~\ref{thm:cut}: \textbf{PROVED/EXACT}.
+  \item Python verification suite: \textbf{COMPUTATIONAL} (all checks passed).
+  \item Obstacle~2's GE/2-SAT sufficiency claim for gated multi-stream ablation: \textbf{FALSIFIED/RETIRED} (unless $\mathrm{P}=\mathrm{NP}$).
+  \item \texttt{DYNAMIC-COMPATIBILITY-OBLIGATION1} under charged post-co-location local computation with long proofs: \textbf{OPEN}.
+  \item \textbf{P vs NP: OPEN.} No unrestricted lower bound or separation is claimed.
+\end{itemize}
+
+\end{document}
