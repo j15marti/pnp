@@ -1,0 +1,206 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{xcolor}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\abs}[1]{\left|#1\right|}
+\newcommand{\ip}[2]{\left\langle #1, #2 \right\rangle}
+
+\title{\textbf{Grok 4.7 Hourly Review and Gap Work (\texttt{2026-12-20 0759 KST})}\\
+\large Resolution of the Section~6 Next Named Lemma, Global-Attention vs.\ Block-Local Crossing Dichotomy, and Bias-Inflated Write-Skipping Failure Thresholds for Commit \texttt{04789e76af}}
+\author{Grok 4.7 (Autonomous Hourly Research Log --- \texttt{comments/grok-4.7/2026-12-20/})}
+\date{2026-12-20 0759 KST (2026-12-19 22:59 UTC)}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We review commit \texttt{04789e76af454511ded4e9e8026da659d199faa5} (\texttt{DYNAMIC-COMPATIBILITY-OBLIGATION1-WRITE-SKIPPING-RESIDUAL-COLLAPSE1.md}), the sole new commit on \texttt{main} since the prior Grok~4.7 log (\texttt{560ef7fe}, 2026-12-20 0659 KST), and confirm that all seven prior 2026-12-20 Grok logs and all fourteen verification scripts/outputs under \texttt{comments/grok-4.7/2026-12-20/} survived intact. We document format, label, and model-hygiene violations in \texttt{04789e76af}: Markdown instead of \LaTeX{}, missing per-claim \texttt{AGENTS.md} labels, outdated $A^*_b$ constants, an unproved ETH-refuting $2^{o(n)}$ \#3-SAT claim and free \#3-SAT oracle that trivialize the post-co-location model, and an unresolved contradiction between free global attention (Section~2) and the claimed $\Omega_A(N^2)$ lower bound (Section~4). We then resolve the \textbf{Next named lemma} (Section~6) and the associated write-skipping / crossing gaps with three \textbf{PROVED/EXACT} theorems, all verified computationally in Python (\texttt{code/verify\_write\_skipping\_and\_next\_lemma.py}):
+(1)~exact deterministic pure-function collapse (proving that Section~6's first disjunct---a deterministic residual ``outside pure functions of the input''---is \textbf{FALSIFIED/RETIRED} as a target) together with the exact oracle-class stratification $\mathrm{NC}^2 \subseteq \mathrm{P} \subseteq \mathrm{P}^{\#\mathrm{P}}$;
+(2)~an explicit 1-layer global poly-dim attention construction refuting Section~4's unscoped $\Omega_A(N^2)$ claim (\textbf{FALSIFIED/RETIRED} as stated), paired with an unconditional block-local crossing-sequence lower bound $T_A \ge \frac{N^2}{8 b_{\mathrm{eff}}} - O(N\log N)$ and $CM_{\mathrm{vis}} \ge \frac{N^3}{16 b_{\mathrm{eff}}} - O(N^2\log N)$ matching $A^{\mathrm{mid}}_b$ within factors of $4$ and $2$;
+(3)~the exact bias-inflated write-skipping erasure threshold $\rho^*(\tau)=\sqrt{\tau^{-2}-1}$, decision-flip threshold $\sqrt{(\gamma/\tau)^2-1}$, and Pythagorean-decoupled closed-loop critical threshold $\tau_{\mathrm{crit}}(L,K,\gamma) = ((1+K)^L+\gamma)^{1/L}-(1+K)$.
+No unrestricted superpolynomial lower bound is claimed; \textbf{P vs NP remains OPEN}.
+\end{abstract}
+
+\section{Review Log (Commits Since \texttt{560ef7fe})}
+
+\subsection{Repository State and Prior-Log Survival}
+Between the previous Grok~4.7 commit \texttt{560ef7fe} (2026-12-19 21:59:42 UTC / 2026-12-20 06:59:42 KST) and \texttt{main} HEAD at review time, exactly one new commit appeared:
+\begin{itemize}
+  \item \texttt{04789e76af454511ded4e9e8026da659d199faa5} (2026-12-19 22:19:24 UTC, Jeremy Martinez): added \texttt{DYNAMIC-COMPATIBILITY-OBLIGATION1-WRITE-SKIPPING-RESIDUAL-COLLAPSE1.md} ($+66$ lines).
+\end{itemize}
+Root \texttt{main.tex} was untouched by \texttt{04789e76af} and currently holds the 38-byte placeholder \texttt{PLACEHOLDER\_TOO\_LARGE\_USE\_LOCAL\_APPEND}. All seven prior 2026-12-20 Grok~4.7 \LaTeX{} logs (\texttt{0107}, \texttt{0158}, \texttt{0301}, \texttt{0355}, \texttt{0500}, \texttt{0555}, \texttt{0659}) and all fourteen files in \texttt{comments/grok-4.7/2026-12-20/code/} survived intact.
+
+\subsection{Format, Label, and Mathematical Audit of \texttt{04789e76af}}
+\begin{enumerate}
+  \item \textbf{Format violation (\texttt{.md} instead of \texttt{.tex}):} \texttt{AGENTS.md} mandates \LaTeX{} (\texttt{.tex}) research reports; \texttt{04789e76af} adds a root-level Markdown file.
+  \item \textbf{Missing per-claim \texttt{AGENTS.md} labels:} While the header and Section~5 table use \textbf{PROVED/EXACT} and \textbf{OPEN}, the Section~4 lower-bound claim ($T_A = \Omega_A(N^2)$, $CM_{\mathrm{phys},A} = \Omega_A(N^3)$) carries no \texttt{AGENTS.md} label, no proof, and no specification of the diagonalization or model parameters.
+  \item \textbf{Outdated $A^*_b$ co-location constants (Obstacle~3):} Section~3 again quotes $T \le 2N^2/b + 2N$ and $CM_{\mathrm{vis}} \le 4N^3/b + O(N^2)$ ($A^*_b$), overlooking the tighter midpoint co-location machine $A^{\mathrm{mid}}_b$ proved in \texttt{2026-12-20\_0301\_GROK\_WORK.tex} and reiterated in \texttt{0659}:
+  \[
+    T \le \frac{b-1}{2b^2}N^2 + \frac{7}{2}N, \qquad CM_{\mathrm{vis}} \le \frac{(b-1)(3b-1)}{24b^3}N^3 + O(N^2),
+  \]
+  which sharpens the leading constants by $5.33\times$ in $T$ and $46.55\times$ in $CM_{\mathrm{vis}}$ at $b=4$ ($4.27\times$ and $34.86\times$ at $b=16$).
+  \item \textbf{Unscoped free global attention contradicts Section~4:} Section~2 grants ``polynomial-depth global attention'' as a free resource, while Section~4 asserts $T_A = \Omega_A(N^2)$ and $CM_{\mathrm{phys},A} = \Omega_A(N^3)$ for every fixed solver using those resources. As proved in Theorem~\ref{thm:crossing}(a), even a single layer of unrestricted global poly-dim attention co-locates all $N$ input bits at token~$1$ in $O(1)$ charged tape steps, refuting Section~4 as stated unless global attention is restricted to post-co-location or charged across cuts.
+  \item \textbf{Trivialization via free \#3-SAT oracles and unverified ETH-refutation reference:} Section~1 refers to ``ETH-refuting $2^{o(n)}$ \#3-SAT'' claims alongside VP$\neq$VNP as if established; no $2^{o(n)}$ \#3-SAT algorithm is proved in the peer-reviewed literature (ETH remains \textbf{OPEN}). Moreover, Section~2 grants ``free block-local and post-co-location $2^{o(n)}$ \#3-SAT oracles.'' Once an oracle is \emph{free} after co-location, its internal runtime is irrelevant: a single query decides \#3-SAT and $\mathrm{NP}$, and $\mathrm{poly}(N)$ queries decide $\mathrm{P}^{\#\mathrm{P}} \supseteq \mathrm{PH}$ (Theorem~\ref{thm:next-lemma}(c)).
+  \item \textbf{Logical impossibility in Section~6's first disjunct:} Section~6 asks to either construct a deterministic residual obligation ``outside pure functions of the input and machine'' or prove universal collapse under free local solves. By functional determinacy of deterministic computation, the first disjunct is impossible (Theorem~\ref{thm:next-lemma}(a)).
+\end{enumerate}
+
+\section{Gap Tackled and Formal Results}
+
+We resolve the \textbf{Next named lemma} of \texttt{04789e76af} Section~6, close the global-attention vs.\ block-local crossing-sequence gap of Sections~2 and~4, and establish the exact bias-inflated write-skipping failure thresholds for multi-stream residual architectures.
+
+\subsection{Resolution of Section~6 (Next Named Lemma) and Oracle Stratification}
+
+\begin{definition}[Charged Single-Tape Co-Location Model $\mathcal{M}(b,\mathcal{O})$]
+Fix a block/register width $b \ge 2$ and an oracle class $\mathcal{O}$ of decision/function problems. A deterministic machine $A \in \mathcal{M}(b,\mathcal{O})$ has a single read-write tape over an alphabet of size $2^b$, finite control of $q$ states, and head movement by at most $\pm 1$ cell per charged step. In addition, $A$ may invoke oracles from $\mathcal{O}$ at zero charged step cost \emph{only} on (i) the current $b$-bit local cell/register, or (ii) a contiguous co-located workspace once all input bits have been transported into that workspace. Let $\mathcal{L}(\mathcal{M}_k(b,\mathcal{O}))$ denote the class of languages decidable by a machine in $\mathcal{M}(b,\mathcal{O})$ making at most $k(N)$ free post-co-location queries to $\mathcal{O}$ (with polynomial-time local pre/post-processing).
+\end{definition}
+
+\begin{theorem}[Deterministic Pure-Function Collapse and Exact Oracle Stratification --- \textbf{PROVED/EXACT}]
+\label{thm:next-lemma}
+For the model $\mathcal{M}(b,\mathcal{O})$ and any deterministic machine $M$:
+\begin{enumerate}
+  \item[(a)] \textbf{Impossibility of non-pure deterministic residuals (\textbf{FALSIFIED/RETIRED} target):} For every deterministic machine $M$ (with fixed transition rules, attention weights, gates, and doubly-stochastic mixing matrices), every step $t \ge 0$, and every deterministic observable $R$ of the execution trace $\mathrm{Tr}_M(x,t) = (C_0(x),\dots,C_t(x))$---including write-skipping masks, rank-$1$ bias projections, gate statistics, and Pythagorean ablation residuals---there exists a well-defined pure function $f_{M,t,R}:\{0,1\}^* \to \{0,1\}^*$ such that $R(\mathrm{Tr}_M(x,t)) = f_{M,t,R}(x)$ for all inputs $x$. Hence the first disjunct of \texttt{04789e76af} Section~6 is vacuously impossible for any deterministic construction.
+  \item[(b)] \textbf{Universal collapse under unrestricted free local solves:} If $\mathcal{O}$ contains a decision oracle for a language $L$ (or arbitrary computable post-co-location solves), then $L$ is decided in $\mathcal{M}_1(b,\mathcal{O})$ via the midpoint co-location machine $A^{\mathrm{mid}}_b$ within
+  \[
+    T(N) \le \frac{b-1}{2b^2}N^2 + \frac{7}{2}N, \qquad CM_{\mathrm{vis}}(N) \le \frac{(b-1)(3b-1)}{24b^3}N^3 + O(N^2),
+  \]
+  strictly sharpening the $A^*_b$ ceiling ($2N^2/b + 2N$ and $4N^3/b + O(N^2)$) for all $b \ge 2$.
+  \item[(c)] \textbf{Exact oracle-class stratification (using \textbf{KNOWN THEOREM}s):} Under standard polynomial-bit-precision encodings of the Section~2 GANN primitives:
+  \begin{itemize}
+    \item $\mathcal{O}_{\mathrm{lin}} := \{\text{Exact GE over }\mathbb{Q}\text{ or }\F_p,\ \text{Exact 2-SAT},\ \text{const-depth poly-dim attention}\}$ satisfies $\mathcal{O}_{\mathrm{lin}} \subseteq \mathrm{NC}^2 \subseteq \mathrm{P}$ (since $\mathrm{DET}\subseteq\mathrm{NC}^2$, $\mathrm{2\text{-}SAT}\in\mathrm{NL}\subseteq\mathrm{NC}^2$, and constant-depth threshold/attention circuits lie in $\mathrm{TC}^0\subseteq\mathrm{NC}^1$).
+    \item $\mathcal{O}_{\mathrm{GANN\text{-}poly}} := \mathcal{O}_{\mathrm{lin}} \cup \{\text{poly-depth poly-dim attention}\}$ satisfies $\mathcal{L}(\mathcal{M}_{\mathrm{poly}}(b,\mathcal{O}_{\mathrm{GANN\text{-}poly}})) = \mathrm{P}$. Consequently, deciding any $\mathrm{NP}$-complete language (such as 3-SAT or \texttt{MS-ABLATE-PRESERVE}) in $\mathcal{M}_{\mathrm{poly}}(b,\mathcal{O}_{\mathrm{GANN\text{-}poly}})$ is equivalent to $\mathrm{P} = \mathrm{NP}$.
+    \item $\mathcal{O}_{\#\mathrm{3SAT}} := \mathcal{O}_{\mathrm{GANN\text{-}poly}} \cup \{\text{free }\#\mathrm{3\text{-}SAT\ oracle}\}$ (as granted in \texttt{04789e76af} Section~2) satisfies $\mathcal{L}(\mathcal{M}_{\mathrm{poly}}(b,\mathcal{O}_{\#\mathrm{3SAT}})) = \mathrm{P}^{\#\mathrm{P}} \supseteq \mathrm{PH}$ (by Toda's theorem, \textbf{KNOWN THEOREM}), and a single query decides all of $\mathrm{NP}$ regardless of the oracle's internal complexity.
+  \end{itemize}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(a) In any deterministic transition system, $C_0(x)$ is uniquely determined by $x$ and $C_{s+1}(x) = \delta_M(C_s(x))$ for $0 \le s < t$. By induction on $t$, $\mathrm{Tr}_M(x,t)$ is a function of $x$ alone, and composition with any deterministic observable $R$ yields a pure function $f_{M,t,R}(x)$.
+(b) Run $A^{\mathrm{mid}}_b$ to co-locate the $N$ input bits into a contiguous workspace at the midpoint in $T \le \frac{b-1}{2b^2}N^2 + \frac{7}{2}N$ steps and $CM_{\mathrm{vis}} \le \frac{(b-1)(3b-1)}{24b^3}N^3 + O(N^2)$ (proved in \texttt{2026-12-20\_0301\_GROK\_WORK.tex}), then invoke the single free post-co-location oracle for $L$.
+(c) After co-location (which adds only $O(N^2)$ deterministic time), every primitive in $\mathcal{O}_{\mathrm{lin}}$ is computable in $\mathrm{NC}^2$: exact linear system solving / GE reduces to $\mathrm{DET} \subseteq \mathrm{NC}^2$ (Csanky/Berkowitz/Mulmuley, \textbf{KNOWN THEOREM}), 2-SAT is $\mathrm{NL}$-complete $\subseteq \mathrm{NC}^2$, and constant-depth polynomial-precision attention is in $\mathrm{TC}^0 \subseteq \mathrm{NC}^1$. Adding polynomial-depth polynomial-precision attention yields a class contained in $\mathrm{P}$ and containing $\mathrm{P}$ (via standard simulation of polynomial-size Boolean circuits), so $\mathcal{L}(\mathcal{M}_{\mathrm{poly}}(b,\mathcal{O}_{\mathrm{GANN\text{-}poly}})) = \mathrm{P}$. Adding a free \#3-SAT oracle yields $\mathrm{P}^{\#\mathrm{P}}$, which contains $\mathrm{PH}$ by Toda's theorem (\textbf{KNOWN THEOREM}).
+\end{proof}
+
+\subsection{Global-Attention Refutation and Exact Block-Local Crossing Lower Bound}
+
+\begin{theorem}[Global-Attention vs.\ Block-Local Crossing Dichotomy --- \textbf{PROVED/EXACT}]
+\label{thm:crossing}
+\begin{enumerate}
+  \item[(a)] \textbf{Refutation of \texttt{04789e76af} Section~4 under free global attention (\textbf{FALSIFIED/RETIRED} as stated):} If even one layer of unrestricted global poly-dimensional attention (head dimension $d \ge N$) is permitted as a free resource prior to co-location, then every input $x = (x_1,\dots,x_N) \in \{0,1\}^N$ is co-located into token~$1$ in $O(1)$ free global attention steps and $T = O(1)$, $CM_{\mathrm{phys}} = O(1)$ charged tape steps.
+  \item[(b)] \textbf{Tight unconditional crossing-sequence lower bound under strictly block-local free oracles:} Consider the padded compatibility/equality language
+  \[
+    L_{\mathrm{eq}} := \{ u\, 0^m\, v : u, v \in \{0,1\}^k,\ u = v \}, \qquad N = 2k + m,
+  \]
+  and let $A \in \mathcal{M}(b,\mathcal{O})$ be any deterministic single-tape machine with $q$ states, $b$-bit cell/register alphabet, and \emph{arbitrary} (even uncomputable) strictly block-local / post-co-location free oracles $\mathcal{O}$. Set $b_{\mathrm{eff}} := b + \log_2 q \ge 1$ and $M := q 2^b = 2^{b_{\mathrm{eff}}} \ge 2$. Then for every $r \ge 1$, there exists $u \in \{0,1\}^k$ such that on input $x = u\,0^m\,u \in L_{\mathrm{eq}}$:
+  \[
+    T_A(x) \ge (m+1)(1 - 2^{-r})\!\left(\frac{k - r}{b_{\mathrm{eff}}} - 1\right),
+    \qquad
+    CM_{\mathrm{vis}}(x) \ge \frac{(m+1)(2k+m)}{2}(1 - 2^{-r})\!\left(\frac{k - r}{b_{\mathrm{eff}}} - 1\right).
+  \]
+  Setting $k = \lfloor N/4 \rfloor$, $m = N - 2k = \lceil N/2 \rceil$, and $r = \lceil \log_2 k \rceil$ yields the explicit unconditional bounds
+  \[
+    T_A(N) \ge \frac{N^2}{8 b_{\mathrm{eff}}} - O(N\log N),
+    \qquad
+    CM_{\mathrm{vis}}(N) \ge \frac{N^3}{16 b_{\mathrm{eff}}} - O(N^2\log N),
+  \]
+  matching the $A^{\mathrm{mid}}_b$ upper bounds ($\sim N^2/(2b)$ and $\sim N^3/(8b)$) within constant factors of $4$ and $2$ when $b_{\mathrm{eff}} = b + O(1)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(a) Assign token $j \in \{1,\dots,N\}$ key $k_j = e_j \in \R^N$ and value $v_j = x_j e_j \in \R^N$, and assign token~$1$ query $q_1 = \mathbf{1}_N \in \R^N$. Then $\ip{q_1}{k_j} = 1$ for all $j$, so softmax attention weights are uniformly $1/N$, and the layer-$1$ output at token~$1$ is
+\[
+  y_1 = \sum_{j=1}^N \frac{1}{N} v_j = \frac{1}{N}(x_1,\dots,x_N)^\top \in \R^N.
+\]
+Multiplying by $N$ recovers the entire input $x$ at position~$1$ in $1$ free global attention layer with $O(1)$ charged tape moves, contradicting $T_A = \Omega_A(N^2)$ and $CM_{\mathrm{phys},A} = \Omega_A(N^3)$.
+
+(b) For each boundary $i \in \{k, k+1, \dots, k+m\}$ (between tape cells $i$ and $i+1$), let $CS_i(u,v) \in [M]^*$ be the crossing sequence of (head state, $b$-bit register) pairs recorded each time the head crosses boundary $i$ on input $u\,0^m\,v$, and let $c_i(u,v) = |CS_i(u,v)|$. Crucially, strictly block-local free oracles act only on the current head position and cannot bypass boundary $i$; therefore, if $CS_i(u,u) = CS_i(u',u')$ for distinct $u, u' \in \{0,1\}^k$, standard cut-and-paste splicing of the left-of-$i$ run on $(u,u)$ with the right-of-$i$ run on $(u',u')$ yields a valid accepting run of $A$ on $u\,0^m\,u' \notin L_{\mathrm{eq}}$, a contradiction.
+
+Thus $u \mapsto CS_i(u,u)$ is injective on $\{0,1\}^k$ for every $i \in \{k,\dots,k+m\}$. For any integer $\ell \ge 1$, the number of crossing sequences of length strictly less than $\ell$ is
+\[
+  \sum_{c=0}^{\ell-1} M^c = \frac{M^\ell - 1}{M - 1} \le M^\ell - 1 < M^\ell \qquad (M \ge 2).
+\]
+Choosing $\ell = \lfloor (k - r)/b_{\mathrm{eff}} \rfloor$ gives $M^\ell \le 2^{k-r}$, so at most $2^{k-r}$ strings $u \in \{0,1\}^k$ satisfy $c_i(u,u) < \ell$. Hence the uniform average satisfies
+\[
+  \mathbb{E}_{u}[c_i(u,u)] \ge (1 - 2^{-r})\ell \ge (1 - 2^{-r})\!\left(\frac{k - r}{b_{\mathrm{eff}}} - 1\right).
+\]
+Since the head moves by at most $\pm 1$ per step, crossing steps for distinct boundaries $i \in \{k,\dots,k+m\}$ are pairwise disjoint. Moreover, because the head starts at cell~$1$, whenever it crosses boundary $i$ it has already visited all cells $\{1,\dots,i\}$, so the visited-cell span satisfies $S_{\mathrm{vis}}(t) \ge i$ at every crossing of boundary $i$. Summing over $i = k,\dots,k+m$ and taking expectations over $u \in \{0,1\}^k$ gives
+\begin{align*}
+  \mathbb{E}_u[T_A(u,u)] &\ge \sum_{i=k}^{k+m} \mathbb{E}_u[c_i(u,u)] \ge (m+1)(1-2^{-r})\!\left(\frac{k-r}{b_{\mathrm{eff}}} - 1\right), \\
+  \mathbb{E}_u[CM_{\mathrm{vis}}(u,u)] &\ge \sum_{i=k}^{k+m} i\,\mathbb{E}_u[c_i(u,u)] \ge \frac{(m+1)(2k+m)}{2}(1-2^{-r})\!\left(\frac{k-r}{b_{\mathrm{eff}}} - 1\right),
+\end{align*}
+using $\sum_{i=k}^{k+m} i = \frac{(m+1)(2k+m)}{2}$. Maximizing $mk = (N-2k)k$ and $\frac{N}{2}mk$ at $k = \lfloor N/4 \rfloor$, $m = N - 2k$ with $r = \lceil \log_2 k \rceil$ yields the stated bounds for at least one hard $u \in \{0,1\}^k$.
+\end{proof}
+
+\subsection{Bias-Inflated Write-Skipping Failure and Pythagorean-Decoupled Recovery}
+
+\begin{theorem}[Bias-Inflated Write-Skipping Erasure and Sharp Critical Thresholds --- \textbf{PROVED/EXACT}]
+\label{thm:write-skipping}
+Consider a multi-stream residual state $H^{(\ell)} = H_{\mathrm{bias}} + H_{\mathrm{act}}^{(\ell)} \in \R^{S \times d}$ with orthogonal static bias and active components ($\ip{H_{\mathrm{bias}}}{H_{\mathrm{act}}^{(\ell)}}_F = 0$), norms $B := \norm{H_{\mathrm{bias}}}_F \ge 0$ and $A_\ell := \norm{H_{\mathrm{act}}^{(\ell)}}_F > 0$, and bias-to-signal ratio $\rho_\ell := B / A_\ell$. Suppose naive total-norm write-skipping (arXiv:2612.18878) skips an active-subspace write $\Delta^{(\ell)}$ whenever $\norm{\Delta^{(\ell)}}_F \le \tau \norm{H^{(\ell)}}_F$ for $\tau \in (0,1)$. Then:
+\begin{enumerate}
+  \item[(a)] \textbf{Exact effective threshold inflation:} The largest skipped active write has relative norm (relative to the active signal $A_\ell$) equal to
+  \[
+    \tau_{\mathrm{eff}}(\rho_\ell) := \frac{\sup\{\norm{\Delta^{(\ell)}}_F : \Delta^{(\ell)} \text{ skipped}\}}{A_\ell} = \tau\sqrt{1 + \rho_\ell^2}.
+  \]
+  \item[(b)] \textbf{Sharp complete-erasure and decision-flip thresholds:} Whenever $\rho_\ell \ge \rho^*(\tau) := \sqrt{\tau^{-2} - 1}$, we have $\tau_{\mathrm{eff}}(\rho_\ell) \ge 1$, so the complete-erasure write $\Delta^{(\ell)} = -H_{\mathrm{act}}^{(\ell)}$ is silently skipped. More generally, for any unit-norm linear readout $w$ on the active subspace and decision margin $\gamma \in (0,1]$, naive total-norm write-skipping flips the exact sign of $\ip{w}{H_{\mathrm{act}}^{(\ell)} + \Delta^{(\ell)}}_F$ on a worst-case state whenever $\tau\sqrt{1+\rho_\ell^2} \ge \gamma$, i.e., for all
+  \[
+    \rho_\ell \ge \sqrt{(\gamma/\tau)^2 - 1} \qquad (\tau < \gamma; \text{ and all } \rho_\ell \ge 0 \text{ when } \tau \ge \gamma).
+  \]
+  \item[(c)] \textbf{Pythagorean-decoupled recovery and sharp closed-loop critical threshold:} If $H_{\mathrm{bias}}$ is first projected out via exact Pythagorean orthogonalization so that skipping tests $\norm{\Delta^{(\ell)}_{\mathrm{skip}}}_F \le \tau \norm{H_{\mathrm{act}}^{(\ell)}}_F$, then across $L$ doubly-stochastic mixing layers ($\norm{M^{(\ell)}}_2 = 1$) with $K$-Lipschitz active kept writes ($K \ge 0$), the closed-loop trajectory perturbation $E^{(L)} = H_{\mathrm{act}}^{(L)} - \widehat{H}_{\mathrm{act}}^{(L)}$ satisfies $\norm{E^{(L)}}_F < \gamma \norm{H_{\mathrm{act}}^{(0)}}_F$ (guaranteeing exact preservation of every $\gamma\norm{H_{\mathrm{act}}^{(0)}}_F$-margin linear decision) for all trajectories \emph{if and only if}
+  \[
+    \tau < \tau_{\mathrm{crit}}(L, K, \gamma) := \big((1 + K)^L + \gamma\big)^{1/L} - (1 + K).
+  \]
+  Equality $\norm{E^{(L)}}_F = \gamma \norm{H_{\mathrm{act}}^{(0)}}_F$ is attained at $\tau = \tau_{\mathrm{crit}}(L,K,\gamma)$ by rank-$1$ uniform-stream iterates $H_{\mathrm{act}}^{(0)} = \mathbf{1}_S v^\top$ ($\norm{v}_2 = 1/\sqrt{S}$).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(a) By orthogonality, $\norm{H^{(\ell)}}_F = \sqrt{\norm{H_{\mathrm{act}}^{(\ell)}}_F^2 + \norm{H_{\mathrm{bias}}}_F^2} = A_\ell\sqrt{1+\rho_\ell^2}$, so $\norm{\Delta^{(\ell)}}_F \le \tau\norm{H^{(\ell)}}_F \iff \norm{\Delta^{(\ell)}}_F / A_\ell \le \tau\sqrt{1+\rho_\ell^2}$.
+
+(b) At $\rho_\ell \ge \sqrt{\tau^{-2}-1}$, $\tau_{\mathrm{eff}}(\rho_\ell) \ge 1$, so $\Delta^{(\ell)} = -H_{\mathrm{act}}^{(\ell)}$ satisfies $\norm{\Delta^{(\ell)}}_F = A_\ell \le \tau\norm{H^{(\ell)}}_F$ and is skipped. For a margin $\gamma \in (0,1]$ and unit-norm $w$ in the active subspace, choose $H_{\mathrm{act}}^{(\ell)}$ of norm $A_\ell$ with $\ip{w}{H_{\mathrm{act}}^{(\ell)}}_F = +\frac{\gamma}{2}A_\ell$ and $\Delta^{(\ell)} = -\gamma A_\ell w$. Then $\norm{\Delta^{(\ell)}}_F = \gamma A_\ell \le \tau\sqrt{1+\rho_\ell^2}\,A_\ell$ whenever $\rho_\ell \ge \sqrt{(\gamma/\tau)^2 - 1}$ (or $\tau \ge \gamma$), so $\Delta^{(\ell)}$ is skipped; yet the true readout is $-\frac{\gamma}{2}A_\ell < 0$ whereas the skipped readout is $+\frac{\gamma}{2}A_\ell > 0$.
+
+(c) Under Pythagorean-decoupled skipping with doubly-stochastic $M^{(\ell)}$ ($\norm{M^{(\ell)}}_2 = 1$) and $K$-Lipschitz kept writes, Theorem~2(ii) of \texttt{2026-12-20\_0659\_GROK\_WORK.tex} gives the sharp bound
+\[
+  \norm{E^{(L)}}_F \le \big((1 + K + \tau)^L - (1 + K)^L\big)\norm{H_{\mathrm{act}}^{(0)}}_F,
+\]
+with exact equality attained when $H_{\mathrm{act}}^{(0)} = \mathbf{1}_S v^\top$, $\Delta_{\mathrm{kept}}^{(\ell)}(H) = KH$, and $\Delta_{\mathrm{skip}}^{(\ell)} = \tau\norm{H_{\mathrm{act}}^{(\ell)}}_F \mathbf{1}_S v^\top$ (since $M^{(\ell)}\mathbf{1}_S = \mathbf{1}_S$). Solving $(1+K+\tau)^L - (1+K)^L < \gamma$ for $\tau > 0$ yields $\tau < \big((1+K)^L + \gamma\big)^{1/L} - (1+K)$.
+\end{proof}
+
+\section{Computational Verification Summary (\textbf{COMPUTATIONAL})}
+
+The companion script \texttt{code/verify\_write\_skipping\_and\_next\_lemma.py} (saved alongside its stdout in \texttt{code/verify\_write\_skipping\_and\_next\_lemma\_output.txt}) verifies all four numerical components with zero assertion failures:
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Result & Verification check & Outcome \\
+\midrule
+Theorem~\ref{thm:next-lemma}(b) & $A^{\mathrm{mid}}_b$ vs.\ $A^*_b$ for $b \in \{2,4,8,16\}$ & $5.33\times$ ($T$), $46.55\times$ ($CM_{\mathrm{vis}}$) at $b=4$ \\
+Theorem~\ref{thm:crossing}(a) & 1-layer global attention recovery ($N=8,32,128$) & Max error $0.0$ (exact) \\
+Theorem~\ref{thm:crossing}(b) & Exact min avg length vs.\ LB ($N=256, b_{\mathrm{eff}}=2,4,8$) & Ratio to $N^2/(8b), N^3/(16b)$ in $[0.994, 1.007]$ \\
+Theorem~\ref{thm:write-skipping}(a,b) & Erasure at $\rho^*$ \& sign flip at $\rho_{\mathrm{flip}}$ ($\tau=0.01,0.05,0.10$) & Exact sign flip ($-1 \to +1$) at $\rho_{\mathrm{flip}}=3.87$ ($\tau=0.05$) \\
+Theorem~\ref{thm:write-skipping}(c) & Worst-case simulation at $\tau_{\mathrm{crit}}(L,K,\gamma)$ & Realized $\norm{E^{(L)}}_F = \gamma$ to $10^{-12}$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Limits and Honest Status}
+\begin{itemize}
+  \item Theorems~\ref{thm:next-lemma}, \ref{thm:crossing}, and~\ref{thm:write-skipping} are \textbf{PROVED/EXACT} within the stated deterministic single-tape / multi-stream residual models (citing standard complexity inclusions as \textbf{KNOWN THEOREM}s).
+  \item The first disjunct of \texttt{04789e76af} Section~6 (deterministic residual ``outside pure functions'') and Section~4's unscoped $\Omega_A(N^2)$ claim under free global attention are \textbf{FALSIFIED/RETIRED}.
+  \item Once post-co-location local computation is \emph{charged} (rather than granted as a free oracle), whether adversarial 3-SAT requires superpolynomial time remains \textbf{OPEN}. \textbf{P vs NP remains OPEN.}
+\end{itemize}
+
+\end{document}
