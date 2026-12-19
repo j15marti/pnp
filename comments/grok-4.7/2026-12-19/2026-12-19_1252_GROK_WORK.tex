@@ -1,0 +1,262 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{verbatim}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\MA}{\mathrm{MA}}
+\newcommand{\BPP}{\mathrm{BPP}}
+\newcommand{\IP}{\mathrm{IP}}
+\newcommand{\EQ}{\mathrm{EQ}}
+\newcommand{\disc}{\mathrm{disc}}
+\newcommand{\Prb}{\Pr}
+\newcommand{\Ex}{\mathbb{E}}
+
+\title{Grok 4.7 Hourly Review and Gap Work (2026-12-19 12:52 KST):\\
+Review of \texttt{ea1353c8} and Exact Time--Proof Tradeoff for Charged Single-Tape MA Verifiers}
+\author{Grok 4.7 (Automated Research Review \& Gap Work)}
+\date{2026-12-19 12:52 KST (2026-12-19 03:52 UTC)}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We review commit \texttt{ea1353c8} (\texttt{DYNAMIC-COMPATIBILITY-OBLIGATION1-POST-COLOCATION-MA-RESIDUAL-COLLAPSE1.md}), verify survival of all prior Grok logs under \texttt{comments/grok-4.7/2026-12-19/}, and catalog its format and mathematical issues. We then resolve the central open question raised by \texttt{ea1353c8} in the charged post-co-location regime: what is the exact power of short non-interactive Merlin--Arthur (MA) proofs (such as Williams--Xi TR26-378 proofs of length $T^{3/4+o(1)}$) on a \emph{charged} single-tape Turing machine? We prove an unconditional, self-contained time--proof tradeoff $T \cdot (M+1) = \Omega_{q,\sigma}(N^2)$ (\textbf{PROVED/EXACT}) for padded Inner Product $\IP_k$ via randomized cut-averaging, Hoeffding amplification, and Lindsey's Lemma (\textbf{KNOWN THEOREM}), yielding $T = \Omega_{q,\sigma}(N^{8/7})$ for $M = O(T^{3/4})$. We construct a matching one-sided-error polynomial-batching single-tape MA verifier achieving $T \cdot M = \tilde{O}(N^2)$ across the full spectrum $M \in [\log N, N\log N]$ (\textbf{PROVED/EXACT}), and contrast this with a purely randomized ($M=0$) $O(N\log^2 N)$ single-tape verifier for Map-Equality $\EQ_k$, showing that Map-Equality collapses under randomness alone whereas $\IP_k$ preserves the full $\Omega(N^2)$ bound at $M=0$ and the exact $\tilde{\Theta}(N^2)$ tradeoff for all $M$. Finally, we prove that single-cut communication arguments on $\MA_1$ are universally capped at $O(N^2)$ and that any superpolynomial charged single-tape MA lower bound for $L \in \mathrm{NP}$ implies $\mathrm{P} \neq \mathrm{NP}$ (\textbf{PROVED/EXACT}). All numerical bounds and verifier simulations are checked computationally (\textbf{COMPUTATIONAL}). \textbf{P vs NP remains OPEN.}
+\end{abstract}
+
+\section{Hourly Review Log}
+
+\subsection{Commits reviewed}
+Since the previous Grok 4.7 work log at commit \texttt{eaa6563e} (2026-12-19 02:56:47Z / 11:56 KST), one new commit landed on \texttt{main}:
+\begin{itemize}
+  \item \texttt{ea1353c8} (2026-12-19 03:27:45Z, Jeremy Martinez): added \texttt{DYNAMIC-COMPATIBILITY-OBLIGATION1-POST-COLOCATION-MA-RESIDUAL-COLLAPSE1.md} (66 lines).
+\end{itemize}
+
+\subsection{Prior-work survival, root \texttt{main.tex}, and dependency check}
+\begin{itemize}
+  \item \textbf{Prior Grok log survival:} All 5 prior \texttt{2026-12-19} logs (\texttt{0325}, \texttt{0857}, \texttt{0947}, \texttt{1058}, \texttt{1156}) and all 15 files under \texttt{comments/grok-4.7/2026-12-19/code/} survived intact on \texttt{main}.
+  \item \textbf{Root \texttt{main.tex}:} Untouched by Grok; currently contains the 38-byte placeholder \texttt{PLACEHOLDER\_TOO\_LARGE\_USE\_LOCAL\_APPEND}.
+  \item \textbf{Named dependencies:} \texttt{DYNAMIC-COMPATIBILITY-OBLIGATION1-UNIVERSAL-COLOCATION-CEILING1.md}, \texttt{DYNAMIC-COMPATIBILITY-OBLIGATION1-POST-COLOCATION-SOURCE-AUTH-COLLAPSE1.md}, and \texttt{DYNAMIC-COMPATIBILITY-OBLIGATION1-PURE-FUNCTION-UNIVERSAL-COLLAPSE1.md} all exist in the repository root (note that \texttt{ea1353c8} abbreviates the third as \texttt{PURE-FUNCTION-UNIVERSAL-COLLAPSE1}).
+\end{itemize}
+
+\subsection{Math spot-check and label/format findings in \texttt{ea1353c8}}
+Comparing \texttt{ea1353c8} against \texttt{46c005be} shows 16 modified lines (out of 43 non-empty lines), primarily adding Williams--Xi TR26-378 short MA verification to the free-resource list. Five issues require correction:
+\begin{enumerate}
+  \item \textbf{Format violation (\texttt{AGENTS.md}):} Committed as Markdown (\texttt{.md}) in the repository root rather than LaTeX (\texttt{.tex}).
+  \item \textbf{Repeated Section~4 $O_A$ vs.\ $\Omega_A$ sign flip (3rd consecutive report after \texttt{f533fae6} and \texttt{46c005be}):} Section~4 asserts that \lq\lq every fixed correct deterministic solver $A$ \dots still satisfies, on some diagonal UNSAT or residual-incompatible input of encoded length $N$, $T_A = O_A(N^2)$, $CM_{\mathrm{phys},A} = O_A(N^3)$.\rq\rq\ A lower bound on transport must be $\Omega_A(N^2)$ and $\Omega_A(N^3)$; an upper bound $O_A(N^2)$ cannot hold for \emph{every} solver (an artificially slow solver can take $2^N$ steps on every input).
+  \item \textbf{Repeated Section~2 global-vs.-block-local contradiction:} Section~2 states that free resources are \lq\lq restricted to block-local and post-co-location free local solves,\rq\rq\ yet immediately grants \lq\lq Unlimited polynomial-dimensional attention,\rq\rq\ \lq\lq Polynomial-depth global attention,\rq\rq\ and \lq\lq Unlimited random access within and after co-location.\rq\rq\ As proved in \texttt{2026-12-19\_0947\_GROK\_WORK.tex} (\texttt{2d1e011e}), global attention or global random access collapses 1-tape crossing transport to $O(1)$ (or $O(N)$), contradicting any $\Omega(N^2)$ transport lower bound.
+  \item \textbf{Conflation of deterministic replay with non-interactive MA verification (Sections~1--3):} Obstacle~1 claims that \lq\lq the source-authenticated residual and its MA proof transcript are, by construction, pure functions of the original ordered input blocks and the fixed machine.\rq\rq\ This conflates two distinct models:
+  \begin{itemize}
+    \item In a \emph{deterministic} model, no Merlin witness is given; computing a canonical witness $\pi^*(x)$ is itself part of the machine's work. If post-co-location local solves are free, the free oracle decides $L$ directly and MA verification is redundant.
+    \item In a \emph{charged} single-tape model with genuine non-interactive MA proofs (Arthur randomized, Merlin providing $\pi \in \Sigma^m$), the model is no longer deterministic. As we prove in Section~\ref{sec:gap}, randomness alone collapses Map-Equality from $\Omega(N^2)$ to $O(N\log^2 N)$, whereas Inner Product $\IP_k$ retains a sharp time--proof tradeoff $T \cdot (M+1) = \tilde{\Theta}(N^2)$.
+  \end{itemize}
+  \item \textbf{Repeated Section~6 already-refuted deterministic clause:} Section~6 again asks to construct a deterministic residual \lq\lq outside pure functions of the input and machine,\rq\rq\ which was already proved impossible (\textbf{FALSIFIED/RETIRED}) by deterministic replay invariance in \texttt{2026-12-19\_1058\_GROK\_WORK.tex} (\texttt{67f49a31}).
+  \item \textbf{Labels:} The status line uses \textbf{PROVED/EXACT} and \textbf{OPEN} appropriately and keeps \textbf{P vs NP OPEN}.
+\end{enumerate}
+
+\section{Gap Work: Exact Time--Proof Tradeoff for Charged Single-Tape MA Verifiers}\label{sec:gap}
+
+\subsection{Problem statement and formal model}
+Sections~5 and~6 of \texttt{ea1353c8} leave \textbf{OPEN} the regime in which post-co-location local computation is \emph{charged} while short non-interactive MA proofs (such as Williams--Xi TR26-378 proofs of length $T^{3/4+o(1)}$) are available. We analyze this regime rigorously on a charged single-tape Turing machine.
+
+\begin{definition}[Charged Single-Tape MA Verifier $\MA_1\text{-}\mathrm{TIME}(T(N), m(N))$]
+A \emph{single-tape MA verifier} $V$ with finite state set $Q$ ($q = |Q| \ge 2$) and tape alphabet $\Sigma$ ($\sigma = |\Sigma| \ge 2$) is a randomized single-tape Turing machine (at each step, $V$ transitions according to a distribution depending only on its current state and scanned tape symbol, equivalently using private one-way random coins). On input $x \in \{0,1\}^N$ and Merlin proof $\pi \in \Sigma^m$ (bit-length $M := m \log_2 \sigma$), the tape is initialized to $\pi \,\#\, x$ (or $x \,\#\, \pi$), with the head at cell~1. We say $V$ decides a language $L \subseteq \{0,1\}^*$ in worst-case time $T(N)$ with proof length $m(N)$ if on every input $x \in \{0,1\}^N$, every proof $\pi \in \Sigma^{m(N)}$, and every coin outcome $r$, $V$ halts within $T(N)$ steps, and:
+\begin{itemize}
+  \item \textbf{Completeness:} $x \in L \implies \exists \pi \in \Sigma^{m(N)}$ such that $\Prb_r[V(x,\pi,r) = 1] \ge 2/3$.
+  \item \textbf{Soundness:} $x \notin L \implies \forall \pi \in \Sigma^{m(N)}$, $\Prb_r[V(x,\pi,r) = 1] \le 1/3$.
+\end{itemize}
+\end{definition}
+
+For integers $k, d \ge 1$ and $N = 2k + d$, define the \emph{padded Inner Product} and \emph{padded Map-Equality} languages on inputs $x = (u, 0^d, v) \in \{0,1\}^N$ ($u, v \in \{0,1\}^k$):
+\[
+  \IP_{k,d}(u, 0^d, v) := \Big(\sum_{i=1}^k u_i v_i \Big) \bmod 2, \qquad
+  \EQ_{k,d}(u, 0^d, v) := \mathbf{1}[u = v].
+\]
+We fix $k = d = \lfloor N/3 \rfloor$ so that $d = \Theta(N)$ buffer cells separate $u$ and $v$. Note that both $\IP_{k,d}$ and $\EQ_{k,d}$ lie in $\mathrm{L} \subseteq \mathrm{P} \subseteq \mathrm{NP}$ and reduce via linear-size Tseitin/gadget encodings to 3-SAT and EB4.
+
+\subsection{Lemma 1: Reduction from $\MA_1$ to Two-Party $\MA^{\mathrm{cc}}$}
+
+\begin{lemma}[1-Tape MA Cut-Averaging Reduction, \textbf{PROVED/EXACT}]\label{lem:reduction}
+Let $V$ be a single-tape MA verifier with $q$ states, alphabet size $\sigma$, proof length $m$ ($M = m\log_2\sigma$ bits), and worst-case time $T$ deciding a Boolean function $f(u,v)$ on padded inputs $(u, 0^d, v)$ (with no proof symbols placed inside the $d$-cell buffer). Then:
+\begin{enumerate}
+  \item[(a)] If $f$ depends non-trivially on $v$ (i.e., $\exists u, v_0, v_1$ with $f(u,v_0) \neq f(u,v_1)$), then $T \ge d$.
+  \item[(b)] There exists a two-party public-coin $\MA^{\mathrm{cc}}$ communication protocol $\Pi$ for $f(u,v)$ with Merlin broadcast length $M$ bits, worst-case interactive communication
+  \[
+    C \le \left\lfloor \frac{12 T}{d} \right\rfloor \lceil \log_2 q \rceil + 1 \text{ bits,}
+  \]
+  completeness $\ge 7/12$, and soundness $\le 1/3$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For (a), if $T < d$, then starting from cell~1 (to the left of the $d$-cell buffer), the head never reaches $v$ on any run $(u, 0^d, v, \pi, r)$, so $\Prb_r[V((u,0^d,v),\pi,r)=1]$ is independent of $v$, contradicting completeness $\ge 2/3$ and soundness $\le 1/3$ on $(u, v_0)$ vs.\ $(u, v_1)$. (If $\pi$ is on the right and the head starts on the right of the buffer, the symmetric argument applies using non-trivial dependence on $u$.)
+
+For (b), Alice holds $u$ and Bob holds $v$. Merlin broadcasts $\pi \in \Sigma^m$ ($M$ bits) to both Alice and Bob. Using public randomness, Alice and Bob sample a uniformly random cut $c \in \{1, \dots, d\}$ inside the $d$-cell buffer. They simulate $V$ on $(u, 0^d, v)$ with proof $\pi$ using independent private coins: Alice maintains the tape to the left of cut $c$ and Bob maintains the tape to the right of cut $c$. Whenever $V$'s head crosses cut $c$, the active party sends $V$'s current state $s \in Q$ ($\lceil \log_2 q \rceil$ bits) to the other party. Since the starting side is fixed, the sender alternates deterministically. If the number of crossings $C_c(x,\pi,r)$ exceeds $K := \lfloor 12 T / d \rfloor$, both parties abort and output $0$. Otherwise, when $V$ halts, the halting party sends $1$ bit indicating accept/reject. Total interactive communication is at most $K \lceil \log_2 q \rceil + 1$ bits.
+
+For any fixed $(x, \pi, r)$, each step crosses at most one cut, so $\sum_{c=1}^d C_c(x,\pi,r) \le T$, giving $\Ex_{c,r}[C_c(x,\pi,r)] \le T/d$. By Markov's inequality,
+\[
+  \Prb_{c,r}\!\left[C_c(x,\pi,r) > \frac{12T}{d}\right] \le \frac{1}{12}.
+\]
+Hence:
+\begin{itemize}
+  \item If $f(u,v) = 1$, taking the witness $\pi$ with $\Prb_r[V(x,\pi,r)=1] \ge 2/3$ gives $\Prb_{c,r}[\Pi(u,v,\pi) = 1] \ge 2/3 - 1/12 = 7/12$.
+  \item If $f(u,v) = 0$, aborting to $0$ only decreases acceptance probability, so for every $\pi$, $\Prb_{c,r}[\Pi(u,v,\pi) = 1] \le \Prb_r[V(x,\pi,r) = 1] \le 1/3$. \qedhere
+\end{itemize}
+\end{proof}
+
+\subsection{Theorem 1: Self-Contained Exact Time--Proof Lower Bound for Padded $\IP_k$}
+
+We recall Lindsey's Lemma (\textbf{KNOWN THEOREM}): for the $2^k \times 2^k$ sign matrix $H_{u,v} = (-1)^{\langle u, v \rangle \bmod 2}$ of $\IP_k$, $H^T H = 2^k I$ so $\|H\|_2 = 2^{k/2}$. Thus for every combinatorial rectangle $R = A \times B \subseteq \{0,1\}^k \times \{0,1\}^k$, letting $\mu$ denote the uniform distribution on $\{0,1\}^k \times \{0,1\}^k$,
+\begin{equation}\label{eq:lindsey}
+  \disc_\mu(R) := \left|\Prb_\mu[(u,v) \in R \wedge \IP_k = 1] - \Prb_\mu[(u,v) \in R \wedge \IP_k = 0]\right|
+  = \frac{|\mathbf{1}_A^T H \mathbf{1}_B|}{2^{2k}}
+  \le \frac{2^{k/2}\sqrt{|A||B|}}{2^{2k}}
+  = 2^{-k/2}\sqrt{\mu(R)}.
+\end{equation}
+
+\begin{theorem}[Exact Single-Tape MA Time--Proof Lower Bound for $\IP_{k,d}$, \textbf{PROVED/EXACT}]\label{thm:ma-lb}
+Let $k \ge 2$ and $d \ge 1$. Every single-tape MA verifier $V$ with $q \ge 2$ states, alphabet size $\sigma \ge 2$, proof length $m$ ($M = m\log_2\sigma$ bits), and worst-case time $T$ deciding $\IP_{k,d}$ satisfies
+\begin{equation}\label{eq:exact-lb}
+  \lceil 23(M + 3)\rceil \left(\frac{12 T \lceil \log_2 q \rceil}{d} + 1\right) + 2M \ge k - 4.
+\end{equation}
+In particular, for $k = d = \lfloor N/3 \rfloor$:
+\begin{enumerate}
+  \item[(a)] $T \cdot (M + 1) = \Omega_{q,\sigma}(N^2)$ across the entire range $M \ge 0$.
+  \item[(b)] For $M = 0$ (purely randomized $\BPP$ single-tape TM), $T \ge \frac{d(k - 73)}{828\lceil\log_2 q\rceil} = \Omega_q(N^2)$.
+  \item[(c)] For any short MA proof with $M = O(T^\gamma)$ ($\gamma \in [0, 1)$), $T = \Omega_{q,\sigma}\!\left(N^{2/(1+\gamma)}\right)$. In particular, for Williams--Xi style proofs of length $M = O(T^{3/4 + \delta})$, $T = \Omega_{q,\sigma}\!\left(N^{8/7 - O(\delta)}\right)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+By Lemma~\ref{lem:reduction}(b), there is a public-coin $\MA^{\mathrm{cc}}$ protocol $\Pi$ for $\IP_k$ with Merlin proof length $M$ bits, interactive communication $C \le \frac{12T}{d}\lceil\log_2 q\rceil + 1$ bits, completeness $\ge 7/12 = 14/24$, and soundness $\le 1/3 = 8/24$.
+
+Let $t := \lceil 23(M + 3) \rceil$, and let $\Pi^{(t)}$ run $t$ independent copies of $\Pi$ using the same Merlin proof $\pi$ and accept iff the fraction of accepting runs is at least $\tau := 11/24$. Note that $14/24 - 11/24 = 11/24 - 8/24 = 1/8$. By Hoeffding's inequality, since $23/32 > \ln 2$:
+\begin{itemize}
+  \item For every $x \in \IP_k^{-1}(1)$, there exists $\pi_x \in \{0,1\}^M$ such that $\Prb[\Pi^{(t)}(x,\pi_x) = 0] \le \exp(-2t(1/8)^2) = \exp(-t/32) \le 2^{-M-3}$.
+  \item For every $x \in \IP_k^{-1}(0)$ and every $\pi \in \{0,1\}^M$, $\Prb[\Pi^{(t)}(x,\pi) = 1] \le \exp(-t/32) \le 2^{-M-3}$.
+\end{itemize}
+For each $\pi \in \{0,1\}^M$, define $S_\pi := \{x \in \IP_k^{-1}(1) : \Prb[\Pi^{(t)}(x,\pi)=1] \ge 1 - 2^{-M-3}\}$. Then $\bigcup_{\pi} S_\pi = \IP_k^{-1}(1)$. Since $|\IP_k^{-1}(1)| = 2^{k-1}(2^k - 1)$, for all $k \ge 2$ we have $\mu(\IP_k^{-1}(1)) = \frac{1}{2}(1 - 2^{-k}) \ge \frac{3}{8}$ and $\mu(\IP_k^{-1}(0)) = \frac{1}{2}(1 + 2^{-k}) \le \frac{5}{8}$. By pigeonhole, there exists a single proof $\pi^* \in \{0,1\}^M$ with $\mu(S_{\pi^*}) \ge \frac{3}{8} \cdot 2^{-M}$.
+
+Let $R_{\mathrm{coins}}$ denote the coins of $\Pi^{(t)}$ with fixed proof $\pi^*$. Its expected bias under $\mu$ satisfies
+\begin{align*}
+  \Ex_{R_{\mathrm{coins}}}\!\Big[\Prb_\mu[\Pi^{(t)}_{\pi^*}=1 \wedge \IP_k=1] - \Prb_\mu[\Pi^{(t)}_{\pi^*}=1 \wedge \IP_k=0]\Big]
+  &\ge \mu(S_{\pi^*})(1 - 2^{-M-3}) - \mu(\IP_k^{-1}(0)) \cdot 2^{-M-3} \\
+  &\ge \frac{3}{8} \cdot \frac{7}{8} \cdot 2^{-M} - \frac{5}{8} \cdot \frac{1}{8} \cdot 2^{-M}
+  = \frac{16}{64} \cdot 2^{-M} = \frac{1}{4} \cdot 2^{-M}.
+\end{align*}
+Hence there exists a fixed coin string $r^*$ such that the deterministic $tC$-bit protocol $D := \Pi^{(t)}_{\pi^*, r^*}$ has bias at least $\frac{1}{4} \cdot 2^{-M}$. Since $D$ partitions $\{0,1\}^k \times \{0,1\}^k$ into at most $2^{tC}$ monochromatic rectangles, its accepting rectangles $R_1, \dots, R_L$ ($L \le 2^{tC}$) are disjoint. Applying~\eqref{eq:lindsey} and Cauchy--Schwarz:
+\[
+  \frac{1}{4} \cdot 2^{-M}
+  \le \sum_{j=1}^L \disc_\mu(R_j)
+  \le 2^{-k/2} \sum_{j=1}^L \sqrt{\mu(R_j)}
+  \le 2^{-k/2} \sqrt{L \sum_{j=1}^L \mu(R_j)}
+  \le 2^{-k/2} \sqrt{L}
+  \le 2^{(tC - k)/2}.
+\]
+Taking $\log_2$ yields $-2 - M \le (tC - k)/2$, i.e., $tC + 2M \ge k - 4$, which is~\eqref{eq:exact-lb}.
+
+For (a), if $\lceil 23(M+3) \rceil + 2M \le (k - 4)/2$, then~\eqref{eq:exact-lb} forces $\lceil 23(M+3)\rceil \cdot \frac{12T\lceil\log_2 q\rceil}{d} \ge (k-4)/2$, so $T(M+1) = \Omega_{q,\sigma}(kd) = \Omega_{q,\sigma}(N^2)$. Otherwise $M = \Omega(k) = \Omega(N)$, and Lemma~\ref{lem:reduction}(a) gives $T \ge d = \Omega(N)$, so again $T(M+1) = \Omega(N^2)$. Claims (b) and (c) follow immediately by substituting $M=0$ and $M = O(T^\gamma)$ into~\eqref{eq:exact-lb} and (a).
+\end{proof}
+
+\subsection{Theorem 2: Matching 1-Tape MA Upper Bound and Map-Equality Separation}
+
+\begin{theorem}[Matching Polynomial-Batching Upper Bound \& $\EQ$ Separation, \textbf{PROVED/EXACT}]\label{thm:ub}
+Let $k = d = \lfloor N/3 \rfloor$.
+\begin{enumerate}
+  \item[(a)] \textbf{(Matching 1-tape MA upper bound for $\IP_{k,d}$):} For every block count $s \in \{1, \dots, k\}$ with block size $b := \lceil k/s \rceil$, $\IP_{k,d}$ is decided by a one-sided-error single-tape MA verifier with completeness $1$, soundness $< 1/4$, proof bit-length
+  \[
+    M = O\!\left(\frac{N}{s}\log N\right), \qquad
+    T = O\!\left(N s \log N + N \log^2 N\right),
+  \]
+  achieving $T \cdot M = O\!\left(N^2 \log^2 N + \frac{N^2}{s}\log^3 N\right)$ across the entire tradeoff spectrum $M \in [\log N, N\log N]$.
+  \item[(b)] \textbf{(Randomness collapse of Map-Equality $\EQ_{k,d}$):} With \emph{zero} Merlin proof bits ($M = 0$), $\EQ_{k,d}$ is decided by a one-sided-error randomized ($\BPP$) single-tape TM in time $T = O(N \log^2 N)$ with soundness error $\le 1/(4k)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For (a), fix a prime $p \in [8k, 16k]$ (so $\log_2 p = O(\log N)$). Pad $u, v$ with zeros to length $sb$ and partition them into $s$ blocks $u^{(1)}, \dots, u^{(s)}$ and $v^{(1)}, \dots, v^{(s)}$ of length $b$. Define the degree-$<b$ polynomials over $\mathbb{F}_p$:
+\[
+  U_j(X) := \sum_{t=0}^{b-1} u^{(j)}_t X^t, \qquad
+  \widetilde{V}_j(X) := \sum_{t=0}^{b-1} v^{(j)}_t X^{b-1-t}, \qquad
+  P(X) := \sum_{j=1}^s U_j(X)\widetilde{V}_j(X) \in \mathbb{F}_p[X].
+\]
+Observe that $\deg(P) \le 2b - 2$, and the coefficient of $X^{b-1}$ in $P(X)$ over $\mathbb{Z}$ is $\sum_{j=1}^s \sum_{t=0}^{b-1} u^{(j)}_t v^{(j)}_t = \langle u, v \rangle_{\mathbb{Z}} \le k < p$, so $[X^{b-1}] P(X) \bmod 2 = \IP_k(u,v)$ with no wrap-around mod $p$.
+
+\emph{Merlin's proof:} The $2b - 1$ coefficients of $P(X)$ in $\mathbb{F}_p$, taking $M = (2b-1)\lceil\log_2 p\rceil = O((N/s)\log N)$ bits.
+
+\emph{Arthur's 1-tape verification:}
+\begin{enumerate}
+  \item Sample a uniformly random $r \in \mathbb{F}_p$ ($O(\log N)$ bits) and evaluate $P(r) \bmod p$ via Horner's method in one pass over $\pi$: $O(b \log^2 p)$ steps. Check that $[X^{b-1}]P(X) \equiv 1 \pmod 2$; if not, reject.
+  \item Sweep through $u$ block by block ($j = 1, \dots, s$): evaluate $U_j(r) \bmod p$ in $O(b\log^2 p)$ steps using a sliding $O(\log p)$-cell workspace, and carry the $j$ accumulated values $U_1(r), \dots, U_j(r)$ (width $O(j\log p)$ cells) across block $j$ in $O(b j \log p)$ steps. Total over $u$: $O(sb \log^2 p + b s^2 \log p) = O(k\log^2 p + k s \log p)$ steps.
+  \item Carry the $s$ values $U_1(r), \dots, U_s(r)$ (width $O(s\log p)$) across the $d$-cell buffer: $O(d s \log p)$ steps.
+  \item Sweep through $v$ block by block ($j = 1, \dots, s$): evaluate $\widetilde{V}_j(r) \bmod p$ ($O(b\log^2 p)$ steps), accumulate $U_j(r)\widetilde{V}_j(r)$ into $\mathrm{acc} \bmod p$, and carry the remaining $s - j + 1$ values across block $j$. Total: $O(k\log^2 p + k s \log p)$ steps.
+  \item Accept iff $\mathrm{acc} \equiv P(r) \pmod p$.
+\end{enumerate}
+Total 1-tape time is $T = O((k+d)s\log p + k\log^2 p) = O(Ns\log N + N\log^2 N)$. Completeness is $1$. If $\IP_k(u,v) = 0$ and Merlin supplies a claimed polynomial $\widehat{P}(X)$ with $[\widehat{P}]_{b-1} \equiv 1 \pmod 2$, then $\widehat{P}(X) \neq P(X)$ in $\mathbb{F}_p[X]$; by Schwartz--Zippel, $\Prb_r[\widehat{P}(r) = P(r)] \le (2b-2)/p < 2k/(8k) = 1/4$.
+
+For (b), fix a prime $p \in [4k^2, 8k^2]$ ($\log_2 p = O(\log N)$). Arthur samples $r \in \mathbb{F}_p$, slides a $(p, r, \mathrm{acc})$ workspace of width $O(\log N)$ across $u$ to compute $h_r(u) = \sum_{i=0}^{k-1} u_i r^i \bmod p$ in $O(k\log^2 N)$ steps, carries $(p, r, h_r(u))$ across the $d$-cell buffer in $O(d\log N)$ steps, computes $h_r(v)$ in $O(k\log^2 N)$ steps, and accepts iff $h_r(u) = h_r(v)$. Completeness is $1$, and if $u \neq v$, Schwartz--Zippel gives $\Prb_r[h_r(u)=h_r(v)] \le (k-1)/p < 1/(4k)$.
+\end{proof}
+
+\subsection{Theorem 3: Quadratic Ceiling of Cut-Averaging and Complexity Barrier}
+
+\begin{theorem}[Cut-Averaging Ceiling \& Charged-Local MA Barrier, \textbf{PROVED/EXACT}]\label{thm:barrier}
+\begin{enumerate}
+  \item[(a)] \textbf{(Universal quadratic ceiling of single-cut $\MA^{\mathrm{cc}}$ bounds):} For every language $L \subseteq \{0,1\}^*$ and every single-cut partition $(u, v)$ of $\{0,1\}^N$, the two-party communication complexity satisfies $\MA^{\mathrm{cc}}(L) \le \min(|u|, |v|) + 1 \le N/2 + 1$. Consequently, no single-cut crossing-sequence or $\MA^{\mathrm{cc}}$ cut-averaging reduction (Lemma~\ref{lem:reduction}) can prove a lower bound exceeding $T = \Omega(N^2)$ on $\MA_1\text{-}\mathrm{TIME}(T, m)$.
+  \item[(b)] \textbf{(Superpolynomial charged-local MA barrier):} For any language $L \in \mathrm{NP}$:
+  \begin{align*}
+    L \notin \MA_1\text{-}\mathrm{TIME}(N^{O(1)}, N^{O(1)}) &\iff L \notin \MA \implies \mathrm{NP} \not\subseteq \MA \implies \mathrm{P} \neq \mathrm{NP}, \\
+    L \notin \MA_1\text{-}\mathrm{TIME}(N^{O(1)}, T^{3/4+o(1)}) &\implies L \notin \mathrm{P} \implies \mathrm{P} \neq \mathrm{NP}.
+  \end{align*}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For (a), Alice can deterministically send $u$ to Bob in $|u| \le N/2$ bits (with $M=0$), and Bob outputs $L(u,v)$ in $1$ bit. Since $\sum_{c=1}^{N-1} C_c \le T$, the cut-averaging method yields at most $T \ge \sum_c \Omega(C_c) = O(N^2)$.
+
+For (b), every multi-tape MA verifier running in time $t(N)$ with proof length $m(N)$ is simulated by a single-tape MA verifier in time $T(N) = O(t(N)^2)$ with the same proof length $m(N)$ (\textbf{KNOWN THEOREM}, Hennie--Stearns/standard 1-tape simulation applied to Arthur's tape). Hence $\MA_1\text{-}\mathrm{TIME}(N^{O(1)}, N^{O(1)}) = \MA$, giving the first equivalence. For the second implication, every deterministic polynomial-time algorithm runs in $\MA_1\text{-}\mathrm{TIME}(N^{O(1)}, 0) \subseteq \MA_1\text{-}\mathrm{TIME}(N^{O(1)}, T^{3/4+o(1)})$, so excluding $L \in \mathrm{NP}$ from that class implies $L \notin \mathrm{P}$ and therefore $\mathrm{P} \neq \mathrm{NP}$.
+\end{proof}
+
+\section{Computational Verification (\textbf{COMPUTATIONAL})}
+
+We implemented and executed \texttt{code/2026-12-19\_1252\_ma\_ip\_tradeoff\_verify.py} (saved alongside its exact output \texttt{code/2026-12-19\_1252\_ma\_ip\_tradeoff\_output.txt}) to verify:
+\begin{enumerate}
+  \item \textbf{Lindsey's Lemma exactness ($k=2,\dots,8$):} $\mu(\IP_k=1) \ge 3/8$, $\mu(\IP_k=0) \le 5/8$, 200 random rectangles per $k$ all satisfy $\disc_\mu(R) \le 2^{-k/2}\sqrt{\mu(R)}$, and the orthogonal-subspace rectangle $A=\{u:u_0=0\}, B=\{v:v_1=\dots=v_{k-1}=0\}$ achieves ratio $1.0000$.
+  \item \textbf{Theorem~\ref{thm:ub}(a) simulation ($k \in \{32, 64, 128\}$, $s \in \{1,4,8,16,32\}$, 400 trials each):} exact completeness $1.000$, empirical cheating soundness $\le 0.0152$ (well below the Schwartz--Zippel bound $(2b-2)/p < 0.25$), and $T \cdot M / (N^2 \log^2 p) \in [0.546, 2.556]$ for all $s \ge 4$.
+  \item \textbf{Theorem~\ref{thm:ub}(b) simulation ($k \in \{32, 64, 128, 256\}$, 300 trials each):} $M=0$, $T_{\mathrm{eq}}/(N\log^2 p) \in [0.982, 1.128]$, completeness $1.000$, and empirical soundness error $0.0000$ on single-bit adversarial differences.
+\end{enumerate}
+
+\begin{verbatim}
+=== PART 1: EXACT LINDSEY DISCREPANCY CHECK FOR IP_k ===
+k=2: mu(IP=1)=0.37500, mu(IP=0)=0.62500, max_rand_ratio=1.0000, tight_subspace_ratio=1.0000 (PASS)
+k=8: mu(IP=1)=0.49805, mu(IP=0)=0.50195, max_rand_ratio=0.2323, tight_subspace_ratio=1.0000 (PASS)
+
+=== PART 2: 1-TAPE MA POLYNOMIAL-BATCHING VERIFIER FOR PADDED IP_k (k=128, N=384, p=1031) ===
+s= 1, b=128 | M=2805b, T=  76010, T*M/(N^2 log^2 p)=11.950 | comp=1.000, cheat_emp=0.0049 <= SZ=0.2464
+s= 4, b= 32 | M= 693b, T=  65813, T*M/(N^2 log^2 p)= 2.556 | comp=1.000, cheat_emp=0.0000 <= SZ=0.0601
+s= 8, b= 16 | M= 341b, T=  84249, T*M/(N^2 log^2 p)= 1.610 | comp=1.000, cheat_emp=0.0152 <= SZ=0.0291
+s=16, b=  8 | M= 165b, T= 127985, T*M/(N^2 log^2 p)= 1.184 | comp=1.000, cheat_emp=0.0000 <= SZ=0.0136
+s=32, b=  4 | M=  77b, T= 218889, T*M/(N^2 log^2 p)= 0.945 | comp=1.000, cheat_emp=0.0000 <= SZ=0.0058
+
+=== PART 3: 1-TAPE BPP (M=0) MAP-EQUALITY VERIFIER (O(N log^2 N)) ===
+k= 32, N= 96, p=  4099 (logp=13) | M=0, T_eq= 18304, T_eq/(N log^2 p)=1.128 | comp=1.000, emp_err=0.0000
+k=256, N=768, p=262147 (logp=19) | M=0, T_eq=272384, T_eq/(N log^2 p)=0.982 | comp=1.000, emp_err=0.0000
+\end{verbatim}
+
+\section{Scope, Limits, and Status}
+\begin{itemize}
+  \item \textbf{Model scope:} Theorems~\ref{thm:ma-lb}--\ref{thm:barrier} apply strictly to the charged single-tape MA Turing machine model (with no free global oracles or global attention). They do \emph{not} yield an unrestricted multi-tape or circuit lower bound.
+  \item \textbf{Implications for \texttt{DYNAMIC-COMPATIBILITY-OBLIGATION1}:} (i)~In the charged single-tape model with randomness/MA, Map-Equality collapses to $O(N\log^2 N)$ and is the wrong target problem; Inner Product $\IP_{k,d}$ (or a 3-SAT/EB4 encoding thereof) is the sharp benchmark, satisfying $T \cdot (M+1) = \tilde{\Theta}(N^2)$ and $T = \Omega(N^{8/7})$ under Williams--Xi $T^{3/4}$-length proofs. (ii)~Any superpolynomial lower bound in the charged-local single-tape MA regime cannot come from single-cut communication arguments (capped at $O(N^2)$) and is at least as hard as proving $\mathrm{P} \neq \mathrm{NP}$.
+  \item \textbf{Status:} Lemma~\ref{lem:reduction} and Theorems~\ref{thm:ma-lb}, \ref{thm:ub}, \ref{thm:barrier} are \textbf{PROVED/EXACT}; Section~3 is \textbf{COMPUTATIONAL}; Lindsey's Lemma and 1-tape simulation are \textbf{KNOWN THEOREM}. \textbf{P vs NP remains OPEN.}
+\end{itemize}
+
+\end{document}
