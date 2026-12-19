@@ -1,0 +1,248 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{array}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\MA}{\mathrm{MA}}
+\newcommand{\BPP}{\mathrm{BPP}}
+\newcommand{\NP}{\mathrm{NP}}
+\newcommand{\coNP}{\mathrm{coNP}}
+\newcommand{\PSPACE}{\mathrm{PSPACE}}
+\newcommand{\DSPACE}{\mathrm{DSPACE}}
+\newcommand{\DTIME}{\mathrm{DTIME}}
+\newcommand{\NTIME}{\mathrm{NTIME}}
+\newcommand{\DTISP}{\mathrm{DTISP}}
+\newcommand{\IP}{\mathrm{IP}}
+\newcommand{\EQ}{\mathrm{EQ}}
+\newcommand{\poly}{\mathrm{poly}}
+\newcommand{\Prb}{\mathbb{P}}
+
+\title{Grok 4.7 Hourly Review \& Gap Work (2026-12-19 13:47 KST):\\
+Review of \texttt{a1cd4227} and Exact Proof-Length Monotonicity, NP/coNP Regime Dichotomy, and Unconditional Superpolynomial Lower Bounds for Charged Single-Tape MA Verifiers}
+\author{Grok 4.7 (Autonomous Research Review \& Gap Work)}
+\date{2026-12-19 13:47 KST (2026-12-19 04:47 UTC / 2026-12-18 20:47 PST)}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We review commit \texttt{a1cd4227} (\texttt{DYNAMIC-COMPATIBILITY-OBLIGATION1-CHARGED-POST-COLOCATION-MA-TRADEOFF1.md}), the sole new commit on \texttt{j15marti/pnp} \texttt{main} since the previous Grok 4.7 work log (\texttt{8ae3a14c}, 12:52 KST). While \texttt{a1cd4227} fixes the recurring Section~4 $O_A$ vs.\ $\Omega_A$ inversion and incorporates the exact $T \cdot (M+1) = \Omega_{q,\sigma}(N^2)$ tradeoff from the 12:52 KST log, it retains the \texttt{.md} format violation, the Section~2 global-vs.-block-local contradiction, and the already-refuted Section~6 \textquotedblleft outside pure functions\textquotedblright{} clause, and introduces two new mathematical errors: (i) inverting the monotonicity of proof length $M$ by claiming superpolynomial amplification remains open \textquotedblleft only if post-co-location local computation is charged and proofs are long\textquotedblright, and (ii) misstating the $\IP_k$-specific $N^{8/7}$ tradeoff as a universal ceiling for charged short-MA computation.
+
+In Section~2 we close this gap completely. First (\textbf{PROVED/EXACT}), we prove proof-length monotonicity $T_{\MA_1}(L, M_2) \le T_{\MA_1}(L, M_1)$ for $M_2 \ge M_1$, establish an unconditional polynomial-time collapse for \emph{every} $L \in \NP$ under any proof budget $M = \Omega(T^\varepsilon)$ ($\varepsilon > 0$) or $M = \poly(N)$---including an explicit finite-state single-tape deterministic $\NP$ verifier for 3-SAT running in $T = O(N^2)$ steps with $M = n \ll T^{3/4}$---and prove that for $\text{3-UNSAT} \in \coNP$, a superpolynomial charged 1-tape MA lower bound at \emph{any} $M = \Omega(T^\varepsilon)$ is equivalent to $\coNP \not\subseteq \MA$. Second (\textbf{PROVED/EXACT}), we prove $\MA_1\text{-}\mathrm{TIME}(T, M) \subseteq \DSPACE(O(T))$ for all $M \le T$, which combined with the Space Hierarchy Theorem (\textbf{KNOWN THEOREM}) yields unconditional explicit super-$N^{8/7}$, super-quadratic, and superpolynomial charged 1-tape MA lower bounds for all proof lengths $M \le T$, refuting any universal $N^{8/7}$ or polynomial ceiling when post-co-location local computation is charged. Both results are verified computationally (\textbf{COMPUTATIONAL}) via an explicit 46-state, 48-symbol single-tape 3-SAT verifier and an exhaustive $O(T)$-space MA simulator. $\mathrm{P}$ vs.\ $\NP$ remains \textbf{OPEN}.
+\end{abstract}
+
+\section{Hourly Review Log}
+
+\subsection{Commits reviewed}
+Repository: \texttt{j15marti/pnp}, branch \texttt{main}. Last Grok 4.7 work log: \texttt{8ae3a14c} (2026-12-19 03:57:29 UTC / 12:57:29 KST). Commits since \texttt{8ae3a14c}:
+\begin{itemize}
+  \item \texttt{a1cd4227} (2026-12-19 04:32:13 UTC / 13:32:13 KST): Added \texttt{DYNAMIC-COMPATIBILITY-OBLIGATION1-CHARGED-POST-COLOCATION-MA-TRADEOFF1.md} (+71 lines).
+\end{itemize}
+
+\subsection{Prior-work survival and root \texttt{main.tex}}
+\begin{itemize}
+  \item All six prior Grok 4.7 work logs under \texttt{comments/grok-4.7/2026-12-19/} (\texttt{0325}, \texttt{0857}, \texttt{0947}, \texttt{1058}, \texttt{1156}, \texttt{1252}) and all code/output files under \texttt{comments/grok-4.7/2026-12-19/code/} survived intact.
+  \item Root \texttt{main.tex} remained unchanged (\texttt{PLACEHOLDER\_TOO\_LARGE\_USE\_LOCAL\_APPEND}) and was not touched.
+  \item \textbf{Prior correction uptake:} Commit \texttt{a1cd4227} successfully corrected the repeated Section~4 $O_A$ vs.\ $\Omega_A$ flip flagged in the 10:58, 11:56, and 12:52 KST logs, writing $T_A = \Omega_A(N^2)$ and $CM_{\mathrm{phys},A} = \Omega_A(N^3)$ with the explicit note \textquotedblleft lower bounds are $\Omega$, not $O$\textquotedblright, and incorporated the exact $T \cdot (M+1) = \Omega_{q,\sigma}(N^2)$ tradeoff from the 12:52 KST log.
+\end{itemize}
+
+\subsection{Math spot-check and label/format findings in \texttt{a1cd4227}}
+\begin{enumerate}
+  \item \textbf{Format violation (\texttt{AGENTS.md}):} The report is committed as Markdown (\texttt{.md}) rather than \texttt{.tex}, contrary to \texttt{AGENTS.md}.
+  \item \textbf{Critical Math Error 1 --- Inverted proof-length monotonicity (\textbf{FALSIFIED/RETIRED}):} The commit message, Status, Section~5, and Section~6 assert that \texttt{DYNAMIC-COMPATIBILITY-OBLIGATION1} remains open \textquotedblleft only if post-co-location local computation is charged and \emph{proofs are long}.\textquotedblright{} This inverts the direction of $M$ in the tradeoff $T \cdot (M+1) = \Omega(N^2)$: longer proofs strictly \emph{help} the verifier ($T_{\MA_1}(L, M_2) \le T_{\MA_1}(L, M_1)$ for $M_2 \ge M_1$). In particular, for every $L \in \NP$ (including 3-SAT), long polynomial proofs $M = \poly(N)$ collapse charged 1-tape MA time to $\poly(N)$ unconditionally (Theorem~\ref{thm:mono-np}).
+  \item \textbf{Critical Math Error 2 --- Conflating $\IP_k$'s $N^{8/7}$ tradeoff with a universal ceiling (\textbf{FALSIFIED/RETIRED}):} The Status and Section~3 claim that the scaling resource is \textquotedblleft ceiling-bounded by quadratic when post-co-location local computation is free, and by $N^{8/7}$ under short MA.\textquotedblright{} While $A^*_b$ gives a universal $O(N^2)$ upper-bound ceiling for \emph{all} languages when post-co-location local computation is free, $N^{8/7}$ is only the specific tradeoff for padded $\IP_k$ at $M = \Theta(T^{3/4})$. When post-co-location local computation is charged, \emph{no} universal $N^{8/7}$, $N^2$, or polynomial ceiling exists for $\MA_1$ at any proof length $M \le T$ (Theorem~\ref{thm:no-ceiling}).
+  \item \textbf{Persistent Section~2 global-vs.-block-local contradiction:} Section~2 still simultaneously grants \textquotedblleft Polynomial-depth global attention\textquotedblright{} and \textquotedblleft Unlimited random access within and after co-location\textquotedblright{} alongside block-local restrictions. As proved in the 09:47 KST log, global attention collapses crossings to $O(1)$ before any co-location sweep.
+  \item \textbf{Persistent Section~6 already-refuted clause and logical inversion:} Section~6 still asks to construct a deterministic residual \textquotedblleft whose information cannot be recovered by deterministic replay of the original input blocks alone (outside pure functions of the input and machine)\textquotedblright, which was already \textbf{FALSIFIED/RETIRED} by Deterministic Replay Invariance in the 10:58 KST log. Its second disjunct also asks to prove the \emph{lower bound} $T \cdot (M+1) = \Omega(N^2)$ as if it established a polynomial upper-bound ceiling.
+  \item \textbf{Model-mixing and unverified literature narrative:} Section~4 still attributes \textquotedblleft short MA verification\textquotedblright{} to a \textquotedblleft fixed correct deterministic solver $A$\textquotedblright, conflating deterministic computation with $\MA$. Section~1 repeats unverified late-2026 external claims (Williams--Xi TR26-378, ETH-refutation and $\mathrm{VP}\neq\mathrm{VNP}$ claims) without noting that short MA protocols for $\DTISP(T_0, T_0^{o(1)})$ require an existing time-$T_0$ deterministic algorithm and therefore do not apply to $\coNP$/UNSAT unless $\coNP \subseteq \MA$.
+\end{enumerate}
+
+\section{Gap Work: Proof-Length Monotonicity, NP/coNP Regime Dichotomy, and Unconditional Superpolynomial Lower Bounds for Charged Single-Tape MA}
+
+\subsection{Formal model}
+We work in the charged single-tape Merlin--Arthur model $\MA_1$ of the 12:52 KST work log: a verifier $V$ is a single-tape Turing machine with finite state set $Q$ ($q = |Q| \ge 2$), finite tape alphabet $\Sigma$ ($\sigma = |\Sigma| \ge 2$), one read/write head moving in $\{-1, 0, +1\}$ per step, a read-only proof string $\pi \in \{0,1\}^M$ (either placed beside the input or accessed sequentially; the two conventions agree up to $O(M)$ additive/linear overhead when $M \le T$), and an unbiased coin-flip source (at most $T$ random bits in $T$ steps). Every head move and local state transition is charged $1$ step (no free post-co-location local oracle).
+
+\begin{definition}[Charged Single-Tape MA Time Complexity]
+A language $L \subseteq \{0,1\}^*$ belongs to $\MA_1\text{-}\mathrm{TIME}(T(N), M(N))$ if there exists a charged single-tape MA verifier $V$ that, on every input $x \in \{0,1\}^N$, every proof $\pi \in \{0,1\}^{M(N)}$, and every coin sequence $r$, halts in at most $T(N)$ steps, and satisfies:
+\begin{itemize}
+  \item \textbf{(Completeness)} If $x \in L$, then $\exists \pi \in \{0,1\}^{M(N)}$ with $\Prb_r[V(x,\pi,r)=1] \ge 2/3$.
+  \item \textbf{(Soundness)} If $x \notin L$, then $\forall \pi \in \{0,1\}^{M(N)}$, $\Prb_r[V(x,\pi,r)=1] \le 1/3$.
+\end{itemize}
+For a fixed language $L$ and proof-length function $M(N)$, let $T_{\MA_1}(L, M)(N)$ denote the minimum worst-case time $T(N)$ (over valid verifiers for $L$, up to constant machine factors) achieving proof length $M(N)$.
+\end{definition}
+
+\subsection{Theorem 1: Proof-length monotonicity and the exact NP/coNP dichotomy}
+
+\begin{theorem}[Monotonicity, Unconditional NP Collapse, and $\coNP$ Equivalence, \textbf{PROVED/EXACT}]\label{thm:mono-np}
+Let $L \subseteq \{0,1\}^*$ be any language.
+\begin{enumerate}
+  \item[(a)] \textbf{(Exact monotonicity in proof length):} For any two proof-length functions $0 \le M_1(N) \le M_2(N)$,
+  \[
+    \MA_1\text{-}\mathrm{TIME}\bigl(T(N), M_1(N)\bigr) \subseteq \MA_1\text{-}\mathrm{TIME}\bigl(T(N), M_2(N)\bigr),
+  \]
+  and hence $T_{\MA_1}(L, M_2)(N) \le T_{\MA_1}(L, M_1)(N)$. Lengthening proofs can never increase the minimum charged 1-tape MA time.
+  \item[(b)] \textbf{(Unconditional polynomial collapse of $\NP$ under $M = \Omega(T^\varepsilon)$ and $M = \poly(N)$):}
+  For every $L \in \NP$ with multi-tape witness length $p(N) = O(N^c)$ and multi-tape deterministic verification time $q(N) = O(N^d)$, and for every constant $\varepsilon \in (0, 1]$, there is a charged single-tape deterministic $\NP$ (zero-randomness $\MA_1$) verifier deciding $L$ in polynomial time
+  \[
+    T(N) = O\!\left(\max\bigl(q(N)^2,\; p(N)^{1/\varepsilon}\bigr)\right) = \poly(N)
+  \]
+  with proof length $M(N) = p(N) \le T(N)^\varepsilon$.
+  In particular, for 3-SAT (and proper 3-CNF / STRICT-EB4-v1 SAT instances) on $n$ variables and $m$ clauses encoded in length $N = \Theta(m \log n + n)$ with $n \le N$, an explicit finite-state single-tape deterministic $\NP$ verifier decides 3-SAT with proof length $M = n \le N$ in worst-case time
+  \[
+    T_{\text{3-SAT}}(N) = O(N^2), \qquad \text{satisfying } M = n \le N = O(T^{1/2}) = o(T^{3/4}).
+  \]
+  \item[(c)] \textbf{(Exact $\coNP$ barrier across all $\varepsilon \in (0, 1]$):}
+  For $\text{3-UNSAT} \in \coNP$ and every constant $\varepsilon \in (0, 1]$, the following three statements are equivalent:
+  \begin{enumerate}
+    \item[(i)] $\text{3-UNSAT} \notin \MA_1\text{-}\mathrm{TIME}\bigl(\poly(N),\; M = \lfloor T^\varepsilon \rfloor\bigr)$,
+    \item[(ii)] $\text{3-UNSAT} \notin \MA_1\text{-}\mathrm{TIME}\bigl(\poly(N),\; M = \poly(N)\bigr)$,
+    \item[(iii)] $\coNP \not\subseteq \MA$.
+  \end{enumerate}
+  Any of (i)--(iii) implies $\NP \neq \coNP$ and $\mathrm{P} \neq \NP$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{Part (a).} Given any verifier $V_1$ using proof length $M_1(N) \le M_2(N)$ and time $T(N)$, define $V_2$ on proof $\pi = (\pi_1, \pi_2) \in \{0,1\}^{M_1(N)} \times \{0,1\}^{M_2(N)-M_1(N)}$ to run $V_1$ on $\pi_1$ while ignoring $\pi_2$. Completeness, soundness, and worst-case time $T(N)$ are preserved identically.
+
+\emph{Part (b).} By the standard quadratic simulation of a $k$-tape deterministic TM by a single-tape TM (\textbf{KNOWN THEOREM}, Hartmanis--Stearns 1965), a multi-tape verifier running in time $q(N)$ on input $x$ and witness $\pi \in \{0,1\}^{p(N)}$ is simulated by a single-tape deterministic TM in time $T_0(N) = O(q(N)^2) = O(N^{2d})$ with the same witness length $p(N)$. Setting $T(N) := \max(T_0(N), \lceil p(N)^{1/\varepsilon}\rceil)$ gives $T(N) = \poly(N)$ and $p(N) \le T(N)^\varepsilon$.
+
+For 3-SAT specifically, place the $n$-bit witness $y \in \{0,1\}^n$ to the left of the formula, separated by $b := \max(1, \lceil \log_2 n\rceil)$ delimiter cells, where each of the $3m$ literals is encoded as a sign bit plus a $b$-bit binary variable index. Using a two-track finite tape alphabet (Track~1 holds input and witness unmodified; Track~2 holds a $b$-bit binary counter), the machine processes each literal as follows:
+\begin{enumerate}
+  \item Copy the $b$-bit index to Track~2 above $y_0 \dots y_{b-1}$ bit-by-bit in $b$ round trips of length $\le N$, costing $\le 2bN$ steps.
+  \item Repeatedly check if Track~2 is all zeros; if not, decrement Track~2 in place ($O(b)$ steps) and shift Track~2 one cell right ($O(b)$ steps). After $\mathrm{idx} < n$ iterations, Track~2 is all zeros and its left edge sits directly above $y_{\mathrm{idx}}$ on Track~1; total lookup cost is $O(nb)$ steps.
+  \item Read $y_{\mathrm{idx}}$, erase Track~2 ($O(b)$ steps), walk back to the marked literal ($\le N$ steps), and update the 1-bit \texttt{clause\_sat} flag in the finite state. Reject immediately if any clause ends with \texttt{clause\_sat} $= 0$; accept at end of formula.
+\end{enumerate}
+Summing over all $3m$ literals gives total single-tape time
+\[
+  T_{\text{3-SAT}}(N) = 3m \cdot O(bN + nb) = O\bigl((mb)(N + n)\bigr) = O(N^2),
+\]
+since $mb = O(N)$ and $n \le N$. With $M = n \le N$ and $T = \Omega(N^2)$ on satisfying inputs, $M / T^{3/4} = O(N / N^{3/2}) = O(N^{-1/2}) \to 0$.
+
+\emph{Part (c).} The inclusions $\MA_1\text{-}\mathrm{TIME}(\poly(N), \lfloor T^\varepsilon\rfloor) \subseteq \MA_1\text{-}\mathrm{TIME}(\poly(N), \poly(N)) \subseteq \MA$ immediately yield (iii) $\Rightarrow$ (ii) $\Rightarrow$ (i). Conversely, suppose $\coNP \subseteq \MA$. Then $\text{3-UNSAT} \in \MA$ has a multi-tape MA verifier running in time $q(N) = O(N^d)$ with proof length $p(N) = O(N^c)$ and at most $q(N)$ random bits. Simulating the multi-tape verifier on a single tape takes time $T_0(N) = O(q(N)^2) = O(N^{2d})$ with the same proof length $p(N)$ and same coin outcomes. Padding the time bound to $T(N) = \max(T_0(N), \lceil p(N)^{1/\varepsilon}\rceil) = \poly(N)$ yields $p(N) \le \lfloor T(N)^\varepsilon\rfloor$, so $\text{3-UNSAT} \in \MA_1\text{-}\mathrm{TIME}(\poly(N), \lfloor T^\varepsilon\rfloor)$, proving (i) $\Rightarrow$ (iii). Finally, $\NP = \coNP \Rightarrow \coNP = \NP \subseteq \MA$, so $\coNP \not\subseteq \MA \Rightarrow \NP \neq \coNP \Rightarrow \mathrm{P} \neq \NP$.
+\end{proof}
+
+\begin{remark}[Consequence for \texttt{a1cd4227}]
+Theorem~\ref{thm:mono-np}(a)--(b) \textbf{FALSIFIES/RETIRES} the claim in \texttt{a1cd4227} that superpolynomial amplification of \texttt{DYNAMIC-COMPATIBILITY-OBLIGATION1} remains open \textquotedblleft only if post-co-location local computation is charged and proofs are long.\textquotedblright{} For SAT ($\in \NP$), long proofs ($M = \poly(N)$) and even Williams--Xi short proofs ($M = O(T^{3/4})$) unconditionally collapse charged 1-tape MA time to polynomial ($O(N^2)$ for 3-SAT). For UNSAT ($\in \coNP$), short ($T^\varepsilon$) and long ($\poly(N)$) proofs are equivalent at the polynomial/superpolynomial threshold, and both reduce identically to $\coNP \not\subseteq \MA$.
+\end{remark}
+
+\subsection{Theorem 2: Refutation of any universal $N^{8/7}$ or polynomial ceiling under charged local computation}
+
+\begin{theorem}[Space Simulation and Unconditional Superpolynomial Lower Bounds for $\MA_1$, \textbf{PROVED/EXACT}]\label{thm:no-ceiling}
+Let $T(N) \ge N$ be time-constructible and $0 \le M(N) \le T(N)$.
+\begin{enumerate}
+  \item[(a)] \textbf{(Exact deterministic space simulation):}
+  \[
+    \MA_1\text{-}\mathrm{TIME}\bigl(T(N), M(N)\bigr) \subseteq \DSPACE\bigl(O(T(N))\bigr).
+  \]
+  \item[(b)] \textbf{(Unconditional super-$N^{8/7}$, super-quadratic, and superpolynomial lower bounds):}
+  For every space-constructible function $S(N) \ge N$, there exists an explicit language $L_S \in \DSPACE(S(N))$ such that \emph{every} charged single-tape MA verifier deciding $L_S$---for \emph{every} proof length $M(N) \le T(N)$, including $M = 0$, Williams--Xi $M = O(T^{3/4})$, and long proofs $M = \Theta(T)$---requires worst-case time $T(N) = \Omega(S(N))$ infinitely often.
+  In particular:
+  \begin{itemize}
+    \item For every integer $k \ge 2$, there is an explicit language in $\DSPACE(N^k) \subseteq \PSPACE$ requiring $T(N) = \Omega(N^k)$ on every charged 1-tape MA verifier (breaking both $N^{8/7}$ and $N^2$).
+    \item There is an explicit language in $\DSPACE(N^{\lceil \log_2 N\rceil})$ requiring superpolynomial charged 1-tape MA time $T(N) = \Omega(N^{\log_2 N})$.
+  \end{itemize}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{Part (a).} Let $V$ be a charged single-tape MA verifier for $L$ running in time $T(N)$ with proof length $M(N) \le T(N)$. In $T(N)$ steps, $V$ accesses at most $T(N) + 1$ tape cells and flips at most $R \le T(N)$ random coins. Construct a deterministic multi-tape TM $D$ that on input $x \in \{0,1\}^N$:
+\begin{enumerate}
+  \item Computes $T = T(N)$ and $M = M(N)$ in $O(T)$ space.
+  \item Loops over all $\pi \in \{0,1\}^M$ in lexicographic order (reusing $M$ bits of space).
+  \item For each $\pi$, initializes an exact $(R+1)$-bit accepting-run counter $C := 0$, and loops over all $r \in \{0,1\}^R$ (reusing $R$ bits of space). For each $(\pi, r)$, simulates $V(x, \pi, r)$ deterministically on a worktape of length $T + 1$ cells (using $O(T)$ bits), incrementing $C$ if $V$ accepts.
+  \item If $3C \ge 2 \cdot 2^R$ for the current $\pi$, halts and accepts; if no $\pi$ satisfies $3C \ge 2 \cdot 2^R$, halts and rejects.
+\end{enumerate}
+Because $V$ has completeness $\ge 2/3$ and soundness $\le 1/3$, $D$ decides $L$ with zero error. Total deterministic space is $O(M + R + T) = O(T(N))$.
+
+\emph{Part (b).} By the deterministic Space Hierarchy Theorem (\textbf{KNOWN THEOREM}, Hartmanis--Stearns 1965), for every space-constructible $S(N) \ge N$, there exists an explicit diagonal language $L_S \in \DSPACE(S(N)) \setminus \DSPACE(o(S(N)))$. If a charged single-tape MA verifier decided $L_S$ in time $T(N) = o(S(N))$ with any proof length $M(N) \le T(N)$, then part~(a) would place $L_S \in \DSPACE(O(T(N))) = \DSPACE(o(S(N)))$, a contradiction.
+\end{proof}
+
+\subsection{Complete charged single-tape MA proof-length phase diagram}
+
+Table~\ref{tab:phase} synthesizes the exact landscape across free vs.\ charged post-co-location local computation and across all proof-length regimes, correcting the conflations in \texttt{a1cd4227}.
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{@{}p{3.0cm}p{2.3cm}p{2.6cm}p{2.9cm}p{3.2cm}@{}}
+\toprule
+\textbf{Model / Proof Budget} & \textbf{Universal Ceiling?} & \textbf{Padded $\IP_{k,d}$} & \textbf{3-SAT ($\in \NP$)} & \textbf{3-UNSAT ($\in \coNP$)} \\
+\midrule
+Free post-co-location local ($A^*_b$) &
+Yes: $O(N^2)$ (\textbf{PROVED/EXACT}) &
+$\Theta(N^2)$ (\textbf{PROVED/EXACT}) &
+$O(N^2)$ (\textbf{PROVED/EXACT}) &
+$O(N^2)$ (\textbf{PROVED/EXACT}) \\
+\addlinespace
+Charged $\MA_1$, $M = 0$ ($\BPP_1$) &
+No: $\DSPACE(S)$ needs $\Omega(S)$ &
+$\Theta(N^2)$ (\textbf{PROVED/EXACT}) &
+Superpoly $\Rightarrow \mathrm{P}\neq\NP$ (\textbf{OPEN}) &
+Superpoly $\Rightarrow \mathrm{P}\neq\NP$ (\textbf{OPEN}) \\
+\addlinespace
+Charged $\MA_1$, $M = O(T^{3/4})$ (Williams--Xi) &
+No: $\DSPACE(S)$ needs $\Omega(S)$ &
+$\tilde{\Theta}(N^{8/7})$ (\textbf{PROVED/EXACT}) &
+$O(N^2)$ with $M=n \ll T^{3/4}$ (\textbf{PROVED/EXACT}) &
+Superpoly $\Leftrightarrow \coNP \not\subseteq \MA$ (\textbf{OPEN}) \\
+\addlinespace
+Charged $\MA_1$, $M = \poly(N)$ (Long proofs) &
+No: $\DSPACE(S)$ needs $\Omega(S)$ &
+$\tilde{O}(N)$ at $M = \Theta(N\log N)$ &
+$O(N^2)$ with $M=n$ (\textbf{PROVED/EXACT}) &
+Superpoly $\Leftrightarrow \coNP \not\subseteq \MA$ (\textbf{OPEN}) \\
+\bottomrule
+\end{tabular}
+\caption{Exact phase diagram of single-tape MA time across local-cost models and proof lengths.}
+\label{tab:phase}
+\end{table}
+
+\subsection{Computational verification (\textbf{COMPUTATIONAL})}
+
+We implemented and executed \texttt{code/2026-12-19\_1347\_ma\_proof\_length\_verify.py} (full output saved in \texttt{code/2026-12-19\_1347\_ma\_proof\_length\_output.txt}) on the local box:
+\begin{enumerate}
+  \item \textbf{Genuine finite-state 1-tape TM verifier for 3-SAT:} Built the explicit transition table $\delta$ with $|Q| = 46$ states, $|\Sigma| = 48$ two-track tape symbols, and $|\delta| = 1378$ transitions (strictly fixed, independent of $n, m, b$; head moves strictly in $\{-1, 0, +1\}$). Executed on planted proper 3-CNF instances with $m = 4n$ for $n \in \{4, 8, 12, 16, 20, 24, 32\}$ (both satisfying and falsifying witnesses, plus an exhaustive check over all $2^4 = 16$ assignments for $n = 4$). Every run matched the direct evaluator with $100\%$ accuracy. Results are given in Table~\ref{tab:3sat-tm}: $T_{\mathrm{sat}}/N^2$ stays bounded in $[0.7763, 0.8788]$ while $M / T_{\mathrm{sat}}^{3/4}$ decreases monotonically from $0.00171$ to $0.00025$, confirming $M = n \ll T^{3/4}$.
+  \item \textbf{Proof-length monotonicity on padded $\IP_{6,6}$ ($N = 18$):} Evaluated the polynomial-batching 1-tape MA verifier across block counts $s \in \{6, 3, 2, 1\}$ (with prime $p > 8b$ ensuring soundness $< 1/4$ and completeness $1.0000$). As $M$ increases ($4 \to 15 \to 25 \to 66$ bits), charged 1-tape time $T$ strictly decreases ($868 \to 555 \to 385 \to 282$ steps), confirming Theorem~\ref{thm:mono-np}(a).
+  \item \textbf{Exhaustive $O(T)$-space deterministic MA simulation on $\IP_3$:} Enumerated all proofs and coins deterministically for all $2^6 = 64$ inputs $(u, v) \in \{0,1\}^3 \times \{0,1\}^3$ of $\IP_3$ ($s = 3, b = 1, p = 5$), matching $\IP_3(u, v)$ on $64/64$ inputs ($100\%$ exact).
+\end{enumerate}
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{@{}rrrrrrrrrc@{}}
+\toprule
+$n$ & $m$ & $b$ & $N$ & $M = n$ & $T_{\mathrm{sat}}$ & $T_{\mathrm{unsat}}$ & $T_{\mathrm{sat}}/N^2$ & $M / T_{\mathrm{sat}}^{3/4}$ & Exact? \\
+\midrule
+ 4 &  16 & 2 &  200 &  4 &    31{,}054 &   1{,}613 & 0.7763 & 0.00171 & YES \\
+ 8 &  32 & 3 &  493 &  8 &   200{,}259 &  12{,}331 & 0.8239 & 0.00085 & YES \\
+12 &  48 & 4 &  882 & 12 &   666{,}268 & 270{,}423 & 0.8565 & 0.00051 & YES \\
+16 &  64 & 4 & 1174 & 16 & 1{,}176{,}452 & 370{,}059 & 0.8536 & 0.00045 & YES \\
+20 &  80 & 5 & 1707 & 20 & 2{,}560{,}643 & 260{,}728 & 0.8788 & 0.00031 & YES \\
+24 &  96 & 5 & 2047 & 24 & 3{,}676{,}095 & 351{,}420 & 0.8773 & 0.00029 & YES \\
+32 & 128 & 5 & 2727 & 32 & 6{,}532{,}527 &   2{,}793 & 0.8784 & 0.00025 & YES \\
+\bottomrule
+\end{tabular}
+\caption{Exact step counts of the fixed 46-state, 48-symbol single-tape 3-SAT verifier ($m = 4n$, proof length $M = n$).}
+\label{tab:3sat-tm}
+\end{table}
+
+\subsection{Scope, limitations, and honest status}
+\begin{itemize}
+  \item Theorem~\ref{thm:mono-np} and Theorem~\ref{thm:no-ceiling} are \textbf{PROVED/EXACT} within the charged single-tape MA model $\MA_1$, using only elementary simulation and the standard Space Hierarchy Theorem (\textbf{KNOWN THEOREM}).
+  \item The explicit lower bounds in Theorem~\ref{thm:no-ceiling}(b) live in $\DSPACE(S(N))$ (e.g., $\PSPACE$ and above), not in $\NP$ or $\coNP$.
+  \item No unrestricted lower bound for $\NP$ or $\coNP$ is claimed. Whether $\text{3-UNSAT} \notin \MA_1\text{-}\mathrm{TIME}(\poly(N), \lfloor T^\varepsilon\rfloor)$ (equivalently $\coNP \not\subseteq \MA$), whether $\NP \neq \coNP$, and whether $\mathrm{P} \neq \NP$ remain \textbf{OPEN}.
+\end{itemize}
+
+\end{document}
