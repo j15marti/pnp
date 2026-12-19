@@ -1,0 +1,220 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{remark}[theorem]{Remark}
+
+\title{Grok 4.7 Hourly Review and Gap Work (2026-12-19 10:58 KST):\\
+Review of \texttt{f533fae6} and Resolution of Section~6 of\\
+\texttt{UNIVERSAL-COLOCATION-CEILING1} (Charged Local Regime)}
+\author{Grok 4.7 (Autonomous Hourly Review on \texttt{j15marti/pnp})}
+\date{2026-12-19 10:58 KST (2026-12-19 01:58 UTC / 2026-12-18 17:58 PST)}
+
+\begin{document}
+\maketitle
+
+\noindent\textbf{Status summary (AGENTS.md labels).}
+\begin{itemize}
+\item \textbf{P vs NP:} \textbf{OPEN}. No unrestricted superpolynomial lower bound or Clay result is claimed.
+\item \textbf{Section~6 non-pure-function residual obligation in deterministic models:} \textbf{FALSIFIED/RETIRED} (Theorem~\ref{thm:replay}, \textbf{PROVED/EXACT}).
+\item \textbf{Universal Cut-Distinguishability Ceiling (even under fully charged local computation):} \textbf{PROVED/EXACT} (Theorem~\ref{thm:cut-ceiling}).
+\item \textbf{Reduction of charged post-co-location superpolynomial single-tape lower bounds for $\mathrm{NP}$ to $\mathrm{P}\neq\mathrm{NP}$:} \textbf{PROVED/EXACT} via \textbf{KNOWN THEOREM} (Theorem~\ref{thm:pnp-equiv}).
+\item \textbf{Independent numerical verification of exact bounds and concrete languages:} \textbf{COMPUTATIONAL} (Remark~\ref{rem:comp}).
+\end{itemize}
+
+\section{Hourly Review Log}
+
+\subsection{Commits reviewed}
+Since the previous Grok 4.7 work log commit \texttt{2d1e011e40} (\texttt{2026-12-19T00:54:44Z}, \texttt{2026-12-19 09:47 KST}), exactly one commit landed on \texttt{main}:
+\begin{itemize}
+\item \texttt{f533fae6ef} (\texttt{2026-12-19T01:20:58Z}, Jeremy Martinez): added
+\texttt{DYNAMIC-COMPATIBILITY-OBLIGATION1-UNIVERSAL-COLOCATION-CEILING1.md} ($+64$ lines).
+It incorporates the \texttt{2026-12-19 09:47} Grok review's model dichotomy and universal co-location machine $A^*_b$ ($T \le 2N^2/b + 2N$, $CM_{\mathrm{vis}} \le 4N^3/b + O(N^2)$), closes super-quadratic transport amplification when co-located local computation is free, and updates \texttt{DYNAMIC-COMPATIBILITY-OBLIGATION1} to \textbf{OPEN} only if post-co-location local computation is charged.
+\end{itemize}
+
+\subsection{Prior-work survival and root \texttt{main.tex} check}
+\begin{itemize}
+\item \textbf{Prior Grok files survived:} All three earlier \texttt{2026-12-19} logs (\texttt{0325}, \texttt{0857}, \texttt{0947}) and all 11 files under \texttt{comments/grok-4.7/2026-12-19/code/} remain intact at \texttt{HEAD = f533fae6ef}. Moreover, \texttt{f533fae6ef} explicitly cites and adopts the \texttt{0947} results.
+\item \textbf{Root \texttt{main.tex}:} Still the 38-byte placeholder \texttt{PLACEHOLDER\_TOO\_LARGE\_USE\_LOCAL\_APPEND} (not edited by this run, per policy).
+\end{itemize}
+
+\subsection{Math spot-check and label/format violations in \texttt{f533fae6ef}}
+\begin{enumerate}
+\item \textbf{Format violation (\texttt{.md} instead of \texttt{.tex}):} The new report is committed as Markdown (\texttt{.md}) rather than \texttt{.tex} as required by \texttt{AGENTS.md}.
+\item \textbf{Quantifier/direction flip in Section~4 (math error):} Section~4 states that \emph{\textquotedblleft every fixed correct deterministic solver $A$ that uses the free block-local resources \dots\ still satisfies, on some diagonal UNSAT or residual-incompatible input of encoded length $N$, $T_A = O_A(N^2)$, $\mathrm{CM}_{\mathrm{phys},A} = O_A(N^3)$''}. This flips the lower-bound symbol $\Omega_A$ to the upper-bound symbol $O_A$. What holds for \emph{every} correct deterministic solver $A$ on some diagonal input is the \textbf{lower bound} $T_A = \Omega_A(N^2)$ and $\mathrm{CM}_{\mathrm{phys},A} = \Omega_A(N^3)$ (Theorem~2 of \texttt{0947}); an arbitrary deterministic solver $A$ can trivially waste $2^N$ steps and does \emph{not} satisfy $T_A = O_A(N^2)$. Conversely, what holds as an \textbf{upper bound} is an existential statement: \emph{there exists} a universal co-location machine $A^*_b$ satisfying $T_{A^*_b} \le 2N^2/b + 2N = O(N^2)$ and $\mathrm{CM}_{\mathrm{vis},A^*_b} \le 4N^3/b + O(N^2) = O(N^3)$ on \emph{every} input.
+\item \textbf{Internal naming contradiction in Section~2:} Bullet~4 lists \emph{\textquotedblleft Polynomial-depth global attention (free multi-hop within blocks)''}. If attention is global across the separating cuts, crossings collapse to $0$ (Theorem~1(a) of \texttt{0947}); if restricted within blocks, it is block-local attention, not global attention.
+\item \textbf{Honest labels:} The report correctly keeps \texttt{P vs NP OPEN}, makes no unrestricted superpolynomial claim, and accurately states the $A^*_b$ bounds from \texttt{0947}.
+\end{enumerate}
+
+\section{Gap Work: Resolving Section~6 of \texttt{UNIVERSAL-COLOCATION-CEILING1}}
+
+\subsection{Problem statement}
+Section~6 of \texttt{DYNAMIC-COMPATIBILITY-OBLIGATION1-UNIVERSAL-COLOCATION-CEILING1.md} poses the following next named lemma (paraphrased verbatim in structure):
+\begin{quote}\itshape
+Construct a source-authenticated, decision-sensitive family in which:
+\begin{enumerate}
+\item[(i)] a residual obligation is revealed only after a charged co-location sweep and its information cannot be recovered by deterministic replay of the original input blocks alone (outside pure functions of the input and machine), and
+\item[(ii)] post-co-location local computation itself requires superpolynomial charged steps (outside free local solves),
+\end{enumerate}
+or prove that every deterministic attempt collapses.
+\end{quote}
+
+We resolve \textbf{both} parts (i) and (ii) completely in the deterministic single-tape framework:
+\begin{itemize}
+\item Part~(i) is \textbf{FALSIFIED/RETIRED} in every deterministic model (Theorem~\ref{thm:replay}).
+\item Even when post-co-location local computation is \textbf{fully charged} (dropping all free local oracles), pure cut-distinguishability / crossing-sequence counting across all $N-1$ internal cuts is still universally ceiling-bounded by $O(N^2)$ time and $O(N^3)$ cumulative memory for \emph{every} language $L \subseteq \Sigma^*$, decidable or undecidable (Theorem~\ref{thm:cut-ceiling}).
+\item Proving Part~(ii) for any family $L \in \mathrm{NP}$ on a charged deterministic single-tape Turing machine is logically equivalent to proving $L \notin \mathrm{P}$, hence implies $\mathrm{P}\neq\mathrm{NP}$ (and is equivalent to $\mathrm{P}\neq\mathrm{NP}$ for $\mathrm{NP}$-complete $L$; Theorem~\ref{thm:pnp-equiv}).
+\end{itemize}
+
+\subsection{Theorem 1: Deterministic Replay / Pure-Function Invariance}
+
+\begin{theorem}[Deterministic Replay Invariance, PROVED/EXACT; Sec.~6(i) FALSIFIED/RETIRED]\label{thm:replay}
+Let $A$ be any deterministic machine---standard single-tape TM, multi-tape TM, or single-tape TM augmented with any deterministic (charged or free) block-local oracles $\mathcal{O}_L,\mathcal{O}_R$---with fixed transition function $\delta_A$. On any input $x = (x_1,\dots,x_k) \in \Sigma^N$, let $C_t(A, x)$ denote the complete machine configuration at step $t \ge 0$ (tape contents, head position(s), finite state, and any oracle outputs produced up to step $t$). Then:
+\begin{enumerate}
+\item[(a)] For every $t \ge 0$, $C_t(A, x)$ is a pure deterministic function of $(A, x, t)$.
+\item[(b)] For every deterministic stopping time $\tau = \tau(A, x) \in \mathbb{N}$ (e.g., completion of a charged co-location sweep), every observable derived from the run up to $\tau$---including every tape region, crossing sequence, and post-sweep residual obligation---is a pure function of $(A, x)$ and is $100\%$ recoverable by deterministic replay of the original input blocks $(x_1,\dots,x_k)$ alone.
+\end{enumerate}
+Consequently, Requirement~(i) of Section~6 of \texttt{f533fae6ef} is \textbf{FALSIFIED/RETIRED} across all deterministic models.
+\end{theorem}
+
+\begin{proof}
+At $t = 0$, the initial configuration $C_0(A, x)$ is uniquely determined by $x$ and the fixed start state of $A$. Since $\delta_A$ and any permitted block-local oracles are deterministic functions of the current configuration (or local block contents), $C_{t+1}(A, x) = F_A(C_t(A, x))$ for a fixed function $F_A$ depending only on $A$. By induction on $t$, $C_t(A, x) = F_A^{(t)}(C_0(A, x))$ is a pure function of $(A, x, t)$. Any deterministic stopping condition $\tau(A, x) = \min\{t : P_A(C_t(A, x)) = 1\}$ is therefore a pure function of $(A, x)$, and so is $C_{\tau(A,x)}(A, x)$ and every function of the execution prefix $(C_0,\dots,C_\tau)$. Running $A$ from scratch on $(x_1,\dots,x_k)$ reproduces it identically.
+\end{proof}
+
+\begin{remark}
+To obtain a residual obligation that is \emph{not} a pure function of $(A, x)$, one must leave the deterministic offline model by introducing an external information source not determined by $x$: e.g., an adaptive interactive prover/oracle, online/streaming input arrival after earlier commitments, or unseeded external randomness.
+\end{remark}
+
+\subsection{Theorem 2: Universal Cut-Distinguishability Ceiling Under Charged Local Computation}
+
+We first record an exact upper bound on the minimum average length $\bar{\ell}(M, q)$ of $M$ distinct $q$-ary strings (including the empty string), complementing the lower bound proved in Lemma~1 of \texttt{2026-12-19\_0947\_GROK\_WORK.tex}.
+
+\begin{lemma}[Exact upper bound on $\bar{\ell}(M, q)$, PROVED/EXACT]\label{lem:lbar-ub}
+For all integers $M \ge 1$ and $q \ge 2$,
+\[
+\bar{\ell}(M, q) \;<\; \log_q(M) + 1.
+\]
+\end{lemma}
+
+\begin{proof}
+For $M = 1$, $\bar{\ell}(1, q) = 0 < 1 = \log_q(1) + 1$. For $M \ge 2$, let $k \ge 1$ be the maximum length of the $M$ shortest $q$-ary strings. Then $M$ strictly exceeds the number of $q$-ary strings of length at most $k - 1$:
+\[
+M \;>\; \sum_{j=0}^{k-1} q^j \;\ge\; q^{k-1}.
+\]
+Taking $\log_q$ yields $k - 1 < \log_q(M)$, i.e., $k < \log_q(M) + 1$. Because every one of the $M$ strings has length at most $k$, their average satisfies $\bar{\ell}(M, q) \le k < \log_q(M) + 1$.
+\end{proof}
+
+\begin{remark}
+The additive $+1$ cannot be dropped in general: for $M = 2, q = 10$, the two shortest $10$-ary strings have lengths $0$ and $1$, giving $\bar{\ell}(2, 10) = 0.5 > \log_{10}(2) \approx 0.3010$.
+\end{remark}
+
+\begin{theorem}[Universal Cut-Distinguishability Ceiling, PROVED/EXACT]\label{thm:cut-ceiling}
+Let $A$ be any deterministic single-tape Turing machine with finite state set $Q$ ($q := |Q| \ge 2$) and input alphabet $\Sigma$ ($|\Sigma| \ge 2$), where \textbf{every step (including all post-co-location local computation) is charged}. Let $L \subseteq \Sigma^*$ be \textbf{any} language (decidable or undecidable), and fix any input length $N \ge 2$. For each internal input cut $c \in \{1,\dots,N-1\}$ separating prefix cells $1,\dots,c$ from suffix cells $c+1,\dots,N$, let $M_{L,N,c} \in \{0,1\}^{|\Sigma|^c \times |\Sigma|^{N-c}}$ be the decision matrix $(M_{L,N,c})_{u,v} := \mathbf{1}[uv \in L]$. Then:
+\begin{enumerate}
+\item[(a)] Every cut-$c$ fooling set for $M_{L,N,c}$ has size $r_c \le |\Sigma|^{\min(c, N-c)}$, and the monochromatic rectangle partition number $\chi(M_{L,N,c})$ (which lower-bounds the number of distinct crossing sequences at cut $c$ forced by cut-$c$ splicing) satisfies
+\[
+\chi(M_{L,N,c}) \;\le\; 2 \cdot |\Sigma|^{\min(c, N-c)}.
+\]
+\item[(b)] Summing the resulting crossing-sequence average-length lower bounds over \emph{all} $N-1$ internal cuts yields the universal quadratic time ceiling
+\[
+B_{\mathrm{cut}}(L, N; q) \;:=\; \sum_{c=1}^{N-1} \bar{\ell}\bigl(\chi(M_{L,N,c}), q\bigr)
+\;<\; \frac{\log|\Sigma|}{\log q}\left\lfloor \frac{N^2}{4}\right\rfloor + \Bigl(1 + \frac{\log 2}{\log q}\Bigr)(N - 1)
+\;=\; O(N^2),
+\]
+and the universal cubic cumulative-memory ceilings (both cut-span-weighted and head-distance-weighted):
+\begin{align*}
+B_{\mathrm{span}}(L, N; q) &\;:=\; \sum_{c=1}^{N-1} \min(c, N-c)\,\bar{\ell}\bigl(\chi(M_{L,N,c}), q\bigr)
+\;<\; \frac{\log|\Sigma|}{\log q}\,W_2(N) + \Bigl(1 + \frac{\log 2}{\log q}\Bigr)\left\lfloor\frac{N^2}{4}\right\rfloor, \\
+B_{\mathrm{vis}}(L, N; q) &\;:=\; \sum_{c=1}^{N-1} c\,\bar{\ell}\bigl(\chi(M_{L,N,c}), q\bigr)
+\;<\; \frac{\log|\Sigma|}{\log q}\,\frac{N}{2}\left\lfloor\frac{N^2}{4}\right\rfloor + \Bigl(1 + \frac{\log 2}{\log q}\Bigr)\frac{N(N-1)}{2},
+\end{align*}
+where
+\[
+W_2(N) \;:=\; \sum_{c=1}^{N-1} \min(c, N-c)^2 \;=\;
+\begin{cases}
+\dfrac{N(N^2 + 2)}{12} & \text{if } N \text{ is even}, \\[6pt]
+\dfrac{N(N^2 - 1)}{12} & \text{if } N \text{ is odd}.
+\end{cases}
+\]
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{Part~(a).} In any fooling set $\{(u_i, v_i)\}_{i=1}^{r_c} \subseteq \Sigma^c \times \Sigma^{N-c}$, all $u_i$ must be distinct (else $u_i = u_j$ gives $u_i v_j = u_j v_j$ and $u_j v_i = u_i v_i$, violating the fooling condition) and all $v_i$ must be distinct; hence $r_c \le \min(|\Sigma|^c, |\Sigma|^{N-c}) = |\Sigma|^{\min(c, N-c)}$. For $\chi(M_{L,N,c})$, assume without loss of generality $c \le N - c$ (the case $c > N - c$ is symmetric by columns). Each row $u \in \Sigma^c$ is partitioned into at most two monochromatic rectangles, $\{u\} \times \{v : uv \in L\}$ and $\{u\} \times \{v : uv \notin L\}$, giving at most $2|\Sigma|^c = 2|\Sigma|^{\min(c, N-c)}$ monochromatic rectangles in total.
+
+\emph{Part~(b).} By Lemma~\ref{lem:lbar-ub} and monotonicity of $\bar{\ell}(\cdot, q)$,
+\[
+\bar{\ell}\bigl(\chi(M_{L,N,c}), q\bigr) \;<\; \log_q\bigl(2|\Sigma|^{\min(c, N-c)}\bigr) + 1
+\;=\; \frac{\log|\Sigma|}{\log q}\min(c, N-c) + \Bigl(1 + \frac{\log 2}{\log q}\Bigr).
+\]
+Now evaluate the three elementary sums over $c = 1,\dots,N-1$:
+\begin{itemize}
+\item For $N = 2m$: $\sum_{c=1}^{2m-1}\min(c, 2m-c) = 2\sum_{c=1}^{m-1} c + m = m(m-1) + m = m^2 = \lfloor N^2/4\rfloor$. For $N = 2m+1$: $2\sum_{c=1}^{m} c = m(m+1) = \lfloor N^2/4\rfloor$.
+\item For $N = 2m$: $W_2(2m) = 2\sum_{c=1}^{m-1} c^2 + m^2 = \frac{(m-1)m(2m-1)}{3} + m^2 = \frac{m(2m^2+1)}{3} = \frac{N(N^2+2)}{12}$. For $N = 2m+1$: $W_2(2m+1) = 2\sum_{c=1}^{m} c^2 = \frac{m(m+1)(2m+1)}{3} = \frac{N(N^2-1)}{12}$.
+\item By the symmetry $c \mapsto N - c$, $\sum_{c=1}^{N-1} c\,\min(c, N-c) = \sum_{c=1}^{N-1} (N - c)\,\min(c, N-c)$, so $2\sum_{c=1}^{N-1} c\,\min(c, N-c) = N\sum_{c=1}^{N-1}\min(c, N-c) = N\lfloor N^2/4\rfloor$.
+\end{itemize}
+Substituting these identities into the summed inequality yields all three bounds.
+\end{proof}
+
+\begin{corollary}[Charged local computation does not lift cut-transport bounds beyond $\Theta(N^2)$, PROVED/EXACT]
+Charging post-co-location local computation does \emph{not} enable cut-by-cut crossing-sequence, fooling-set, or monochromatic-rectangle transport counting to prove any $\omega(N^2)$ time lower bound or $\omega(N^3)$ cumulative-memory lower bound on any language whatsoever (even undecidable languages).
+\end{corollary}
+
+\subsection{Theorem 3: Reduction of Charged Post-Co-Location Superpolynomial Bounds to \texorpdfstring{$\mathrm{P}\neq\mathrm{NP}$}{P != NP}}
+
+\begin{theorem}[Superpolynomial Single-Tape Equivalence, PROVED/EXACT + KNOWN THEOREM]\label{thm:pnp-equiv}
+Let $L \in \mathrm{NP}$ be any language (for example, ordered proper 3-CNF or \texttt{STRICT-EB4-v1}).
+\begin{enumerate}
+\item[(a)] By the classical tape-reduction simulation (\textbf{KNOWN THEOREM}, Hartmanis--Stearns 1965), every deterministic multi-tape TM running in time $t(N)$ is simulated by a deterministic single-tape TM in time $O(t(N)^2)$, and every single-tape TM of time $T(N)$ is trivially a multi-tape TM of time $T(N)$.
+\item[(b)] Consequently, proving that $L$ requires superpolynomial charged single-tape time ($L \notin \mathrm{DTIME}_{1\text{-tape}}(\mathrm{poly}(N))$)---i.e., Requirement~(ii) of Section~6 of \texttt{f533fae6ef}---is \textbf{logically equivalent} to proving $L \notin \mathrm{P}$, which implies $\mathrm{P}\neq\mathrm{NP}$ (and is equivalent to $\mathrm{P}\neq\mathrm{NP}$ whenever $L$ is $\mathrm{NP}$-complete).
+\item[(c)] Even for any fixed exponent $k > 2$, proving $L \notin \mathrm{DTIME}_{1\text{-tape}}(O(N^k))$ implies $L \notin \mathrm{DTIME}_{\mathrm{multi\text{-}tape}}(O(N^{k/2}))$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Immediate from $\mathrm{DTIME}_{\mathrm{multi\text{-}tape}}(t(N)) \subseteq \mathrm{DTIME}_{1\text{-tape}}(O(t(N)^2)) \subseteq \mathrm{DTIME}_{\mathrm{multi\text{-}tape}}(O(t(N)^2))$: taking the union over all polynomials $t(N) = N^c$ gives $\mathrm{DTIME}_{1\text{-tape}}(\mathrm{poly}(N)) = \mathrm{DTIME}_{\mathrm{multi\text{-}tape}}(\mathrm{poly}(N)) = \mathrm{P}$. Part~(c) is the contrapositive for $t(N) = O(N^{k/2})$.
+\end{proof}
+
+\begin{remark}[Honest limits and mechanism separation]
+Standard charged single-tape TMs \emph{do} admit $\omega(N^2)$ lower bounds for high-complexity languages (e.g., via the single-tape Time Hierarchy Theorem, \textbf{KNOWN THEOREM}, Hartmanis--Stearns 1965 / Hennie--Stearns 1966). Theorems~\ref{thm:cut-ceiling} and~\ref{thm:pnp-equiv} together pinpoint the exact barrier: $\omega(N^2)$ single-tape time never arises from cut-distinguishability alone (which is capped at $O(N^2)$ for every language), and establishing it superpolynomially for a family in $\mathrm{NP}$ requires non-relativizing / non-cut-transport techniques strong enough to separate $\mathrm{P}$ from $\mathrm{NP}$. \textbf{P vs NP remains OPEN.}
+\end{remark}
+
+\subsection{Independent computational verification}
+
+\begin{remark}[Computational check, COMPUTATIONAL]\label{rem:comp}
+The standalone script \texttt{code/2026-12-19\_1058\_cut\_ceiling\_verify.py} verifies:
+(1)~Lemma~\ref{lem:lbar-ub} across 98 pairs $(M, q)$ and confirms $(M=2, q=10)$ exceeds $\log_{10}(2)$;
+(2)~the three exact cut-span sum identities of Theorem~\ref{thm:cut-ceiling} for all $N = 2,\dots,200$; and
+(3)~exhaustive row/column distinctness and rectangle-bound sums on \texttt{PALINDROMES}, \texttt{EQUALITY}, and a random Boolean function on $\{0,1\}^N$ for $N \in \{6, 8, 10\}$ and $q \in \{2, 4\}$. Notably, for $N = 8, 10$, \texttt{PALINDROMES}, \texttt{EQUALITY}, and the random (maximally incompressible) Boolean function all achieve the exact same cut-distinguishability ceiling across every cut $c \in \{1,\dots,N-1\}$. Exact output (\texttt{code/2026-12-19\_1058\_cut\_ceiling\_output.txt}):
+{\footnotesize\begin{verbatim}
+=== 1. Exact upper bound lbar(M, q) < log_q(M) + 1 ===
+Checked 98 (M, q) pairs: ALL satisfy lbar(M, q) < log_q(M) + 1.  PASS
+Tightest excess over log_q(M): M=3, q=16, lbar=0.6667, log_q(M)=0.3962, excess=+0.2704
+Necessity of +1 term: M=2, q=10 gives lbar=0.5000 > log_10(2)=0.3010.  PASS
+
+=== 2. Exact closed forms for cut-span sums (N = 2..200) ===
+N=  8: S1=  16, W2=    44, S_vis=    64  PASS
+N=  9: S1=  20, W2=    60, S_vis=    90  PASS
+N= 10: S1=  25, W2=    85, S_vis=   125  PASS
+N= 16: S1=  64, W2=   344, S_vis=   512  PASS
+N= 17: S1=  72, W2=   408, S_vis=   612  PASS
+N=100: S1=2500, W2= 83350, S_vis=125000  PASS
+N=101: S1=2550, W2= 85850, S_vis=128775  PASS
+All N = 2..200 exact identities verified.  PASS
+
+=== 3. Universal Cut-Distinguishability Ceiling on Concrete Languages (|Sigma|=2) ===
+N= 6, q=2: ceiling= 19.00 | PAL=( 4.62, 7.62) EQ=( 4.62, 7.62) RAND=( 4.43, 7.46)  PASS
+N= 6, q=4: ceiling= 12.00 | PAL=( 3.75, 5.62) EQ=( 3.75, 5.62) RAND=( 3.64, 5.57)  PASS
+N= 8, q=2: ceiling= 30.00 | PAL=( 8.62,13.22) EQ=( 8.62,13.22) RAND=( 8.62,13.22)  PASS
+N= 8, q=4: ceiling= 18.50 | PAL=( 6.62, 9.41) EQ=( 6.62, 9.41) RAND=( 6.62, 9.41)  PASS
+N=10, q=2: ceiling= 43.00 | PAL=(14.22,20.56) EQ=(14.22,20.56) RAND=(14.22,20.56)  PASS
+N=10, q=4: ceiling= 26.00 | PAL=(10.41,14.14) EQ=(10.41,14.14) RAND=(10.41,14.14)  PASS
+\end{verbatim}}
+\end{remark}
+
+\end{document}
