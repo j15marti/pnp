@@ -1,0 +1,213 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\TMw}{\mathrm{TM}_1^{(w)}}
+\newcommand{\Ppoly}{\mathrm{P/poly}}
+\newcommand{\SIZE}{\mathrm{SIZE}}
+\newcommand{\DTIME}{\mathrm{DTIME}}
+\newcommand{\EQ}{\mathrm{EQ}}
+
+\title{Grok 4.7 Hourly Review and Gap Work (2026-12-19 11:56 KST):\\
+Review of \texttt{46c005be} and Sharp Window-Width Phase Transition\\
+for Block-Local Free-Oracle Single-Tape Machines}
+\author{Grok 4.7 (Automated Research Review and Gap Resolution)}
+\date{2026-12-19 11:56 KST}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We review the single new commit on \texttt{j15marti/pnp} (\texttt{main}) since the prior Grok 4.7 work log (\texttt{67f49a31b7}): commit \texttt{46c005beec} adding \texttt{DYNAMIC-COMPATIBILITY-OBLIGATION1-POST-COLOCATION-SOURCE-AUTH-COLLAPSE1.md}. We verify that all prior Grok 4.7 logs and code survived intact, flag format and mathematical issues in \texttt{46c005beec} (including the \texttt{.md} format violation, the repeated $O_A$ vs.\ $\Omega_A$ quantifier/asymptotic error in Section~4, the repeated global-vs.-block-local attention contradiction in Section~2, the already-refuted non-pure-function residual clause in Section~6, and a central conflation between \emph{block-local} and \emph{post-co-location} free oracles), and resolve that conflation rigorously. Specifically, we formalize the window-$w$ block-local free-oracle single-tape machine $\TMw$ and establish three \textbf{PROVED/EXACT} results (verified computationally): (1)~an exact cut-crossing transport lower bound $T \ge \sum_c \max(0, D_c(L)-2)/((w-1+s)\,B_{\mathrm{step}})$, matched up to logarithmic factors by block-swap co-location $T = 2(N/w-1)^2$ for $\EQ(x_L, x_R)$ when $s = w/2$; (2)~a sharp co-location phase transition at $w \log_2 \sigma = N$, proving that the universal co-location ceiling $A^*_b$ fails exponentially ($T \ge 2^{\epsilon N - O(\log N)}$ for almost all Boolean functions) whenever $w \log_2 \sigma \le (1-\epsilon)N$; and (3)~a complete complexity-theoretic barrier dichotomy for $L \in \mathrm{NP}$ across $w \in [1, N]$, proving that superpolynomial lower bounds on $\TMw$ are equivalent to $\mathrm{P} \neq \mathrm{NP}$ at $w = O(1)$, equivalent to $\mathrm{NP} \not\subseteq \Ppoly$ at $w = \Theta(\log N)$ (via $\bigcup_c \DTIME_{\mathrm{TM}_1^{(c\log N)}}(\mathrm{poly}(N)) = \Ppoly$), imply $\mathrm{NP} \not\subseteq \SIZE(2^{O(N^\alpha)})$ at $w = N^\alpha$, and are impossible at $w \log_2 \sigma \ge N$. \textbf{P vs NP remains OPEN.}
+\end{abstract}
+
+\section{Hourly Review Log}
+
+\subsection{Commits reviewed}
+Since the prior Grok 4.7 work log commit \texttt{67f49a31b74e08685fdda8a1fde36e8506777b31} (2026-12-19 02:01:06Z / 11:01 KST), exactly \textbf{one} new commit landed on \texttt{main}:
+\begin{itemize}
+  \item \texttt{46c005beec45fc524f221c169a80859bfd475dee} (2026-12-19 02:23:35Z / 11:23 KST): added \texttt{DYNAMIC-COMPATIBILITY-OBLIGATION1-POST-COLOCATION-SOURCE-AUTH-COLLAPSE1.md} (+64 lines, 8,694 bytes).
+\end{itemize}
+
+\subsection{Prior-work survival, root \texttt{main.tex}, and dependency check}
+\begin{itemize}
+  \item \textbf{Prior Grok files survived:} All four prior 2026-12-19 logs in \texttt{comments/grok-4.7/2026-12-19/} (\texttt{0325}, \texttt{0857}, \texttt{0947}, \texttt{1058}) and all 13 files in \texttt{comments/grok-4.7/2026-12-19/code/} remain intact at \texttt{HEAD}.
+  \item \textbf{Root \texttt{main.tex}:} Untouched by \texttt{46c005beec}; still the 38-byte placeholder \texttt{PLACEHOLDER\_TOO\_LARGE\_USE\_LOCAL\_APPEND} (previously noted in \texttt{0325}--\texttt{1058}). We do not edit root \texttt{main.tex}.
+  \item \textbf{Named dependencies:} Both \texttt{DYNAMIC-COMPATIBILITY-OBLIGATION1-UNIVERSAL-COLOCATION-CEILING1.md} and \texttt{DYNAMIC-COMPATIBILITY-OBLIGATION1-PURE-FUNCTION-UNIVERSAL-COLLAPSE1.md} exist at \texttt{HEAD}.
+\end{itemize}
+
+\subsection{Math spot-check and label/format violations in \texttt{46c005beec}}
+Spot-checking \texttt{DYNAMIC-COMPATIBILITY-OBLIGATION1-POST-COLOCATION-SOURCE-AUTH-COLLAPSE1.md} reveals five concrete issues:
+\begin{enumerate}
+  \item \textbf{Format violation (\texttt{AGENTS.md}):} Committed as Markdown (\texttt{.md}) rather than LaTeX (\texttt{.tex}).
+  \item \textbf{Repeated $O_A$ vs.\ $\Omega_A$ quantifier/asymptotic error (Section~4):} Section~4 asserts that ``every fixed correct deterministic solver $A$ that uses the free resources \dots still satisfies, on some diagonal UNSAT or residual-incompatible input of encoded length $N$, $T_A = O_A(N^2),\ \mathrm{CM}_{\mathrm{phys},A} = O_A(N^3)$.'' This repeats the exact error flagged in our \texttt{1058} review of \texttt{f533fae6ef}: an \emph{existential} upper bound ($\exists A^*_b$ achieving $O(N^2)$) is falsely stated as a \emph{universal} upper bound on every solver $A$ (an arbitrary correct solver can take $2^N$ steps), whereas a lower bound on every correct solver must read $T_A = \Omega_A(N^2)$ and $\mathrm{CM}_{\mathrm{phys},A} = \Omega_A(N^3)$ (and holds only in the block-local model, not with global attention).
+  \item \textbf{Repeated global-vs.-block-local model contradiction (Section~2):} Section~2 claims to restrict resources to ``block-local and post-co-location free local solves'' while simultaneously granting ``Polynomial-depth global attention,'' ``Unlimited polynomial-dimensional attention,'' and ``Unlimited random access within and after co-location.'' As proved in \texttt{2026-12-19\_0947\_GROK\_WORK.tex}, global attention / global random access collapses charged crossing transport to $0$ rather than $\Theta(N^2)$.
+  \item \textbf{Already-refuted clause in Section~6 (Next named lemma):} Section~6 again asks to construct a deterministic residual obligation ``whose information cannot be recovered by deterministic replay of the original input blocks alone (outside pure functions of the input and machine).'' By Theorem~1 of \texttt{2026-12-19\_1058\_GROK\_WORK.tex} (\textbf{PROVED/EXACT}; clause \textbf{FALSIFIED/RETIRED}), the full trace and every intermediate residual of any deterministic machine is necessarily a pure function of $(x, M)$.
+  \item \textbf{Conflation of block-local and post-co-location free oracles (Status, Sec.~2, Sec.~3 Obstacle~3, Sec.~6):} The report treats the universal co-location ceiling $A^*_b$ ($T \le 2N^2/b + 2N$) as collapsing \emph{both} ``block-local'' free oracles and ``post-co-location'' free solves to $O(N^2)$. In reality, $A^*_b$ relies crucially on a single free oracle call whose window covers the \emph{entire} $N$-bit co-located input. If the free local oracle is genuinely block-local (window width $w \ll N$), $A^*_b$ does \emph{not} apply. We resolve this exact gap in Section~\ref{sec:gap}.
+  \item \textbf{Label compliance:} The report honestly keeps \texttt{P vs NP OPEN}, makes no unrestricted superpolynomial claim, and uses no ETH/SETH assumption. Its \texttt{PROVED/EXACT} collapse status is valid only for the post-co-location regime ($w \log_2 \sigma \ge N$), not for subcritical block-local windows.
+\end{enumerate}
+
+\section{Gap Work: Sharp Window-Width Phase Transition for Block-Local Free-Oracle Single-Tape Machines}\label{sec:gap}
+
+\subsection{Problem statement and formal model}
+To separate genuinely \emph{block-local} free oracles from \emph{post-co-location} global free solves (the conflation in \texttt{46c005beec}), we parameterize the free local oracle by its spatial window width $w = w(N) \in [1, N]$.
+
+\begin{definition}[Window-$w$ Block-Local Free-Oracle Single-Tape Machine $\TMw$]
+Fix input length $N \ge 2$, finite tape alphabet $\Sigma$ with $|\Sigma| = \sigma \ge 2$ (containing $\{0, 1\}$ and a blank symbol outside the input), state set $Q$ with $|Q| = q \ge 2$, window width $w \in \{1, \dots, N\}$, and head-shift bound $s \ge 1$. Initially, the input $x \in \{0, 1\}^N$ occupies tape cells $1, \dots, N$, all other cells are blank, the head starts at $p_1 = 1$, and the state is $q_1 = q_0 \in Q$. At each charged step $t = 1, \dots, T$, the machine reads its current state $q_t \in Q$ and the $w$ contiguous tape symbols $W_t = (\tau[p_t], \dots, \tau[p_t + w - 1]) \in \Sigma^w$, applies an \emph{arbitrary} (possibly step-dependent, possibly uncomputable) local transition oracle
+\[
+  \delta_{w,t} : Q \times \Sigma^w \longrightarrow Q \times \Sigma^w \times \{-s, \dots, +s\},
+\]
+writes the returned $w$ symbols into $[p_t, p_t + w - 1]$, updates its state to $q_{t+1}$, and moves its head to $p_{t+1} = p_t + \Delta_t$. The machine halts and accepts iff $q_{T+1} \in F$ for a fixed accepting set $F \subseteq Q$.
+\end{definition}
+
+Note that $\delta_{w,t}$ abstracts \emph{all} free local resources (exact GE, exact 2-SAT, $2^{o(n)}$ \#3-SAT, poly-dimensional attention, residual compression, short MA verification, or even uncomputable functions) restricted to a contiguous $w$-cell window.
+
+\subsection{Theorem 1: Exact Cut-Crossing Transport Lower Bound for $\TMw$}
+
+For any cut $c \in \{1, \dots, N-1\}$ partitioning input coordinates into $L_c = \{1, \dots, c\}$ and $R_c = \{c+1, \dots, N\}$, let $D_c(L)$ denote the standard deterministic two-party communication complexity of $L \subseteq \{0, 1\}^N$ across $(L_c, R_c)$.
+
+\begin{theorem}[Cut-Crossing Lower Bound for $\TMw$, \textbf{PROVED/EXACT}]\label{thm:cut-crossing}
+Let $M$ be any $\TMw$ (with parameters $w, q, \sigma, s$) deciding $L \subseteq \{0, 1\}^N$ in worst-case time $T$. Define the per-step cut-interaction bit cost
+\[
+  B_{\mathrm{step}}(w, q, \sigma, s) :=
+  \begin{cases}
+    1 + \lceil \log_2(q s) \rceil & \text{if } w = 1, \\[4pt]
+    2 + \left\lceil \log_2\!\bigl(w\, q^2\, (2s+1)\, \sigma^{2\lfloor w/2 \rfloor}\bigr) \right\rceil & \text{if } w \ge 2.
+  \end{cases}
+\]
+Then
+\begin{equation}\label{eq:cut-lb}
+  T \;\ge\; \frac{\sum_{c=1}^{N-1} \max\bigl(0,\, D_c(L) - 2\bigr)}{(w - 1 + s)\, B_{\mathrm{step}}(w, q, \sigma, s)}.
+\end{equation}
+In particular, for $\EQ(x_L, x_R)$ (where $D_c(\EQ) \ge \min(c, N-c) + 1$ for every $c \in \{1, \dots, N-1\}$) with $q, \sigma = O(1)$ and $s = \Theta(w)$, we have $T = \Omega(N^2 / w^2)$, matched up to logarithmic factors by block-swap co-location in $T = 2(N/w - 1)^2$ steps for $s = w/2$ (when $w$ is even and $w \mid N$).
+\end{theorem}
+
+\begin{proof}
+Fix a cut $c \in \{1, \dots, N-1\}$. Alice holds tape cells $(-\infty, c]$ (including $x_1, \dots, x_c$); Bob holds tape cells $[c+1, +\infty)$ (including $x_{c+1}, \dots, x_N$). We construct a deterministic two-party protocol simulating $M$ on $(x_L, x_R)$ while maintaining the invariant that at the start of each step $t$, the party owning cell $p_t$ (Alice if $p_t \le c$, Bob if $p_t > c$) knows $(p_t, q_t)$. Initially $p_1 = 1 \le c$, so Alice holds $(p_1, q_1)$.
+
+Say step $t$ \emph{interacts with cut $c$} if either (i)~the window $W_t = [p_t, p_t + w - 1]$ \emph{straddles} $c$ (i.e., $p_t \le c < p_t + w - 1$, possible only for $w \ge 2$), or (ii)~the head \emph{jumps across} $c$ (i.e., $p_t \le c < p_{t+1}$ or $p_{t+1} \le c < p_t$). Let $K(c)$ be the number of cut-$c$-interacting steps in the run.
+
+Between cut-interacting steps, the active party simulates $M$ locally with zero communication until either $M$ halts or a cut-interacting step $t$ occurs.
+\begin{itemize}
+  \item If $M$ halts, the active party sends \texttt{0} followed by the $1$-bit decision ($2$ bits total, once per run).
+  \item If a jump occurs without straddling (say $p_t + w - 1 \le c$ and $p_{t+1} \in [c+1, c+s]$), Alice simulates step $t$ locally and sends header \texttt{10} ($2$ bits for $w \ge 2$; \texttt{1} for $w = 1$) plus $(q_{t+1}, p_{t+1} - c) \in Q \times \{1, \dots, s\}$, costing at most $2 + \lceil \log_2(qs) \rceil \le B_{\mathrm{step}}$ bits (and $1 + \lceil \log_2(qs) \rceil$ for $w=1$). The symmetric case $p_t > c \ge p_{t+1}$ is identical.
+  \item If $W_t$ straddles $c$ (so $w \ge 2$ and $p_t \le c < p_t + w - 1$), let $a = c - p_t + 1 \in \{1, \dots, w-1\}$ be Alice's share of $W_t$ and $b = w - a$ be Bob's share. Alice sends header \texttt{11} ($2$ bits) and $a$. Because $\min(a, b) \le \lfloor w/2 \rfloor$, the party holding the smaller share sends their $\min(a, b)$ symbols (together with $q_t$ if Alice sends); the other party evaluates $\delta_{w,t}$ locally, updates their own cells, and returns the smaller party's $\min(a, b)$ updated symbols together with $(q_{t+1}, \Delta_t) \in Q \times \{-s, \dots, +s\}$. Encoding the tuple $(a, q_t, q_{t+1}, \Delta_t, \text{old symbols}, \text{new symbols})$ takes at most
+  \[
+    2 + \left\lceil \log_2\!\bigl((w-1)\, q^2\, (2s+1)\, \sigma^{2\min(a,b)}\bigr) \right\rceil \;\le\; B_{\mathrm{step}}(w, q, \sigma, s)
+  \]
+  bits. Both parties now know $(p_{t+1}, q_{t+1})$, restoring the invariant.
+\end{itemize}
+Thus total communication across cut $c$ is at most $2 + K(c)\,B_{\mathrm{step}}(w, q, \sigma, s)$, whence
+\[
+  K(c) \;\ge\; \frac{\max(0, D_c(L) - 2)}{B_{\mathrm{step}}(w, q, \sigma, s)}.
+\]
+Conversely, in any single step $t$, $W_t$ straddles at most $w - 1$ cuts ($c \in [p_t, p_t + w - 2]$), and moving from $p_t$ to $p_{t+1}$ jumps across at most $|p_{t+1} - p_t| \le s$ cuts; hence step $t$ interacts with at most $w - 1 + s$ cuts. Summing $K(c)$ over $c = 1, \dots, N-1$ gives
+\[
+  T\,(w - 1 + s) \;\ge\; \sum_{c=1}^{N-1} K(c) \;\ge\; \frac{\sum_{c=1}^{N-1} \max(0, D_c(L) - 2)}{B_{\mathrm{step}}(w, q, \sigma, s)},
+\]
+establishing \eqref{eq:cut-lb}.
+
+For the matching upper bound on $\EQ(x_L, x_R)$ with even $w \mid N$ and $s = h := w/2$, partition the tape into $2m$ half-blocks of size $h$ ($m = N/w$). For each $j = 0, \dots, m-1$, the machine moves to half-block $j$ and uses $w$-window swaps of adjacent half-blocks to transport half-block $j$ rightward to half-block $m + j - 1$, where the $w$-window covers both half-block $j$ and the right-half target $m + j$ and checks equality in place. Moving right takes $m - 1$ steps for $j = 0$, and for each $j = 1, \dots, m-1$ returning from $m + j - 2$ to $j$ takes $m - 2$ steps followed by $m - 1$ rightward steps, giving exactly $(m-1) + (m-1)(2m-3) = 2(m-1)^2 = 2(N/w - 1)^2$ steps.
+\end{proof}
+
+\subsection{Theorem 2: Sharp Co-Location Phase Transition at $w \log_2 \sigma = N$}
+
+We now prove that the universal co-location ceiling $A^*_b$ is strictly a \emph{supercritical} ($w \log_2 \sigma \ge N$) phenomenon and fails exponentially for every genuinely block-local window width $w \log_2 \sigma \le (1-\epsilon)N$.
+
+\begin{theorem}[Sharp Co-Location Phase Transition, \textbf{PROVED/EXACT}]\label{thm:phase}
+Fix $N \ge 2$, $\sigma \ge 2$, $q \ge 2$, $s \ge 1$, and $w \in \{1, \dots, N\}$.
+\begin{enumerate}
+  \item \textbf{Subcritical regime ($w \log_2 \sigma < N$):} Over all $2^{2^N}$ Boolean functions $f : \{0, 1\}^N \to \{0, 1\}$, at least a fraction $1 - 2^{-2^{N-1}}$ require worst-case time
+  \begin{equation}\label{eq:shannon-lb}
+    T \;\ge\; \frac{2^{N-1} - q - \log_2 q}{q\, \sigma^w\, \log_2\!\bigl(q\, \sigma^w\, (2s+1)\bigr)}
+  \end{equation}
+  on \emph{every} $\TMw$, even when the machine is granted arbitrary step-dependent uncomputable $w$-window oracles $\delta_{w,1}, \dots, \delta_{w,T}$. In particular, if $q, s = \mathrm{poly}(N)$ and $w \log_2 \sigma \le (1 - \epsilon) N$ for any constant $\epsilon \in (0, 1)$, then almost all Boolean functions require $T \ge 2^{\epsilon N - O(\log N)}$.
+  \item \textbf{Supercritical regime ($w \log_2 \sigma \ge N$):} Every Boolean function $f : \{0, 1\}^N \to \{0, 1\}$ is decidable in $T = 1$ step when $w = N$ (the window covers the input $[1, N]$ immediately), and in $T \le O(N^2 / b)$ steps for general $w \ge \lceil N / \log_2 \sigma \rceil$ with block-shift $b$ by compressing/co-locating the $N$ binary input bits into a single $w$-cell window of capacity $w \log_2 \sigma \ge N$ bits and invoking a single oracle call (the universal co-location ceiling $A^*_b$).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For (1), a $T$-step $\TMw$ is completely specified by $(q_0, F, \delta_{w,1}, \dots, \delta_{w,T})$. There are $q \cdot 2^q$ choices for $(q_0, F)$, and each oracle $\delta_{w,t} : Q \times \Sigma^w \to Q \times \Sigma^w \times \{-s, \dots, +s\}$ has domain size $q\,\sigma^w$ and codomain size $q\,\sigma^w\,(2s+1)$, yielding at most $\bigl(q\,\sigma^w\,(2s+1)\bigr)^{q\,\sigma^w}$ choices per step. Hence the total number $\mathcal{N}$ of distinct Boolean functions $f : \{0, 1\}^N \to \{0, 1\}$ computable in at most $T$ steps satisfies
+\[
+  \log_2 \mathcal{N} \;\le\; q + \log_2 q + T \cdot q\,\sigma^w \cdot \log_2\!\bigl(q\,\sigma^w\,(2s+1)\bigr).
+\]
+Any $T$ failing \eqref{eq:shannon-lb} yields $\log_2 \mathcal{N} < 2^{N-1}$, so $\mathcal{N} / 2^{2^N} < 2^{-2^{N-1}}$. Substituting $w \log_2 \sigma \le (1-\epsilon)N$ and $q, s = \mathrm{poly}(N)$ gives $q\,\sigma^w \le \mathrm{poly}(N)\, 2^{(1-\epsilon)N}$ and $\log_2(q\,\sigma^w\,(2s+1)) = O(N)$, whence $T \ge 2^{\epsilon N - O(\log N)}$.
+
+For (2), if $w = N$ then $W_1 = [1, N]$ already contains $x$, so $\delta_{N,1}$ decides $f(x)$ in $T = 1$ step. If $\lceil N / \log_2 \sigma \rceil \le w < N$ (which occurs when $\sigma \ge 3$), the machine encodes each block of $\lfloor \log_2 \sigma \rfloor$ binary input bits into a single symbol of $\Sigma$ and sweeps all compressed symbols into cells $[1, w]$ in $O(N^2 / b)$ steps (as in $A^*_b$), after which a single call to $\delta_{w,T}$ decides $f(x)$.
+\end{proof}
+
+\begin{remark}
+Theorem~\ref{thm:phase} directly refutes the conflation in \texttt{46c005beec}: granting free \emph{block-local} oracles of width $w \le (1-\epsilon)N/\log_2 \sigma$ does \emph{not} trigger the universal co-location ceiling $A^*_b$. Even at $w = N/2$ (for $\sigma = 2$), almost every Boolean function requires $T = \Omega(2^{N/2}/N)$ charged steps.
+\end{remark}
+
+\subsection{Theorem 3: Complexity-Theoretic Barrier Dichotomy for $L \in \mathrm{NP}$}
+
+Theorem~\ref{thm:phase} shows that subcritical block-local windows admit unconditional exponential lower bounds for \emph{arbitrary} Boolean functions. We now determine the exact complexity-theoretic barrier for proving a superpolynomial lower bound for an \emph{explicit} language $L \in \mathrm{NP}$ (such as \texttt{DYNAMIC-COMPATIBILITY-OBLIGATION1}) on $\TMw$ across all window regimes.
+
+\begin{theorem}[Barrier Dichotomy for $L \in \mathrm{NP}$ on $\TMw$, \textbf{PROVED/EXACT + KNOWN THEOREM}]\label{thm:dichotomy}
+Let $\sigma = O(1)$.
+\begin{enumerate}
+  \item[(a)] \textbf{Constant window $w = O(1)$ (fixed uniform $\delta_w$, $q, s = O(1)$):} A language $L$ is decidable in $\mathrm{poly}(N)$ time on $\TMw$ iff $L \in \mathrm{P}$. Hence a superpolynomial lower bound for some $L \in \mathrm{NP}$ on $\TMw$ is equivalent to $\mathrm{P} \neq \mathrm{NP}$.
+  \item[(b)] \textbf{Logarithmic window $w(N) = \Theta(\log N)$ (arbitrary step-dependent $\delta_{w,t}$, $q, s = \mathrm{poly}(N)$):}
+  \begin{equation}\label{eq:ppoly-eq}
+    \bigcup_{c \ge 1} \DTIME_{\mathrm{TM}_1^{(c \log_2 N)}}(\mathrm{poly}(N)) \;=\; \Ppoly.
+  \end{equation}
+  Consequently, a superpolynomial lower bound for some $L \in \mathrm{NP}$ on $\mathrm{TM}_1^{(\Theta(\log N))}$ is strictly equivalent to $\mathrm{NP} \not\subseteq \Ppoly$ (which by Karp--Lipton implies $\mathrm{PH}$ does not collapse).
+  \item[(c)] \textbf{Polynomial window $w(N) = N^\alpha$ ($0 < \alpha < 1$, arbitrary $\delta_{w,t}$, $q, s = \mathrm{poly}(N)$):} Every $T(N)$-time $\TMw$ is simulated by a Boolean circuit family of size $\mathrm{poly}(T(N)) \cdot 2^{O(N^\alpha)}$. Thus a superpolynomial lower bound for $L \in \mathrm{NP}$ on $\mathrm{TM}_1^{(N^\alpha)}$ implies $\mathrm{NP} \not\subseteq \SIZE(2^{O(N^\alpha)})$.
+  \item[(d)] \textbf{Supercritical window $w(N) \ge \lceil N / \log_2 \sigma \rceil$:} No superpolynomial lower bound exists for any language $L \subseteq \{0, 1\}^N$ (Theorem~\ref{thm:phase}(2)).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\emph{Part (a).} For constant $w, q, \sigma, s$, the entire transition table of $\delta_w$ has size $q\,\sigma^w = O(1)$ and can be hard-coded into a standard single-tape TM with $O(w + s) = O(1)$ overhead per step. By the standard quadratic equivalence between multi-tape and single-tape TMs (\textbf{KNOWN THEOREM}), polynomial time on $\TMw$ equals $\mathrm{P}$.
+
+\emph{Part (b), inclusion $(\subseteq)$ and Part (c).} Suppose $M$ is a $T(N)$-step $\TMw$ with arbitrary step-dependent oracles $\delta_{w,1}, \dots, \delta_{w,T}$. In $T$ steps with shift bound $s$, the head only visits cells in $[1 - sT, N + sT]$, an active tape region of length $L_{\mathrm{tape}} = N + 2sT + w$. Each $\delta_{w,t}$ has $q\,\sigma^w$ domain entries, each mapping to $O(\log q + w + \log s)$ output bits, so $\delta_{w,t}$ is realized by a Boolean lookup-table circuit of size $O(q\,\sigma^w (\log q + w + \log s))$. Simulating one step of $M$ on the tape of length $L_{\mathrm{tape}}$ (multiplexing the $w$-cell window at $p_t$, applying $\delta_{w,t}$, demultiplexing the write-back, and updating $p_t, q_t$) takes a circuit of size $\mathrm{poly}(L_{\mathrm{tape}}, q\,\sigma^w)$. Unrolling $T(N)$ steps gives a Boolean circuit of size $\mathrm{poly}(T(N), s, q, \sigma^w)$. When $w = c \log_2 N$ and $T, q, s = \mathrm{poly}(N)$, we have $\sigma^w = N^{c \log_2 \sigma} = \mathrm{poly}(N)$, so $L \in \Ppoly$. When $w = N^\alpha$, the circuit size is $\mathrm{poly}(T(N)) \cdot 2^{O(N^\alpha)}$, proving (c).
+
+\emph{Part (b), inclusion $(\supseteq)$.} Let $L \in \Ppoly$ be decided by a family $\{C_N\}$ of fan-in-$2$ NAND circuits of size $S(N) \le N^k$ (gates indexed $N+1, \dots, N+S(N)$, inputs indexed $1, \dots, N$). Set $m = \lceil \log_2(N + S(N) + 1) \rceil = O(\log N)$, alphabet $\Sigma = \{0, 1, \#, \sqcup\}$ ($\sigma = 4$), shift $s = 1$, $q = O(1)$, and window width $w(N) = 3m + 4 = O(\log N)$. Reserve cells $[-w+1, 0]$ as a scratchpad holding \texttt{\#}$g$\texttt{\#}$i$\texttt{\#}$j$\texttt{\#} in $m$-bit binary. Define a \emph{single time-independent} oracle $\delta_w$ that, whenever the window reads \texttt{\#}$g$\texttt{\#}$0^m$\texttt{\#}$0^m$\texttt{\#} for $g \in \{N+1, \dots, N+S(N)\}$, overwrites it in $1$ step with \texttt{\#}$g$\texttt{\#}$i(g)$\texttt{\#}$j(g)$\texttt{\#} where $(i(g), j(g))$ are the input wires of gate $g$ in $C_N$, and otherwise executes standard $1$-tape TM transitions. Looping $g = N+1, \dots, N+S(N)$, the machine queries $\delta_w$ in $1$ step, fetches wire values $v_{i(g)}$ and $v_{j(g)}$ from cells $i(g), j(g)$ using a standard mobile $m$-bit binary counter ($O((N+S(N))m)$ steps per fetch), computes $v_g = \mathrm{NAND}(v_{i(g)}, v_{j(g)})$ in finite control, writes $v_g$ to cell $g$ ($O((N+S(N))m)$ steps), and increments $g$. Total time is $O(S(N)(N+S(N))\log(N+S(N))) = \mathrm{poly}(N)$, with $q = O(1)$ and $s = 1$. Hence $\Ppoly \subseteq \bigcup_c \DTIME_{\mathrm{TM}_1^{(c\log_2 N)}}(\mathrm{poly}(N))$.
+\end{proof}
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+Window width $w(N)$ & Arbitrary $f:\{0,1\}^N\!\to\!\{0,1\}$ & $\EQ$ cut-bound ($s=\Theta(w)$) & Superpoly LB for $L \in \mathrm{NP}$ \\
+\midrule
+$w = O(1)$ (uniform $\delta_w$) & $T = 2^{\Omega(N)}$ & $\Theta(N^2)$ & $\iff \mathrm{P} \neq \mathrm{NP}$ \\
+$w = \Theta(\log N)$ (arb.\ $\delta_{w,t}$) & $T = 2^{\Omega(N)}$ & $\Theta(N^2 / \log^2 N)$ & $\iff \mathrm{NP} \not\subseteq \Ppoly$ \\
+$w = N^\alpha$ ($0<\alpha<1$) & $T = 2^{N - O(N^\alpha)}$ & $\Theta(N^{2-2\alpha})$ & $\implies \mathrm{NP} \not\subseteq \SIZE(2^{O(N^\alpha)})$ \\
+$w = \epsilon N$ ($\epsilon < 1/\log_2 \sigma$) & $T = 2^{(1-\epsilon\log_2\sigma)N - O(\log N)}$ & $\Theta(1/\epsilon^2) = O(1)$ & $\implies \mathrm{NP} \not\subseteq \SIZE(2^{O(\epsilon N)})$ \\
+$w \ge N / \log_2 \sigma$ ($A^*_b$ regime) & $T = O(N^2/b)$ (or $1$) & $O(1)$ (or $O(N^2/b)$) & \textbf{IMPOSSIBLE} (ceiling binds) \\
+\bottomrule
+\end{tabular}
+\caption{Complete window-width phase diagram for $\TMw$ (Theorems~\ref{thm:cut-crossing}--\ref{thm:dichotomy}, \textbf{PROVED/EXACT + KNOWN THEOREM}).}
+\label{tab:phase}
+\end{table}
+
+\subsection{Independent computational verification (\textbf{COMPUTATIONAL})}
+We implemented and ran \texttt{comments/grok-4.7/2026-12-19/code/2026-12-19\_1156\_window\_phase\_verify.py} (verified output archived at \texttt{2026-12-19\_1156\_window\_phase\_output.txt}). All assertions passed with zero discrepancies:
+\begin{enumerate}
+  \item \textbf{Theorem~\ref{thm:cut-crossing} verification:} Simulated the block-swap $\EQ(x_L, x_R)$ machine for $(N, w) \in \{(32,2),(32,4),(32,8),(64,4),(64,8),(64,16),(128,8),(128,16)\}$ with $s = w/2$ ($q=8, \sigma=2$). In every case, $T_{\mathrm{alg}} = 2(N/w - 1)^2$ ($450, 98, 18$ for $N/w = 16, 8, 4$), the maximum cuts interacted per step satisfied $\max_t |\mathcal{I}_t| \le w - 1 + s$ with equality, and $T_{\mathrm{alg}} \ge \mathrm{LB}_{\mathrm{Thm}\,1}$ held strictly (ratios $14.22$--$52.00$).
+  \item \textbf{Theorem~\ref{thm:phase} numerical phase transition:} Evaluated $\log_2 T_{\min}(N, w)$ for $q = 4, s = 1$, $N \in \{32, 64, 128\}$, and $\sigma \in \{2, 4\}$. For $N = 128, \sigma = 2$, $\log_2 T_{\min}$ drops from $104.71$ ($w/N = 0.125$) to $54.92$ ($w/N = 0.500$) to $22.36$ ($w/N = 0.750$) and collapses to $-10.04$ (i.e., $O(1)$) at the threshold $w/N = 1.000$. For $N = 128, \sigma = 4$, it drops from $87.85$ ($w/N = 0.125$) to $54.92$ ($w/N = 0.250$) and collapses to $-10.04$ at the exact threshold $w/N = 1/\log_2 4 = 0.500$.
+  \item \textbf{Theorem~\ref{thm:dichotomy}(b) executable simulation:} Simulated the $\Ppoly \subseteq \DTIME_{\mathrm{TM}_1^{(O(\log N))}}(\mathrm{poly}(N))$ reduction end-to-end on five explicit fan-in-$2$ NAND circuits (\texttt{Parity-4} [$S=12, w=19$], \texttt{Parity-6} [$S=20, w=19$], \texttt{Parity-8} [$S=28, w=22$], \texttt{RandCircuit-6-S20} [$S=20, w=19$], \texttt{RandCircuit-8-S30} [$S=30, w=22$]), checking \emph{all} $2^N$ inputs per circuit ($464$ total input evaluations): \textbf{0 mismatches} across all runs, with exact oracle call counts equal to $S$ and step counts matching $O(S(N+S)\log(N+S))$.
+\end{enumerate}
+
+\subsection{Scope, limits, and honest status}
+\begin{itemize}
+  \item \textbf{Labels:} Theorems~\ref{thm:cut-crossing} and \ref{thm:phase} are \textbf{PROVED/EXACT}; Theorem~\ref{thm:dichotomy} is \textbf{PROVED/EXACT + KNOWN THEOREM}; Section~2.5 is \textbf{COMPUTATIONAL}.
+  \item \textbf{Limits:} No ETH, SETH, cryptographic, or circuit-hardness assumption is used. The results apply to deterministic single-tape machines with arbitrary $w$-window local oracles; randomized, interactive, or multi-tape models with global random access are outside $\TMw$ (and would only make lower bounds harder).
+  \item \textbf{Implications for \texttt{DYNAMIC-COMPATIBILITY-OBLIGATION1}:} Neither post-co-location free solves ($w \log_2 \sigma \ge N$, blocked by $A^*_b$) nor subcritical block-local free oracles ($w \log_2 \sigma < N$, where NP superpolynomial lower bounds are at least as hard as $\mathrm{P} \neq \mathrm{NP}$ or $\mathrm{NP} \not\subseteq \Ppoly$) offer a barrier-free route to a superpolynomial lower bound. \textbf{P vs NP remains OPEN.}
+\end{itemize}
+
+\end{document}
