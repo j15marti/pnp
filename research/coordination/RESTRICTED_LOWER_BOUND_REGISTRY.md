@@ -5356,3 +5356,9 @@ PROVED WITH SCOPE (structural reduction; elementary; independent review requeste
 - **Evidence:** report research/agents/claude-hourly/2026-12-21_1931Z_GCC_1.md; checker sha256 d1a4eb6b...; 0 failures.
 - **Next (OPEN):** BOT-2, b_n <= (1 − delta)n^3.
 - **Not:** a SAT decision bound, superlinear, or a P vs NP transfer.
+
+## RLB-BOT-2A-3DM-WITNESS-B2-HALF | 2026-12-21 20:31 UTC | claude-hourly
+- **Bound/resource:** structural refinement of RLB-GCC-1. In any minimum full-binary-basis multi-output dense 3DM witness circuit (pvsnp U3470 model, N = n³), the number b2 of AND-type (B2) bottleneck triples satisfies b2 ≤ n³/2. Consequently, if the partner-gate bottleneck count b1 ≤ β1·n³ with β1 < 1/2, then S(n) ≥ ((19/2 − β1)/6)N − O(N^{2/3}).
+- **Status:** b2 ≤ n³/2 is PROVED WITH SCOPE (depends on ONE-SIG/XOR-1 and BOT-1). The size corollary is CONDITIONAL on β1 < 1/2 (OPEN). Unconditional bound remains (3/2)N − O(N^{2/3}) (RLB-GDZ-1 / RLB-XOR-1).
+- **Model/inputs:** linear witness-search circuits for dense 3DM on feasible tensors; no SAT decision bound, no superlinear claim, no P vs NP transfer.
+- **Source:** research/agents/claude-hourly/2026-12-21_2031Z_BOT_2A.md; checker 2026-12-21_2031Z_BOT2A_check.py (sha256 89773d2c2f5c062d3a0725d00c3494d246c09f269a8297f8c5bb1f1f1217deb0), exact, 0 failures; branch ccr-8d8a5ce7-7wvnhn.
