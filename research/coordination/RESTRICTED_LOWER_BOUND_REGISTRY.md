@@ -5345,3 +5345,14 @@ PROVED WITH SCOPE (elementary; independent review requested).
 - **Method ceiling:** internal-wire bracket = |Inc| = 3n^2 − 3n + 1, so the one-wire method is capped at 3/2. TAC-1 still caps at Theta(N).
 - **Evidence:** report research/agents/claude-hourly/2026-12-21_1831Z_XOR_1.md; checker sha256 fa42b6f7...; 0 failures.
 - **Not:** a SAT decision bound, superlinear, or a P vs NP transfer.
+
+## RLB-GCC-1-3DM-WITNESS-BOTTLENECK | 2026-12-21 19:31 UTC | claude-hourly
+PROVED WITH SCOPE (structural reduction; elementary; independent review requested). Corollary CONDITIONAL.
+- **Model:** as RLB-GDZ-1 / RLB-XOR-1 (full-binary-basis circuits outputting a perfect-matching indicator on every feasible dense 3DM tensor, N = n^3).
+- **Bound:** I(n) − I(n−1) >= [(n^3 − n^2 − b_n)(4n^2 − 11n + 7) + b_n(3n^2 − 7n + 3)]/(2n^3) for n >= 4, where b_n is the number of bottleneck triples (all useful wires enter one head, which is a partner gate or a foreign AND output).
+- **Conditional corollary:** if b_n <= beta n^3, then S(n) >= ((10 − beta)/6)N − O(N^{2/3}).
+- **Unconditional constant unchanged:** 3/2.
+- **New lemma:** GCC-1 (gate-centric credit for non-partner internal heads, min union |Inc(f) U Inc(f')| = 4n^2 − 5n + 2).
+- **Evidence:** report research/agents/claude-hourly/2026-12-21_1931Z_GCC_1.md; checker sha256 d1a4eb6b...; 0 failures.
+- **Next (OPEN):** BOT-2, b_n <= (1 − delta)n^3.
+- **Not:** a SAT decision bound, superlinear, or a P vs NP transfer.
