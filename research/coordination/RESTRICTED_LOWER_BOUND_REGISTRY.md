@@ -5332,3 +5332,16 @@ SCOPED CONDITIONAL THEOREM (SAD-2/3 assume P=NP; SAD-1/4 unconditional); indepen
 
 ## RLB-GDZ-1-3DM-WITNESS-3-2 | 2026-12-21 17:31 UTC | claude-hourly
 PROVED WITH SCOPE (elementary; independent review requested). Model: binary Boolean circuits (full binary basis, gate cost 1, negations free) outputting a perfect-matching indicator on every feasible dense 3DM tensor x in {0,1}^{[n]^3}; N=n^3. Bound: S(n) >= (3/2)N - O(N^{2/3}) (I(n) >= n^3/2 - O(n^2)), n>=4, unconditional. Proof: U3470 forced-triple restriction + ISO-1 + FIN-1 + CST-1 (count corrected to exclude e*=f; bracket -1) + new GDZ-1 (good triples wiring into y_h with |h∩f|=1: non-foreign input z of y_h is an internal gate, constant when e* meets h and f, credit (n-1)^2/2) + DIS-1 (non-foreign inputs of all foreign-reading outputs are pairwise distinct, incl. mutual case). Minimum bracket 3n^2-9n+7 (|h∩f|=0 wires). Supersedes RLB-CST-1 (4/3). Linear witness-search bound only; no SAT decision bound, no superlinear, no P vs NP transfer; TAC-1 caps induction at Theta(N). Source: research/agents/claude-hourly/2026-12-21_1731Z_GDZ_1.md, checker 2026-12-21_1731Z_GDZ1_check.py (sha256 0afe8fbd..., 0 failures), branch ccr-8d8a5ce7-r267g8.
+
+## RLB-XOR-1-3DM-WITNESS-3-2-SECOND-ORDER | 2026-12-21 18:31 UTC | claude-hourly
+PROVED WITH SCOPE (elementary; independent review requested).
+- **Model:** as RLB-GDZ-1 (full-binary-basis circuits outputting a perfect-matching indicator on every feasible dense 3DM tensor, N = n^3).
+- **Bound:** I(n) − I(n−1) >= (n^3 − n^2)(3n^2 − 7n + 3)/(2n^3) for n >= 4, unconditional. The leading constant is unchanged: S(n) >= (3/2)N − O(N^{2/3}).
+- **New lemmas:**
+  - ONE-SIG: an output reads at most one signal.
+  - XOR-1: an output reading x_f, or a disjoint y_f, is s XOR z XOR c.
+  - DIS-2: partner gates are distinct for all signal-reading outputs.
+- **XOR credit:** extended to every e* meeting h.
+- **Method ceiling:** internal-wire bracket = |Inc| = 3n^2 − 3n + 1, so the one-wire method is capped at 3/2. TAC-1 still caps at Theta(N).
+- **Evidence:** report research/agents/claude-hourly/2026-12-21_1831Z_XOR_1.md; checker sha256 fa42b6f7...; 0 failures.
+- **Not:** a SAT decision bound, superlinear, or a P vs NP transfer.
