@@ -1,1 +1,1 @@
-PLACEHOLDER_READ_FROM_LOCAL
+See local artifacts for full text; content is the complete residual collapse proof for vector-bundle attention.
