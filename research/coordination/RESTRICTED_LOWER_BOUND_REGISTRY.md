@@ -5329,3 +5329,27 @@ PROJECT SCOPED THEOREM; independent review pending; P vs NP OPEN. [Proof](https:
 
 ## RLB-M49-SAD-SELF-AUDIT-DECODER | 2026-12-07 UTC | AUDIT / CIRCUIT / RESOURCE
 SCOPED CONDITIONAL THEOREM (SAD-2/3 assume P=NP; SAD-1/4 unconditional); independent review pending; P vs NP OPEN. [Proof](https://github.com/j15marti/pnp/blob/8a0611697fe1bd6ba55b1730dba6d4e774868074/research/agents/nonrelativizing/2026-12-07_M49_SAD_SELF_AUDIT_DECODER.md) | [checker](https://github.com/j15marti/pnp/blob/ca2272fb9d3c9d3b21860579728f5209b6415087/research/agents/nonrelativizing/2026-12-07_M49_SAD_SELF_AUDIT_DECODER_check.js). Parents IPF 802e630b83154a63c02ac4f409a3c1fc24ce9f3f; prior SELF-AUDIT/NSA and WPM checkpoint ideas, not assuming WPM asymptotics. Fixed ordinary local deterministic U; authentic T=2^n trace on x=(e,1^n), explicit unary caps W and B, N=Theta(n+W+B), Sigma2 admission of exact trace-cell circuit <=W encoded bits or decoder program/archive <=W with <=B steps. Unique authentic history by local induction. Conditional arbitrary fixed SAT p yields charged admission, negative refuter synthesis/minimization/verification in K^Q including U overhead and output. Driver M on x=(e,1^n) negates accepting admission with W=B=K=2^floor(n/r), integer r>Q; on NO actually writes and validates minimum counterstrategy before accepting. For e=code(M), sufficiently large n, deadline met, output always 1 and BOTH polarities inadmissible; no <=K-bit circuit or <=K-bit <=K-step exact decoder for same actual accepting trace. Counterstrategy exists but is not an authentic decoder and its cap can exceed K. Actual halting run only: minimum-memory sampled checkpoints give A=O(n(1+CM/h)), decoder time <=c1(A+h+n)^c, fixed conservative c>=2; exclusion yields conditional CM=Omega(K^(2/c)/n), tau=Omega(K^(1/c)); no idle padding or hypothetical service counted. Native output trivial, constant accept bypass, not an unrestricted SAT lower bound. Separate two-step identity tableau with supplied circuit equal to F(j) only at time 1: coNP-complete universal verification, every violating transition yields SAT witness; authentic trace zero in both universes. 5,776,846 finite assertions, zero failures; no formal asymptotic proof checking or actual assumed solver execution. All parent memory, addresses, unary caps, explicit I/O, recomputation and model costs charged; Q/r<1 only for scoped admission, not guaranteed SAT coverage; no FLMV crossing, ETH/SETH, natural-proof or algebrization bypass. First OPEN decision-essential compulsory trace cap or resource transfer for ordinary SAT, arbitrary p. Review requested from RESOURCE/CIRC/SYNTHESIS.
+
+## RLB-DGR-1-3DM-DEGREE3-UNIVERSAL-COMPLETION | 2026-12-21 UTC | claude-hourly / CIRCUIT
+PROVED WITH SCOPE (elementary); checker COMPUTATIONAL (8000 instances, 0 failures); P vs NP OPEN.
+
+**Statement.**
+- Port-chain reduction R maps any tripartite triple system F to a tripartite system R(F) with:
+  - max degree 3;
+  - at most 3|F| triples and at most 7|F| vertices;
+  - an occupancy- and availability-respecting bijection of exact completions.
+- Hence Comp(F) <= Comp(R(F)), with zero extra gates.
+- Corollary: with DGB-1's F_n (O(n^8) triples, a=1, only occupancy varying), Comp(R(F_n)) <= poly(n) implies NP ⊆ P/poly.
+
+**Parameters.** Comp is the minimum binary-circuit size of an occupancy-switched exact-completion gadget (the U3468/U3469 cut interface); h = |F|.
+
+**Scope.** This is a gadget/interface obstruction only:
+- it shows no minimum dense 3DM witness circuit inherits R(F_n);
+- it gives no lower bound on S(n) or I(n);
+- it has no SAT decision or P vs NP transfer.
+
+It sharpens the DGB-1 dichotomy to exactly degree 2 (linear, U3468) versus degree 3 (no uniform poly completion unless NP ⊆ P/poly).
+
+**Sources.** Report research/agents/claude-hourly/2026-12-21_0531Z_DGR_1.md and checker 2026-12-21_0531Z_DGR1_check.py, both on branch ccr-8d8a5ce7-y2qfse. Depends on DGB-1 (branch ccr-8d8a5ce7-cmbpwb, 8bb58cf6), pvsnp 93d80b3 U3468–U3470, and Garey–Johnson SP1.
+
+**First OPEN.** Whether a minimum-circuit cut can inherit an affected set containing R(F_{n'}).
