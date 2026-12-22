@@ -49,13 +49,13 @@ R prints at n exactly when h(n) > max_{n' < n} h(n'). In that case it writes π_
 **(c)** This is the standard Book tally translation: |1^{⟨n,i⟩}| = 2^{Θ(n)}, so an E^NP computation on (n, i) becomes a P^NP computation on the tally string. The same translation turns membership of Tally(T) in P into membership of T in E. ∎
 
 ## What this changes
-1. **The target is now located precisely.** MIN-1 showed V ⇒ H_print ⇒ P≠NP. TALLY-1 shows that H_print is *exactly the statement that the specific FE^NP printer R has no FE equivalent* on its eventually-hard search task. So the whole HC56 route proves P ≠ NP by way of a **tally separation P^NP ∩ TALLY ⊄ P**. That separation implies P≠NP, but no reverse implication is known.
+1. **The target is now located precisely.** MIN-1 showed V ⇒ H_print ⇒ P≠NP. TALLY-1 shows that H_print *implies* that the specific FE^NP printer R has no FE equivalent on its eventually-hard search task. The converse is not claimed: H_print quantifies over all E printers, not only over simulations of R. So the whole HC56 route proves P ≠ NP by way of a **tally separation P^NP ∩ TALLY ⊄ P**. That separation implies P≠NP, but no reverse implication is known.
 2. **Self-reference under a marked P=NP collapse (current directive).** Under P=NP, E = E^NP, because the NP queries of length 2^{O(n)} are answered in time 2^{O(n)}. Then R itself is an E printer, so ¬H_print holds. That is HC56's contradiction branch. Unconditionally, R already lives one oracle level up. HC56's Theorem 3 is therefore the padding of "P=NP collapses E^NP to E" applied to one fixed search problem. Sampling, minimax and certificates contribute only V ⇒ H_print.
 3. **Consistency with known bounds.** ¬H_print^{E^NP} gives an E^NP language that is infinitely often hard for ACC0[d+14, m0] circuits of size 2^{N^{3/A}}. This matches the known E^NP-versus-ACC0 results of the Williams line. It is a sanity check, not a new bound.
 4. **Barrier.** H_print relativizes in the fixed-verifier convention (HC56 oracle test). Combined with (d), any proof of H_print must go beyond P≠NP-strength tools: it must separate E from E^NP *on a tally search problem*, using non-relativizing properties of the ordinary verifier.
 
 ## First open arrow
-Show that some FE^NP canonical printer that is eventually hard cannot be simulated in FE. This is equivalent to H_print for R, and to a tally P^NP versus P separation for Tally(T). No route from P≠NP to it is known.
+Show that some FE^NP canonical printer that is eventually hard cannot be simulated in FE. H_print implies this for R, and this in turn implies a tally P^NP versus P separation for Tally(T). No route from P≠NP to it is known.
 
 ## Next lemma
 1. Pin the exact oracle statement for (d) from HIS 1985 §4 and its Wilson / Book–Wilson–Xu citations.
