@@ -66,7 +66,9 @@ That is only quasi-polynomial. If s = 2^{n/ω(1)}, the excluded T is only barely
 **Directional recommendation.** The over-strength of the premise falls as the invariant size grows. A route that stays close to plain P≠NP should target true invariants of size 2^{n^{1−o(1)}} with linear V. It should avoid aiming for polynomial-size invariants, because proving those would also prove Σ_{k'} ⊄ SUBEXP. Taken together with WΔ, the closest-to-P≠NP regime is: linear V, near-exponential s, and a producer linear in V.
 
 ## Next lemma
-Find a residual bound K on the Theorem 6 variable tree for some true invariant of size 2^{n^{1−o(1)}} on the unmodified implementation. Equivalently, show that the page-11 negative-control simulator's obstruction q + log w + O(log K) ≥ 2n is specific to that modified implementation. The obstruction forces log w ≈ 2n only if q and K are small. With w = 2^{n^{1−o(1)}} it is already violated, so the near-exponential regime is exactly where the control does not bite.
+**Correction made during this run.** The page-11 negative-control simulator (Addresses.tex Thm "limit") gives q + log w + O(log(K+1)) ≥ 2n. That inequality defeats H_forest for **every** w = 2^{o(n)}, near-exponential w included. So the regime recommended above does not escape that control on its own. The control is specific to H_forest on that modified implementation. It says nothing about H_width (which charges branch widths, not the residual count K) or about the unmodified implementation.
+
+Next target: on the unmodified implementation, bound the ranked charge V of H_width directly, without going through the residual count K. The target regime is linear log V and s = 2^{n^{1−o(1)}}. Either exhibit branch objects whose width is not controlled by K, or prove that every H_width package yields an H_forest-type bound. In the second case the control would transfer and the route would be closed for compliant simulators.
 
 ## Cost ledger
 - Reading: Addresses.tex (full) and the 1231Z Drive report.
