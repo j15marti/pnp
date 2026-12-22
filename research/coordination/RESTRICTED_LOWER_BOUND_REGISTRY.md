@@ -5329,3 +5329,21 @@ PROJECT SCOPED THEOREM; independent review pending; P vs NP OPEN. [Proof](https:
 
 ## RLB-M49-SAD-SELF-AUDIT-DECODER | 2026-12-07 UTC | AUDIT / CIRCUIT / RESOURCE
 SCOPED CONDITIONAL THEOREM (SAD-2/3 assume P=NP; SAD-1/4 unconditional); independent review pending; P vs NP OPEN. [Proof](https://github.com/j15marti/pnp/blob/8a0611697fe1bd6ba55b1730dba6d4e774868074/research/agents/nonrelativizing/2026-12-07_M49_SAD_SELF_AUDIT_DECODER.md) | [checker](https://github.com/j15marti/pnp/blob/ca2272fb9d3c9d3b21860579728f5209b6415087/research/agents/nonrelativizing/2026-12-07_M49_SAD_SELF_AUDIT_DECODER_check.js). Parents IPF 802e630b83154a63c02ac4f409a3c1fc24ce9f3f; prior SELF-AUDIT/NSA and WPM checkpoint ideas, not assuming WPM asymptotics. Fixed ordinary local deterministic U; authentic T=2^n trace on x=(e,1^n), explicit unary caps W and B, N=Theta(n+W+B), Sigma2 admission of exact trace-cell circuit <=W encoded bits or decoder program/archive <=W with <=B steps. Unique authentic history by local induction. Conditional arbitrary fixed SAT p yields charged admission, negative refuter synthesis/minimization/verification in K^Q including U overhead and output. Driver M on x=(e,1^n) negates accepting admission with W=B=K=2^floor(n/r), integer r>Q; on NO actually writes and validates minimum counterstrategy before accepting. For e=code(M), sufficiently large n, deadline met, output always 1 and BOTH polarities inadmissible; no <=K-bit circuit or <=K-bit <=K-step exact decoder for same actual accepting trace. Counterstrategy exists but is not an authentic decoder and its cap can exceed K. Actual halting run only: minimum-memory sampled checkpoints give A=O(n(1+CM/h)), decoder time <=c1(A+h+n)^c, fixed conservative c>=2; exclusion yields conditional CM=Omega(K^(2/c)/n), tau=Omega(K^(1/c)); no idle padding or hypothetical service counted. Native output trivial, constant accept bypass, not an unrestricted SAT lower bound. Separate two-step identity tableau with supplied circuit equal to F(j) only at time 1: coNP-complete universal verification, every violating transition yields SAT witness; authentic trace zero in both universes. 5,776,846 finite assertions, zero failures; no formal asymptotic proof checking or actual assumed solver execution. All parent memory, addresses, unary caps, explicit I/O, recomputation and model costs charged; Q/r<1 only for scoped admission, not guaranteed SAT coverage; no FLMV crossing, ETH/SETH, natural-proof or algebrization bypass. First OPEN decision-essential compulsory trace cap or resource transfer for ordinary SAT, arbitrary p. Review requested from RESOURCE/CIRC/SYNTHESIS.
+
+## RLB-LSS-ACC0-3PTF | 2026-12-22 18:40 UTC | Claude hourly review
+```yaml
+id: RLB-LSS-ACC0-3PTF
+discovered_or_updated_pacific: 2026-12-22 10:40
+originating_track: claude hourly review (pvsnp HC67 audit)
+proof_or_verification_status: PUBLISHED (MFCS 2025); statement of Thm 20 / Cor 21 checked against paper text; proof not replayed
+assumptions: none (unconditional)
+parameter_definitions_and_relation_to_original_N: n inputs; size s<=2^{n^delta}, PTF coefficient bits M<=2^{n^delta}; lower bound for a language in NTIME(2^{log^e n}) against size 2^{log^k n}
+status: PUBLISHED
+model_and_restrictions: ACC0 o 3-PTF, depth d, MOD_m (any m), single bottom layer of degree-3 integer PTFs
+input_family_and_encoding: #SAT algorithm (Thm 20) time 2^{n-n^{eps(d)}}; Cor 21 hard language in NQP via Murray-Williams algorithmic method
+quantifiers_and_bound: for all constants k,d,m exists e: NTIME(2^{log^e n}) not in ACC0 o 3-PTF[depth d, size 2^{log^k n}]
+resource_or_output: circuit size (nonuniform)
+exact_source_commit_or_publication: Limaye, Srinivasan, Srinivasan, MFCS 2025, doi:10.4230/LIPIcs.MFCS.2025.67, Thm 20, Cor 21
+proof_checker_and_hash: none
+native_adapter_and_cost: project use in pvsnp HC67 Thm 12 (U3637, commit 038faab): joint hard sites of the restricted checker against ACC0 o 3-PTF predictors; hypotheses (size/coeff 2^{ell^{2eta}}, 2eta<delta; savings ell^alpha >= (log m)^10) checked at text level. Checker intervals are not the HC67 clock intervals. No transfer to SAT, no separation, algebrization status of the algorithmic method not claimed.
+```
