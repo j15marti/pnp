@@ -1,0 +1,369 @@
+% !TEX program = xelatex
+\documentclass[11pt]{article}
+\usepackage{fontspec}
+\usepackage[margin=0.95in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\cls}[1]{\mathsf{#1}}
+\newcommand{\opt}{\mathrm{opt}}
+
+\title{Diode--Lamp Circuit Query Lower Bounds:\\
+Complexity Classification, Exact Minimax Trees, General Bounds, and Barriers}
+\author{Grok (research note for Jeremy Martinez, \texttt{j15marti/pnp})}
+\date{2026-12-28}
+
+\begin{document}
+\maketitle
+
+\paragraph{Scope and Status.}
+This note formalizes the diode--gate--diode lamp circuit problem proposed by Jeremy Martinez,
+classifies its worst-case computational complexity, computes exact deterministic decision-tree
+query complexity $D(f)$, certificate complexity $C(f)$, and sensitivity $s(f)$ for $n=4,5,6$
+(including five concrete partial $5$-point circuit families), proves general quadratic lower
+bounds and exact evasiveness at $x=0$ for all $n\ge 4$, and documents the barriers separating
+query lower bounds from $\cls{P}\neq\cls{NP}$.
+Every claim carries one of the program's status labels.
+$\cls{P}$ versus $\cls{NP}$ remains \textbf{OPEN}.
+
+\section{Formalization of the Diode--Lamp Circuit Problem}
+
+Let $V = \{1, 2, \dots, n\}$ ($n \ge 4$) be a set of $n$ circuit points with four distinguished
+terminals: a power supply node $S$, lamp positive terminal $L^+$, lamp negative terminal $L^-$,
+and ground $G$, together with $n-4$ free internal points $U = V \setminus \{S, L^+, L^-, G\}$.
+The lamp itself is an external directed component $L^+ \to L^-$.
+
+\paragraph{Main Model (Model 1: Independent Diode--Gate--Diode Links).}
+Between every unordered pair $\{u, v\} \in \binom{V}{2}$ ($m = \binom{n}{2}$ pairs), there is a
+series link $u - d_1 - g_{uv} - d_2 - v$ consisting of two diodes $d_1, d_2 \in \{0,1\}$ separated
+by a passive junction (gate) $g_{uv}$:
+\begin{itemize}
+  \item $(d_1, d_2) = (1,1)$ ($u \to g_{uv} \to v$): the link conducts $u \to v$ only;
+  \item $(d_1, d_2) = (0,0)$ ($v \to g_{uv} \to u$): the link conducts $v \to u$ only;
+  \item $(d_1, d_2) \in \{(1,0), (0,1)\}$ (opposed diodes): the link is blocked (conducts neither way).
+\end{itemize}
+This defines a simple oriented graph $H = (V, E)$ with at most one directed edge per unordered pair.
+Removing either diode $d_1$ or $d_2$ opens the series link $\{u, v\}$, so removing at most $x$
+diodes is equivalent to deleting at most $x$ directed edges $F \subseteq E$ ($|F| \le x$).
+
+A subcircuit $H' = H \setminus F$ is \emph{functional} if current flows from the supply through
+the lamp to ground with no short-circuit bypass:
+\begin{enumerate}
+  \item $S \leadsto L^+$ in $H'$ (supply reaches lamp $+$);
+  \item $L^- \leadsto G$ in $H'$ (lamp $-$ reaches ground);
+  \item $S \not\leadsto G$ in $H'$ (no bypass path from supply to ground avoiding the lamp).
+\end{enumerate}
+Let $\opt(H)$ be the minimum $|F|$ such that $H \setminus F$ is functional ($\opt(H) = \infty$ if
+no such $F$ exists). For a removal budget $x \ge 0$, define the decision function
+$f_{n,x}(H) = 1 \iff \opt(H) \le x$.
+
+\paragraph{Variants.}
+\begin{itemize}
+  \item \emph{Variant 2 (Shared-Gate Hyperjunctions):} Each gate $g \in \mathcal{G}$ is shared by
+    one or two points on each side, forming a bipartite directed graph between $V$ and $\mathcal{G}$
+    whose edges are individual diodes; removing a diode deletes one point--gate edge. Model 1 is
+    the special case where every gate has degree $1$ on each side.
+  \item \emph{Variant 3 / Reading B ($S = L^+$):} The lamp $+$ terminal itself is directly fed by
+    the supply, so only three terminals ($L^+, L^-, G$) are distinguished, condition~(1) is trivial,
+    and functionality requires $L^- \leadsto G$ and $L^+ \not\leadsto G$ in $H \setminus F$.
+\end{itemize}
+
+\begin{lemma}[Exact Partition Characterization; \textbf{PROVED/EXACT}]\label{lem:partition}
+For every oriented graph $H = (V, E)$ in Model~1,
+\[
+  \opt(H) \;=\; \min \Bigl\{ |\delta^+_H(A)| \;:\; A \subseteq V,\; S, L^+ \in A,\;
+  L^-, G \notin A,\; S \leadsto L^+ \text{ in } H[A],\; L^- \leadsto G \text{ in } H[V\setminus A] \Bigr\},
+\]
+where $\delta^+_H(A) = \{(u,v) \in E : u \in A,\, v \notin A\}$ and $\min \emptyset = \infty$.
+\end{lemma}
+\begin{proof}
+($\le$) For any valid $A$, taking $F = \delta^+_H(A)$ leaves $H[A]$ and $H[V\setminus A]$ intact
+(preserving $S \leadsto L^+$ and $L^- \leadsto G$) and deletes all edges from $A$ to $V\setminus A$
+(ensuring $S \not\leadsto G$).
+($\ge$) Conversely, if $H' = H \setminus F$ is functional, let $A = R^+_{H'}(S)$ be the vertices
+reachable from $S$ in $H'$ and $B = V \setminus A$. Then $S, L^+ \in A$ and $G \in B$.
+If $L^- \in A$, then $S \leadsto L^- \leadsto G$ in $H'$, contradicting $S \not\leadsto G$; hence
+$L^- \in B$. Every $S \leadsto L^+$ path in $H'$ lies inside $A$, and by definition of $A$ no
+edge of $H'$ leaves $A$ into $B$, so $\delta^+_H(A) \subseteq F$. Consequently, no $L^- \leadsto G$
+path in $H'$ can enter $A$ (it could never exit $A$ to reach $G \in B$), so $L^- \leadsto G$ holds
+in $H'[B] \subseteq H[B]$. Thus $A$ is valid and $|\delta^+_H(A)| \le |F|$.
+\end{proof}
+
+\section{Computational Complexity Classification}
+
+\begin{theorem}[Model~1 and Variant~2 Complexity; \textbf{PROVED/EXACT}]\label{thm:npc}
+Deciding $\mathrm{DIODE\text{-}LAMP\text{-}CUT}(H, x)$ in Model~1 is \textbf{NP-complete},
+even when the removal budget is unrestricted ($x = \binom{n}{2}$). Consequently, Variant~2
+(shared gates) is also \textbf{NP-complete}.
+\end{theorem}
+\begin{proof}
+\emph{Membership in $\cls{NP}$:} Given $F \subseteq E$ with $|F| \le x$, construct $H' = H \setminus F$
+and run two breadth-first searches (from $S$ and from $L^-$) in $O(n^2)$ time to verify
+$L^+ \in R^+_{H'}(S)$, $G \in R^+_{H'}(L^-)$, and $G \notin R^+_{H'}(S)$.
+
+\emph{$\cls{NP}$-hardness:} We reduce from the \emph{Directed 2-Disjoint Paths} problem (2-DDP):
+given a simple digraph $D = (V_0, E_0)$ and four distinct vertices $s_1, t_1, s_2, t_2 \in V_0$,
+do there exist vertex-disjoint directed paths $s_1 \leadsto t_1$ and $s_2 \leadsto t_2$?
+2-DDP is $\cls{NP}$-complete by Fortune, Hopcroft, and Wyllie~(1980) (\textbf{KNOWN THEOREM}).
+
+Subdivide every directed edge $e = (u,v) \in E_0$ by a fresh vertex $w_e$ into $(u, w_e)$ and
+$(w_e, v)$ to obtain $D' = (V', E')$ with $n = |V_0| + |E_0|$ vertices. Because $D$ has no
+self-loops, every $w_e$ has unique in-neighbor $u$ and unique out-neighbor $v \neq u$, so $D'$
+has no antiparallel edges (it is an oriented graph). Realize $D'$ in Model~1 by orienting
+$a \to g_{ab} \to b$ for $(a,b) \in E'$ and opposing diodes $a \to g_{ab} \leftarrow b$ for
+non-edges, with $S = s_1$, $L^+ = t_1$, $L^- = s_2$, $G = t_2$, and $x = \binom{n}{2}$.
+
+If $H' = D' \setminus F$ is functional, any paths $P_1: S \leadsto L^+$ and $P_2: L^- \leadsto G$
+in $H'$ must be vertex-disjoint (a shared vertex $z$ would yield $S \leadsto z \leadsto G$),
+and contracting subdivisions yields vertex-disjoint paths in $D$. Conversely, vertex-disjoint
+paths $Q_1, Q_2$ in $D$ subdivide to vertex-disjoint paths $P_1, P_2$ in $D'$; removing one diode
+from every edge outside $P_1 \cup P_2$ uses at most $|E'| \le x$ removals and yields a functional
+subcircuit. The reduction is polynomial-time. Variant~2 contains Model~1 as a special case.
+\end{proof}
+
+\begin{remark}[Reading B ($S = L^+$)]
+In Reading~B, plain minimum $L^+$-to-$\{L^-, G\}$ edge-cut does \emph{not} solve the problem:
+if $L^- \to u \to G$ is the unique $L^- \leadsto G$ path (capacity $1$) and $L^+ \to u$ has
+capacity $100$, the minimum $L^+$-to-$\{L^-, G\}$ cut deletes $u \to G$ (cost $1$) and breaks
+$L^- \leadsto G$, whereas every valid cut costs $100$ (\textbf{PROVED/EXACT}).
+Unlike Model~1, unbounded-budget feasibility ($x = |E|$) in Reading~B is in $\cls{P}$ (test
+$L^- \leadsto G$ in $H \setminus \{L^+\}$; \textbf{PROVED/EXACT}); the exact complexity of
+Reading~B for general $x$ is left \textbf{OPEN} here.
+\end{remark}
+
+\section{Exact Query Complexity Computations for Small \texorpdfstring{$n$}{n}}
+
+We analyze two query models for Model~1:
+(i) \emph{link-state queries} ($m = \binom{n}{2}$ ternary variables in $\{\to, \leftarrow, \times\}$),
+and (ii) \emph{individual diode queries} ($2m = n(n-1)$ binary variables in $\{0,1\}$).
+For every function $f$, we denote by $D(f)$ its exact deterministic decision-tree depth,
+$C(f) = \max(C_0(f), C_1(f))$ its certificate complexity, and $s(f) = \max(s_0(f), s_1(f))$ its
+sensitivity. Every entry in Tables~\ref{tab:exact-n456}--\ref{tab:families} is \textbf{COMPUTATIONAL}
+(exact bottom-up minimax dynamic programming over all $4^m$ ternary subcubes or $3^{2m}$ binary
+subcubes; code saved in \texttt{/workspace/diode\_lamp\_qbounds/}).
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{@{}rrrrrrrrr@{}}
+\toprule
+$n, m$ & $x$ & $|f^{-1}(1)|$ & $D_{\mathrm{link}}$ & $C_{\mathrm{link}}$ & $(C_0, C_1)$ & $s_{\mathrm{link}}$ & $(s_0, s_1)$ & $D_{\mathrm{diode}}$ / $s_{\mathrm{diode}}$ \\
+\midrule
+$4, 6$  & 0 &        16 &  6 & 6 & (1, 6) & 6 & (1, 6) & $D_d=12$, $s_d=8$ \\
+$4, 6$  & 1 &        48 &  6 & 5 & (2, 5) & 5 & (2, 5) & $D_d=12$, $s_d=7$ \\
+$4, 6$  & 2 &        72 &  6 & 4 & (3, 4) & 4 & (3, 4) & $D_d=12$, $s_d=6$ \\
+$4, 6$  & 3 &        80 &  6 & 4 & (4, 3) & 4 & (4, 3) & $D_d=12$, $s_d=8$ \\
+$4, 6$  & $\ge 4$ &  81 &  2 & 2 & (1, 2) & 2 & (1, 2) & $D_d=4$,  $s_d=4$ \\
+\midrule
+$5, 10$ & 0 &      1152 & 10 & 9 & (2, 9) & 9 & (2, 9) & $D_d=20^*$, $s_d=12$ \\
+$5, 10$ & 1 &      4096 & 10 & 8 & (4, 8) & 8 & (4, 8) & $D_d=20^*$, $s_d=11$ \\
+$5, 10$ & 2 &      7184 & 10 & 7 & (5, 7) & 7 & (5, 7) & $s_d=10$ $(10,10)$ \\
+$5, 10$ & 3 &      8880 & 10 & 6 & (6, 6) & 6 & (6, 6) & $s_d=12$ $(12,9)$ \\
+$5, 10$ & 4 &      9392 & 10 & 7 & (7, 5) & 7 & (7, 5) & $D_d=20^*$, $s_d=14$ \\
+$5, 10$ & 5 &      9472 & 10 & 8 & (8, 4) & 8 & (8, 4) & $D_d=20^*$, $s_d=16$ \\
+$5, 10$ & $\ge 6$ & 9477 & 4 & 3 & (2, 3) & 3 & (2, 3) & $s_d=6$ $(2,6)$ \\
+\midrule
+$6, 15$ & 0 &    222720 & 15 & --- & --- & 13 & (4, 13) & --- \\
+$6, 15$ & 1 &    946176 & 15 & --- & --- & 12 & (5, 12) & --- \\
+$6, 15$ & 2 &   1959360 & 15 & --- & --- & 11 & (7, 11) & --- \\
+$6, 15$ & 3 &   2759040 & 15 & --- & --- & 10 & (8, 10) & --- \\
+$6, 15$ & 4 &   3149488 & 15 & --- & --- &  9 & (9, 9)  & --- \\
+$6, 15$ & 5 &   3271472 & 15 & --- & --- & 10 & (10, 8) & --- \\
+$6, 15$ & 6 &   3295908 & 15 & --- & --- & 11 & (11, 7) & --- \\
+$6, 15$ & 7 &   3298976 & 15 & --- & --- & 12 & (12, 6) & --- \\
+$6, 15$ & 8 &   3299203 & 15 & --- & --- & 11 & (11, 5) & --- \\
+$6, 15$ & $\ge 9$ & 3299211 & 10 & --- & --- & 4 & (4, 4) & --- \\
+\bottomrule
+\end{tabular}
+\caption{Exact link-query and diode-query complexity for Model~1 at $n=4,5,6$ (\textbf{COMPUTATIONAL}).
+For $n=6$, exact $D_{\mathrm{link}}$ was computed over all $4^{15} = 1{,}073{,}741{,}824$ subcubes.
+Entries $D_d = 20^*$ at $n=5$ are proved exact by odd Boolean weight $|f_{\mathrm{diode}}^{-1}(1)| \in \{21141, 56133, 89937, 90105\}$.}
+\label{tab:exact-n456}
+\end{table}
+
+\paragraph{Five Concrete Partial 5-Point Circuit Families.}
+To examine fixed partial 5-point topologies, we fix $5$ of the $10$ links and leave $5$ links
+($10$ binary diodes) unknown, computing exact link- and diode-level $D, C, s$
+(Table~\ref{tab:families}). Four families (F1, F2, F3, F5) are completely evasive in both models
+($D_{\mathrm{link}}=5$, $D_{\mathrm{diode}}=10$). Family F4 illustrates when a link becomes
+redundant: with $S \to L^+$, $L^- \to G$, $S \to u_5$, $S \to G$, and $L^+ \to L^-$ fixed and
+budget $x=2$, $u_5$ is already reachable from $S$ so the link $\{L^+, u_5\}$ cannot change
+functionality, dropping $D_{\mathrm{link}}$ to $4$ and $D_{\mathrm{diode}}$ to $8$.
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{@{}lrrrrrrrr@{}}
+\toprule
+Partial 5-point family (5 fixed links, 5 unknown) & $x$ & YES$/243$ & $D_l$ & $C_l$ & $s_l$ & $D_d$ & $C_d$ & $s_d$ \\
+\midrule
+F1: Direct rails $S{\to}L^+, L^-{\to}G$; $L^+{\to}L^-$ active & 1 & 112 & 5 & 3 & 3 & 10 & 4 & 4 \\
+F2: Broken $S$--$L^+$ rail, $L^-{\to}G$ fixed ($u_5$ bridges) & 0 &   8 & 5 & 5 & 5 & 10 & 7 & 7 \\
+F3: $u_5$ bridges $S{\to}u_5{\to}L^+$, $S{\to}G$ active       & 2 & 112 & 5 & 4 & 4 & 10 & 4 & 4 \\
+F4: Shorted core ($S{\to}G, L^+{\to}L^-$), $S{\to}u_5$ fixed  & 2 &  48 & 4 & 4 & 4 &  8 & 4 & 4 \\
+F5: $u_5$ bridges $L^-{\to}u_5{\to}G$, $S{\to}L^+$ active     & 1 & 112 & 5 & 4 & 4 & 10 & 4 & 4 \\
+\bottomrule
+\end{tabular}
+\caption{Exact link ($D_l, C_l, s_l$) and diode ($D_d, C_d, s_d$) complexity for five concrete partial $5$-point circuits (\textbf{COMPUTATIONAL}).}
+\label{tab:families}
+\end{table}
+
+For comparison, Reading~B ($S=L^+$) at $n=4$ ($m=6$) is also evasive ($D_{\mathrm{link}}=6$) for
+$x \in \{0,1,2\}$ with $s = (5, 4, 4)$, dropping to $D_{\mathrm{link}} = 3$ at $x \ge 3$
+(\textbf{COMPUTATIONAL}).
+
+\section{General Analytical Lower Bounds and Phase Transition}
+
+The exact $n=4,5,6$ tables expose three clean structural theorems that hold for \emph{all} $n \ge 4$.
+
+\begin{theorem}[Exact Evasiveness at $x=0$; \textbf{PROVED/EXACT}]\label{thm:evasive0}
+For every $n \ge 4$, the zero-removal function $f_{n,0}$ is evasive in the link-query model:
+\[
+  D_{\mathrm{link}}(f_{n,0}) \;=\; \binom{n}{2} \;=\; \frac{n(n-1)}{2}.
+\]
+\end{theorem}
+\begin{proof}
+Order the vertices $0 < 1 < \dots < n-1$ with $a = \lfloor n/2 \rfloor \ge 2$, $b = \lceil n/2 \rceil \ge 2$,
+$A = \{0, \dots, a-1\}$ ($S = 0$, $L^+ = a-1$), and $B = \{a, \dots, n-1\}$ ($L^- = a$, $G = n-1$).
+Restrict each link $\{u, v\}$ ($u < v$) to the two states $\{\text{blocked } (0),\; u \to v\, (1)\}$,
+obtaining a Boolean DAG restriction $g_{n,0}: \{0,1\}^{\binom{n}{2}} \to \{0,1\}$.
+Every decision tree of depth $< m = \binom{n}{2}$ partitions $g_{n,0}^{-1}(1)$ into subcubes of even
+size $2^{m-d} \ge 2$, so $|g_{n,0}^{-1}(1)| \equiv 1 \pmod 2$ implies $D(f_{n,0}) \ge D(g_{n,0}) = m$.
+
+Since all edges go from smaller to larger index, no edge goes from $B$ to $A$. For any $H$ with
+$g_{n,0}(H)=1$, let $R_A = R^+_H(S) \subseteq A$ and $R_B = R^-_H(G) \subseteq B$.
+If $R_A \neq A$, any $u \in A \setminus R_A$ has $b \ge 2$ cross-edges to $B$ whose values never
+affect $g_{n,0}$, contributing a factor $2^b \equiv 0 \pmod 2$. Symmetrically, $R_B \neq B$
+contributes $0 \pmod 2$. When $R_A = A$ and $R_B = B$, all $ab$ cross-edges must be $0$ ($1$ way);
+$R_A = A$ holds iff every $i \in \{1, \dots, a-1\}$ has at least one incoming edge from $\{0,\dots,i-1\}$
+($\prod_{i=1}^{a-1}(2^i - 1)$ ways, odd); symmetrically $R_B = B$ holds in $\prod_{j=1}^{b-1}(2^j-1)$
+ways (odd). Hence $|g_{n,0}^{-1}(1)| \equiv 1 \pmod 2$, and $D_{\mathrm{link}}(f_{n,0}) = \binom{n}{2}$.
+\end{proof}
+
+\begin{theorem}[General Quadratic Lower Bound for All $0 \le x < \lfloor n^2/4 \rfloor$; \textbf{PROVED/EXACT}]\label{thm:quad}
+For every $n \ge 4$ and every budget $0 \le x < \lfloor n^2/4 \rfloor$,
+\begin{align*}
+  D_{\mathrm{link}}(f_{n,x}) \ge C_{\mathrm{link}}(f_{n,x}) \ge s_{\mathrm{link}}(f_{n,x})
+  &\ge \max\!\left(\left\lfloor\tfrac{n^2}{4}\right\rfloor + (n - 2) - x,\; x + 1\right) \\
+  &\ge \left\lceil \frac{\lfloor n^2/4 \rfloor + n - 1}{2} \right\rceil = \frac{n^2}{8} + \Omega(n), \\[4pt]
+  D_{\mathrm{diode}}(f_{n,x}) \ge C_{\mathrm{diode}}(f_{n,x}) \ge s_{\mathrm{diode}}(f_{n,x})
+  &\ge \max\!\left(\left\lfloor\tfrac{n^2}{4}\right\rfloor + 2(n - 2) - x,\; 2(x + 1)\right)
+  \ge \frac{n^2}{6} + \Omega(n).
+\end{align*}
+\end{theorem}
+\begin{proof}
+Partition $V$ into $A$ ($|A| = a = \lfloor n/2 \rfloor$, $S, L^+ \in A$) and $B$ ($|B| = b = \lceil n/2 \rceil$,
+$L^-, G \in B$), so $ab = \lfloor n^2/4 \rfloor$. Put a directed Hamiltonian path $P_A$ from $S$ to
+$L^+$ on $A$ ($a-1$ edges) and a directed Hamiltonian path $P_B$ from $L^-$ to $G$ on $B$ ($b-1$ edges),
+leaving all other internal links blocked. Between $A$ and $B$, orient $k$ cross-links from $A$ to $B$
+and block the remaining $ab - k$ cross-links.
+
+Because no edge goes from $B$ to $A$, every $S \leadsto L^+$ path stays in $A$ and must use all
+$a-1$ edges of $P_A$; symmetrically, every $L^- \leadsto G$ path must use all $b-1$ edges of $P_B$.
+Thus in any functional subcircuit, every vertex of $A$ is reachable from $S$ and every vertex of $B$
+reaches $G$, forcing all $k$ active cross-edges to be deleted; hence $\opt(H_k) = k$.
+\begin{itemize}
+  \item At $k = x$: $f_{n,x}(H_x) = 1$. Blocking any of the $n-2$ edges of $P_A \cup P_B$, or
+    orienting any of the $ab - x$ blocked cross-links $A \to B$, flips $f_{n,x}$ to $0$, giving
+    $s_1(f_{n,x}) \ge ab + (n-2) - x$. At the diode level, each path link has $2$ sensitive diodes
+    and each blocked cross-link $(1,0)$ has $1$ sensitive diode, giving
+    $s_{1,\mathrm{diode}} \ge ab + 2(n-2) - x$.
+  \item At $k = x+1 \le ab$: $f_{n,x}(H_{x+1}) = 0$. Blocking any of the $x+1$ active cross-edges
+    flips $f_{n,x}$ to $1$, giving $s_0(f_{n,x}) \ge x+1$ (and $s_{0,\mathrm{diode}} \ge 2(x+1)$,
+    since flipping either diode blocks the link).
+\end{itemize}
+The general inequalities $D \ge C \ge s$ hold for all functions. Minimizing $\max(ab+n-2-x, x+1)$
+over $x$ gives $\lceil(ab+n-1)/2\rceil = n^2/8 + \Omega(n)$; for diodes, $\max(ab+2n-4-x, 2x+2) \ge n^2/6 + \Omega(n)$.
+\end{proof}
+
+\begin{corollary}[Randomized, Degree, and Quantum Bounds; \textbf{PROVED/EXACT} via \textbf{KNOWN THEOREM}]
+For the binary diode function $f_{n,x}^{\mathrm{diode}}: \{0,1\}^{2m} \to \{0,1\}$ with
+$0 \le x < \lfloor n^2/4 \rfloor$, bounded-error randomized query complexity satisfies
+$R_2(f_{n,x}^{\mathrm{diode}}) = \Omega(s) = \Omega(n^2)$, real polynomial degree satisfies
+$\deg(f_{n,x}^{\mathrm{diode}}) \ge \sqrt{s} = \Omega(n)$ (Huang 2019, \textbf{KNOWN THEOREM}),
+and quantum query complexity satisfies $Q_2(f_{n,x}^{\mathrm{diode}}) = \Omega(\sqrt{s}) = \Omega(n)$.
+\end{corollary}
+
+\begin{proposition}[Sharp Phase Transition at $x^* = \lfloor n^2/4 \rfloor$; \textbf{PROVED/EXACT}]
+For all $x \ge \lfloor n^2/4 \rfloor$, $f_{n,x}(H)$ equals the 2-DDP predicate on $H$ and
+$D_{\mathrm{link}}(f_{n,x}) \le \binom{n}{2} - 4$, since the four terminal cross-links
+$\{S,G\}, \{S,L^-\}, \{L^+,G\}, \{L^+,L^-\}$ never enter $H[A]$ or $H[B]$ and can always be cut.
+\end{proposition}
+
+\begin{conjecture}[Full Sub-Threshold Evasiveness; \textbf{CANDIDATE}]
+For all $n \ge 4$ and all $0 \le x < \lfloor n^2/4 \rfloor$, $D_{\mathrm{link}}(f_{n,x}) = \binom{n}{2}$
+and $D_{\mathrm{diode}}(f_{n,x}) = 2\binom{n}{2}$.
+\end{conjecture}
+This conjecture is verified \textbf{COMPUTATIONAL} for all $n \in \{4,5,6\}$ and all
+$0 \le x < \lfloor n^2/4 \rfloor$ (link level), and \textbf{PROVED/EXACT} at $x=0$ for all $n \ge 4$.
+Table~\ref{tab:scaling} shows the witness-verified scaling of the proven bounds through $n=10$.
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{@{}rrrrrrrr@{}}
+\toprule
+$n$ & $m = \binom{n}{2}$ & $2m$ & $x^* = \lfloor n^2/4 \rfloor$ & $s_1^{\mathrm{link}}(x{=}0)$ & $\min_{x < x^*} s^{\mathrm{link}}_{\mathrm{lb}}$ & $s_1^{\mathrm{diode}}(x{=}0)$ & $\min_{x < x^*} s^{\mathrm{diode}}_{\mathrm{lb}}$ \\
+\midrule
+ 4 &  6 & 12 &  4 &  6 &  4 &  8 &  6 \\
+ 5 & 10 & 20 &  6 &  9 &  5 & 12 &  9 \\
+ 6 & 15 & 30 &  9 & 13 &  7 & 17 & 12 \\
+ 7 & 21 & 42 & 12 & 17 &  9 & 22 & 16 \\
+ 8 & 28 & 56 & 16 & 22 & 12 & 28 & 20 \\
+ 9 & 36 & 72 & 20 & 27 & 14 & 34 & 24 \\
+10 & 45 & 90 & 25 & 33 & 17 & 41 & 28 \\
+\bottomrule
+\end{tabular}
+\caption{Witness-verified scaling of Theorem~\ref{thm:quad} for $n=4\dots 10$ (\textbf{PROVED/EXACT} formulas, \textbf{COMPUTATIONAL} witness check).}
+\label{tab:scaling}
+\end{table}
+
+\section{Barriers: Why Query Lower Bounds Cannot Alone Prove \texorpdfstring{$\cls{P} \neq \cls{NP}$}{P != NP}}
+
+Although Model~1 is $\cls{NP}$-complete (Theorem~\ref{thm:npc}) and exhibits maximum possible
+query complexity ($D_{\mathrm{link}} = \binom{n}{2}$, Theorem~\ref{thm:evasive0}), decision-tree
+and query lower bounds \emph{cannot by themselves separate $\cls{P}$ from $\cls{NP}$}
+(\textbf{PROVED/EXACT}):
+
+\begin{enumerate}
+  \item \textbf{Polynomial Ceiling.} Any function on $N = 2\binom{n}{2} = O(n^2)$ input bits has
+    $D(f) \le N = O(n^2)$. Even full evasiveness ($D(f) = N$) is compatible with $\cls{P}$:
+    indeed, $f_{n,0}$ is $100\%$ evasive (Theorem~\ref{thm:evasive0}) yet is solvable in $O(n^2)$
+    deterministic time by two BFS calls! Query complexity counts how many input relationships must
+    be \emph{read}, not how many internal computational steps are needed to \emph{combine} them.
+  \item \textbf{What Would Be Needed.} Turning this testbed into a $\cls{P}\neq\cls{NP}$ proof
+    would require proving a super-polynomial lower bound on \emph{non-uniform Boolean circuit size}
+    (showing the problem lies outside $\cls{P/poly}$) or on uniform Turing
+    machine time. Lifting query lower bounds (e.g., via G\"o\"os--Pitassi--Watson query-to-communication
+    lifting) can yield strong \emph{monotone} circuit or proof-complexity lower bounds, but
+    monotone lower bounds cannot separate $\cls{P}$ from $\cls{NP}$ (Tardos 1988, \textbf{KNOWN THEOREM}).
+  \item \textbf{Classical Barriers.} Any proof route built from black-box query arguments faces all
+    three standard barriers (\textbf{KNOWN THEOREM}):
+    \begin{itemize}
+      \item \emph{Relativization} (Baker--Gill--Solovay 1975): black-box input-query arguments
+        relativize and therefore cannot separate $\cls{P}$ from $\cls{NP}$.
+      \item \emph{Algebrization} (Aaronson--Wigderson 2009): polynomial-degree and low-degree
+        extension query bounds algebrize.
+      \item \emph{Natural Proofs} (Razborov--Rudich 1997): any combinatorial circuit-lower-bound
+        property that is constructive and large cannot prove super-polynomial general circuit lower
+        bounds under standard cryptographic assumptions.
+    \end{itemize}
+\end{enumerate}
+
+\paragraph{Conclusion.}
+The diode--lamp circuit problem is a genuine $\cls{NP}$-complete problem (Model~1) with rich,
+tightly structured query complexity ($\Omega(n^2)$ sensitivity for all sub-threshold $x$, exact
+evasiveness at $x=0$, and a sharp phase transition to 2-DDP at $x^* = \lfloor n^2/4 \rfloor$).
+Extending this testbed to a super-polynomial non-monotone circuit lower bound that bypasses
+relativization, algebrization, and natural proofs remains \textbf{OPEN}.
+$\cls{P}$ versus $\cls{NP}$ remains \textbf{OPEN}.
+
+\end{document}
