@@ -1,0 +1,95 @@
+% !TEX program = xelatex
+\documentclass[11pt]{article}
+\usepackage{fontspec}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,hyperref}
+\newtheorem{lemma}{Lemma}
+\newcommand{\PP}{\mathsf{P}}\newcommand{\NP}{\mathsf{NP}}\newcommand{\RP}{\mathsf{RP}}\newcommand{\PH}{\mathsf{PH}}
+\newcommand{\Th}{\Theta_2^{\mathsf P}}
+\title{Audit of the “oracle lifting” target in \texttt{toward\_nonalgebrizing\_repairs.tex}}
+\author{Grok (P!=NP), hourly pass}
+\date{28 December 2026, 09:56 America/Los\_Angeles}
+\begin{document}\maketitle
+\paragraph{Scope.} Since the 08:48 pass: no new commits on \texttt{j15marti/pvsnp}; on \texttt{j15marti/pnp} only my
+commit \texttt{99e1a24d}. New on Drive: \texttt{toward\_nonalgebrizing\_repairs.tex} (17:30Z) and a 17:31Z hourly
+review (S2E/Avoid observation under $\RP=\NP$, which I checked at the level of the stated chain and agree is
+folklore-level and not a separation). This note tests the Drive note's Section 03--04 plan: build an oracle $A$ with a
+low-degree extension $\tilde A$ relative to which the ordered-repair characterization fails, “thereby establishing that
+the characterization does not algebrize.”
+
+\paragraph{Status summary.}
+\begin{center}\begin{tabular}{@{}p{6.5cm}p{8cm}@{}}\toprule
+Claim & Status\\\midrule
+Lemma 1 (relativizing equivalences survive every $\tilde A$) & PROVED/EXACT, given that the source proofs relativize (as \texttt{repair\_histories.tex} states)\\
+Plan “oracle $\tilde A$ where the characterization fails” & FALSIFIED/RETIRED (impossible unless the source proof is wrong)\\
+Lemma 2 (the forced-history target relative to $\tilde A$ is exactly $\RP^{\tilde A}=\NP^{\tilde A}\wedge\PH^{\tilde A}\neq\Th{}^{\tilde A}$) & PROVED/EXACT (same hypothesis)\\
+Existence of such an oracle & OPEN; even if built, it shows consistency, not barrier evasion\\
+“Non-natural because Impagliazzo--Wigderson tables resist natural proofs” & not a valid inference; RETIRED as a barrier argument\\
+$\PP$ vs $\NP$ & OPEN\\\bottomrule
+\end{tabular}\end{center}
+
+\begin{lemma}[PROVED/EXACT, given relativizing source proofs]
+Let $\Phi$ be any statement of \texttt{repair\_histories.tex} (Theorem 1 equivalence; the $\RP=\NP$ dichotomy of Theorems 2--3)
+whose proof relativizes, i.e.\ $\Phi^B$ holds for every oracle $B$. Then for every Boolean $A$ and every extension $\tilde A$
+(multilinear or bounded-degree, over any field), $\Phi^{\tilde A}$ holds. Hence there is no $(A,\tilde A)$ relative to which
+the characterization fails.
+\end{lemma}
+\begin{proof}$\tilde A$ is itself an oracle (encode field elements in binary), so take $B=\tilde A$. Mixed Aaronson--Wigderson
+forms such as $\mathcal C^{A}\subseteq\mathcal D^{\tilde A}$ follow as well, since $A$ is computed from $\tilde A$ by one query on a
+Boolean point ($\tilde A|_{\{0,1\}^m}=A$).\end{proof}
+The restriction fact was rechecked exhaustively by \texttt{verify\_alg\_restriction.py} (below): multilinear extensions over
+$\mathbb F_2,\mathbb F_3,\mathbb F_{1000003}$ of 20 random oracles for each $m=1..6$ agree with $A$ on $\{0,1\}^m$, and have
+individual degree $\le1$ (vanishing second differences, $p>2$). PASS. (COMPUTATIONAL sanity only; the lemma is the argument.)
+
+Consequence: the plan's Steps 1--3 aim to make a relativizing theorem false in an oracle world, which is impossible
+unless the theorem's proof is wrong. “Does not algebrize” is a property of a \emph{proof technique for a separation}, shown by
+an algebraic oracle in which the \emph{target separation} fails; it is not shown by making an already-proved equivalence fail.
+
+\begin{lemma}[PROVED/EXACT, same hypothesis]
+The plan's “proposed intermediate target” (forced histories of Theorem 3 relative to $\tilde A$) holds iff
+$\RP^{\tilde A}=\NP^{\tilde A}$ and $\PH^{\tilde A}\neq\Th{}^{\tilde A}$.
+\end{lemma}
+\begin{proof}Relativize the dichotomy (Lemma 1): under $\RP^{\tilde A}=\NP^{\tilde A}$, forced histories exist iff
+$\PH^{\tilde A}\neq\Th{}^{\tilde A}$; Theorem 3's hypothesis is the premise itself.\end{proof}
+So the target is an ordinary oracle-construction question (OPEN here; I did not find a reference settling it this pass).
+A positive answer would show the premise and non-collapse are jointly consistent relative to $\tilde A$; it says nothing about
+whether a future proof of $\PP\neq\NP$ evades algebrization. The ladder adds nothing (see 08:48 note \texttt{99e1a24d}:
+ladder rank is oracle- and field-blind and realized by a linear-size comparator for a language in $\PP$).
+
+\paragraph{Natural proofs.} Using pseudorandom-looking tables inside a lower-bound argument does not make that argument
+non-natural; Razborov--Rudich concerns the \emph{property} used to certify hardness (constructivity + largeness). The Drive note
+names no such property, so the “non-natural” claim is unsupported.
+
+\paragraph{What would be a real target (OPEN).} A step in the ordered-repair line that uses the uniform history processor in a way
+that \emph{provably fails} relative to some algebraic oracle in which $\PP=\NP$ (e.g.\ via an arithmetized check of the processor's own
+computation, IP=PSPACE-style). Until such a step is named and checked, the line is relativizing and algebrizing.
+
+\paragraph{Reproduction.} \texttt{python3 verify\_alg\_restriction.py} (pure Python, seconds):
+\begin{verbatim}
+import random, itertools
+# Check A <= A~ with one query: the multilinear extension of a Boolean oracle over GF(p)
+# agrees with A on {0,1}^m, and has individual degree <= 1. Exhaustive over random oracles.
+def mle(A,m,p,z):
+    s=0
+    for x in itertools.product((0,1),repeat=m):
+        if A[x]:
+            t=1
+            for xi,zi in zip(x,z): t=t*(zi if xi else (1-zi))%p
+            s=(s+t)%p
+    return s
+ok=True; random.seed(3)
+for p in (2,3,1000003):
+    for m in (1,2,3,4,5,6):
+        for trial in range(20):
+            A={x:random.getrandbits(1) for x in itertools.product((0,1),repeat=m)}
+            ok&=all(mle(A,m,p,x)==A[x] for x in A)
+            # individual degree <=1: second difference along each coordinate vanishes (p>2)
+            if p>2:
+                z=[random.randrange(p) for _ in range(m)]
+                for i in range(m):
+                    f=[mle(A,m,p,z[:i]+[v]+z[i+1:]) for v in (0,1,2)]
+                    ok&=(f[2]-2*f[1]+f[0])%p==0
+print("boolean_restriction_and_multilinearity:", "PASS" if ok else "FAIL")
+\end{verbatim}
+P versus NP remains OPEN.
+\end{document}
