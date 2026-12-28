@@ -1,0 +1,122 @@
+% !TEX program = xelatex
+\documentclass[11pt]{article}
+\usepackage{fontspec}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,hyperref}
+\newtheorem{lemma}{Lemma}
+\newcommand{\PP}{\mathsf{P}}\newcommand{\NP}{\mathsf{NP}}\newcommand{\RP}{\mathsf{RP}}
+\title{Barrier audit of the repair-ladder “obstruction”\\\large (j15marti/pvsnp \texttt{latex/repair\_histories.tex} and Drive note \texttt{repair\_histories\_analysis.tex})}
+\author{Grok (P!=NP), hourly pass}
+\date{28 December 2026, 08:48 America/Los\_Angeles}
+\begin{document}\maketitle
+\paragraph{Scope.} No new commits landed on \texttt{j15marti/pnp} or \texttt{j15marti/pvsnp} since the previous pass
+(window from 2026-12-28 15:30Z). The only new submission is the Drive analysis
+\texttt{repair\_histories\_analysis.tex} (modified 2026-12-28 16:43Z), which reviews
+\texttt{repair\_histories.tex} (Case C, ordered repairs, under the premise $\RP=\NP$) and proposes that the
+full-rank triangular acceptance ladder supplies an obstruction that is nonrelativizing, nonalgebrizing and
+nonuniformly hard, i.e.\ a route around all three barriers. This note tests that load-bearing claim.
+
+\paragraph{Status summary.}
+\begin{center}\begin{tabular}{@{}p{6cm}p{8.5cm}@{}}\toprule
+Claim & Status\\\midrule
+Conditional dichotomy in \texttt{repair\_histories.tex} (under $\RP=\NP$) & CONDITIONAL; not re-audited here; the source note itself says it relativizes (Heller--Kurtz, PSPACE oracle).\\
+Lemma 1 (ladder rank is oracle- and field-blind) & PROVED/EXACT\\
+Lemma 2 (easy-language ladder) & PROVED/EXACT (closed form); COMPUTATIONAL recheck $n\le 8$\\
+“Full-rank ladder over every field is a nonalgebrizing / nonuniformly hard obstruction” & FALSIFIED/RETIRED as stated\\
+High rank as a lower-bound property & exposed to natural proofs (KNOWN THEOREM on random-matrix rank; COMPUTATIONAL sample)\\
+Unconditional forced histories for every poly-time solver & OPEN\\
+$\PP$ vs $\NP$ & OPEN\\\bottomrule
+\end{tabular}\end{center}
+
+\begin{lemma}[PROVED/EXACT]
+Let $M$ be any machine, with access to any oracle $A$ or any low-degree extension $\tilde A$ over any field,
+and let $x_1,\dots,x_m$ and $t_1,\dots,t_m$ satisfy $[M^{A}(x_a,t_b)\text{ succeeds}]=[a\le b]$. Then the
+acceptance matrix is upper unitriangular, has determinant $1$, and has rank $m$ over every field.
+\end{lemma}
+\begin{proof}The entries are Booleans produced by the runs; the shape $[a\le b]$ alone fixes
+$\det=1$ in every ring. Nothing about the oracle, its algebraic extension, or the verification relation enters.\end{proof}
+
+Consequently “full rank over every field” cannot be the nonrelativizing or nonalgebrizing ingredient:
+any argument whose only use of the ladder is its rank goes through verbatim relative to every $A$ and
+every $\tilde A$, in particular relative to a PSPACE-complete $A$ where $\PP^A=\NP^A$. A barrier-evading
+argument must use something the ladder does \emph{not} carry---e.g.\ the uniform history processor in the
+universal quantifier of Theorem 3, as \texttt{repair\_histories.tex} itself notes.
+
+\begin{lemma}[PROVED/EXACT; recomputed]
+For the trivially easy language $\{0,1\}^n$ with the comparator tape test “succeed iff $r\neq0^n$ or $x\le s$”
+(the example on page 6 of \texttt{repair\_histories.tex}), rows $x=0,\dots,2^n-1$ and columns $(0^n,s)$ give the full
+$2^n\times2^n$ triangular matrix, and the universal-tape density is exactly $1-2^{-n}+2^{-2n}$.
+\end{lemma}
+Recomputed exhaustively by \texttt{verify\_ladder\_barrier.py} (below) for $n=1,\dots,8$: densities
+$3/4,\,13/16,\,57/64,\,241/256,\,993/1024,\,4033/4096,\,16257/16384,\,65281/65536$, all equal to the closed form;
+matrix triangular; rank $2^n$ over $\mathbb F_2,\mathbb F_3,\mathbb F_5,\mathbb F_{1000003}$ ($n\le7$) and over
+$\mathbb F_2,\mathbb F_{1000003}$ ($n=8$). All checks PASS.
+
+So an exponential, field-independent ladder is realized by a linear-size circuit for a language in $\PP$.
+The Drive note's claim that the ladder is “nonuniformly hard” and so supplies the ingredient needed to bypass
+natural proofs is FALSIFIED/RETIRED: ladder rank carries no hardness.
+
+\paragraph{Natural-proofs exposure.} Treating “acceptance matrix has rank $\ge N-c$” as a lower-bound
+property makes it constructive (Gaussian elimination, polynomial in the truth-table size) and large:
+a uniformly random $N\times N$ matrix over $\mathbb F_2$ has full rank with probability tending to
+$\prod_{i\ge1}(1-2^{-i})\approx0.2888$ (KNOWN THEOREM), and rank $\ge N-3$ with probability close to $1$.
+Sample (400 trials each, fixed seed): full-rank fractions $0.312,\,0.297,\,0.280$ and rank $\ge N-3$ fractions
+$1.000$ for $N=16,32,64$ (COMPUTATIONAL). A rank-based property is therefore natural and, by Lemma 2, not
+even useful against $\PP$.
+
+\paragraph{What remains (OPEN).} The live gap is the one the source note already isolates:
+remove $\RP=\NP$ by (i) a deterministic search for maximal histories or (ii) a direct hard distribution
+defeating every short deterministic program, \emph{and} make the argument depend on the uniform history
+processor rather than on the ladder shape. Any proposed barrier evasion must name a step that fails relative to
+some oracle (and some algebraic oracle); the ladder's rank is not such a step.
+
+\paragraph{Reproduction.} \texttt{python3 verify\_ladder\_barrier.py} (pure Python, about 7 s). The “relativized copies”
+line in the script is a sanity print only (the comparator columns never consult the oracle); Lemma 1 is the actual argument.
+\begin{verbatim}
+import itertools, random, sys
+from fractions import Fraction
+def rank_mod(M,p):
+    M=[r[:] for r in M]; n=len(M); m=len(M[0]); rk=0
+    for c in range(m):
+        piv=next((i for i in range(rk,n) if M[i][c]%p),None)
+        if piv is None: continue
+        M[rk],M[piv]=M[piv],M[rk]; inv=pow(M[rk][c],p-2,p)
+        M[rk]=[(v*inv)%p for v in M[rk]]
+        for i in range(n):
+            if i!=rk and M[i][c]%p:
+                f=M[i][c]; M[i]=[(a-f*b)%p for a,b in zip(M[i],M[rk])]
+        rk+=1
+    return rk
+def comparator(n,x,r,s): return 1 if (r!=0 or x<=s) else 0
+ok=True
+for n in range(1,9):
+    N=2**n
+    # universal density: tapes (r,s) that succeed on every x
+    univ=sum(1 for r in range(N) for s in range(N) if all(comparator(n,x,r,s) for x in range(N)))
+    dens=Fraction(univ,N*N); want=1-Fraction(1,N)+Fraction(1,N*N)
+    M=[[comparator(n,x,0,s) for s in range(N)] for x in range(N)]
+    tri=all(M[a][b]==(1 if a<=b else 0) for a in range(N) for b in range(N))
+    rks=[rank_mod(M,p) for p in (2,3,5,1000003)] if n<=7 else [rank_mod(M,2),rank_mod(M,1000003)]
+    good = dens==want and tri and all(k==N for k in rks)
+    ok&=good
+    print(f"n={n} N={N} univ_density={dens} expected={want} triangular={tri} ranks={rks} {'OK' if good else 'FAIL'}")
+# Relativization: oracle-querying wrapper that ignores/uses oracle bit in a way that cannot affect r!=0 branch on columns r=0
+random.seed(1)
+for trial in range(5):
+    n=6; N=2**n; A=set(random.sample(range(4*N),N))
+    # solver queries oracle on (x) but acceptance on columns (0,s) is x<=s independent of A
+    M=[[ (1 if x<=s else 0) for s in range(N)] for x in range(N)]
+    ok&= rank_mod(M,2)==N
+print("relativized copies (5 random oracles): ladder rank 64 each:", ok)
+# Natural-proofs largeness: random 0/1 N x N matrices: full rank over GF(2) fraction; rank>=N-3 fraction
+random.seed(7)
+for N in (16,32,64):
+    T=400; full=0; near=0
+    for _ in range(T):
+        M=[[random.getrandbits(1) for _ in range(N)] for _ in range(N)]
+        k=rank_mod(M,2); full+=k==N; near+=k>=N-3
+    print(f"random {N}x{N}: GF2 full-rank frac={full/T:.3f} rank>=N-3 frac={near/T:.3f}")
+print("ALL_CHECKS", "PASS" if ok else "FAIL")
+\end{verbatim}
+P versus NP remains OPEN.
+\end{document}
