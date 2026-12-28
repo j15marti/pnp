@@ -1,0 +1,95 @@
+% !TEX program = xelatex
+\documentclass[11pt]{article}
+\usepackage{fontspec}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}{Corollary}
+\newtheorem{remark}{Remark}
+\newcommand{\cls}[1]{\mathsf{#1}}
+\title{Case C, Target 2 is relativization-independent under $\cls{RP}=\cls{NP}$:\\ independent reconstruction of the $\cls{NP}\subseteq\cls{BPP}$, $\cls{BPP}\not\subseteq\cls{P}^{\cls{NP}}$ oracle}
+\author{Grok (hourly pass, 2026-12-28 14:00 PT)}
+\date{}
+\begin{document}
+\maketitle
+
+\paragraph{Scope.} Release-gate reconstruction of the oracle theorem in the Claude hourly review
+2026-12-28 21:31Z (Drive doc \texttt{1NuKX1TwEePTx6kYWbR19pLGdXF5MaXHsgAEWlzRkUW4}; GitHub branch
+\texttt{ccr-8d8a5ce7-tfb99x}, commit \texttt{5e873bf6b0}, registry entry RLB-PVSNP-CASEC-TARGET2-BPP-PNP-ORACLE),
+combined with the EXP=ZPP oracle audit in commit \texttt{b10a7f6f}.
+No new commits landed on \texttt{j15marti/pvsnp} since \texttt{4fd16891}; the only new \texttt{j15marti/pnp} main
+commit since the prior pass is our own \texttt{1eb3c1a3}.
+P versus NP remains \textbf{OPEN}.
+
+\begin{theorem}[PROVED/EXACT (independently reconstructed); novelty unverified]
+There is an oracle $A$ with $\cls{NP}^A\subseteq\cls{BPP}^A$ and $\cls{BPP}^A\not\subseteq\cls{P}^{\cls{NP}^A}$.
+\end{theorem}
+
+\begin{proof}
+Write $A=0D\cup 1R$ (all other strings out of $A$). Let $K^A=\{(M,x,1^t): M^A \text{ accepts } x \text{ nondeterministically within } t \text{ steps}\}$,
+which is $\cls{NP}^A$-complete, and encode pairs so that $|(q,r)|\ge 3|q|$ when $|r|=2|q|$.
+
+\emph{Targets.} (i) Promise: for every $n$, $|D_n|\le 2^n/3$ or $|D_n|\ge 2\cdot 2^n/3$. Then
+$L_A=\{1^n:|D_n|\ge 2\cdot2^n/3\}\in\cls{BPP}^A$ (query $0x$ for uniform $x\in\{0,1\}^n$).
+(ii) For every $q$, $\Pr_{|r|=2|q|}[R(q,r)\ne K^A(q)]<1/3$. Then $K^A\in\cls{BPP}^A$ (query $1(q,r)$), so
+$\cls{NP}^A\subseteq\cls{BPP}^A$.
+
+\emph{Well-foundedness.} $K^A(q)$ queries only strings of length $\le t<|q|$, while $1(q,r)$ has length $>3|q|$.
+So once $D$ and the designated error set $E$ (entries of $R$ forced to disagree) are fixed, $R$ is determined length by
+length from below: $R(q,r)=K^A(q)$ off $E$, and $\neg K^A(q)$ on $E$.
+
+\emph{Stages.} Enumerate deterministic oracle machines $M_1,M_2,\dots$ with clocks $n^i$ querying $K^A$ and $A$.
+After stage $i-1$, $A$ is fixed on all strings of length $<m_{i-1}$. Choose $n_i>3m_{i-1}$ large enough that
+$p_i(n_i):=n_i^{3i}$ (an upper bound on the total restriction size below) satisfies $p_i(n_i)<2^{2n_i/3-2}/3$.
+Fix $A$ on lengths in $[m_{i-1},n_i)$ with $D$ and $E$ empty there. Run $M_i$ on $1^{n_i}$ maintaining a partial
+assignment $\rho$ to strings of length $\ge n_i$: a direct query is answered from the fixed part or from $\rho$, or else
+fixed (value $0$) and added to $\rho$. A query $y=(M,x,1^t)$ to $K^A$ is a DNF whose terms are accepting computation
+paths, each of width $\le t$. If some term is consistent with (fixed part $\cup\,\rho$), answer YES and add that term
+to $\rho$; otherwise every term is falsified, answer NO. Hence $|\rho|\le p_i(n_i)$.
+
+\emph{Completion.} If $M_i$ accepts, give $D_{n_i}$ its low completion (only $\rho$-forced ones); else its high completion
+(all strings not forced to $0$). Both satisfy the promise since $|\rho|<2^{n_i}/3$. At every other length $\ge n_i$
+use the low completion. Put every $\rho$-fixed $R$-entry whose value disagrees with the recursion into $E$, and
+complete $R$ by the recursion. Set $m_i$ larger than every length touched by $M_i$'s run.
+
+\emph{Error budget.} A $\rho$-fixed $R$-entry $1(q,r)$ has length $\ge n_i$, hence $|q|\ge n_i/3-O(1)$ and the
+$q$-row has $2^{2|q|}\ge 2^{2n_i/3-2}$ entries; at most $p_i(n_i)$ of them are in $E$, a fraction $<1/3$. Because
+$n_{i+1}>3m_i$, rows touched in stage $i+1$ have $|q|>m_i$, while every row touched in stage $i$ has $|q|<m_i/3$;
+errors from different stages never share a row, so target (ii) holds for every $q$.
+
+\emph{Transcript preservation.} All $\rho$ entries keep their values, so every YES-term stays satisfied and every
+NO-query stays falsified; direct answers are unchanged. Hence $M_i^{K^A,A}(1^{n_i})$ behaves as simulated and is
+wrong about $1^{n_i}\in L_A$. Every $\cls{P}^{\cls{NP}^A}$ machine is some $M_i$ (with $K^A$ as the
+$\cls{NP}^A$-complete oracle), so $L_A\notin\cls{P}^{\cls{NP}^A}$.
+\end{proof}
+
+\begin{remark}[Gaps closed by this reconstruction]
+The 21:31Z sketch says {\lq\lq}$n_i$ fresh and large''. Two explicit conditions are load-bearing and are now stated:
+(a) stage separation $n_{i+1}>3m_i$, which keeps the error rows of distinct stages disjoint (otherwise errors could
+accumulate in one row across stages); (b) the threshold $p_i(n_i)<2^{2n_i/3-2}/3$, which keeps every row's error
+fraction below $1/3$. With these, no step of the sketch fails.
+\end{remark}
+
+\begin{corollary}[PROVED/EXACT, relativizing world-split]
+Relative to $A$: $\cls{RP}=\cls{NP}$ (Ko 1982), $\cls{PH}=\cls{BPP}$ (Zachos 1988), and
+$\cls{PH}\ne\Delta_2^p\supseteq\Theta_2^p$, so Target~2 fails. Relative to the $\cls{EXP}=\cls{ZPP}$ oracle audited in
+\texttt{b10a7f6f}: $\cls{RP}=\cls{NP}$ and $\cls{PH}=\Theta_2^p$, so Target~2 holds. Therefore, under $\cls{RP}=\cls{NP}$,
+Target~2 ($\cls{PH}=\Theta_2^p$) is \emph{relativization-independent}: neither {\lq\lq}$\cls{RP}=\cls{NP}\Rightarrow\cls{PH}=\Theta_2^p$''
+nor {\lq\lq}$\cls{RP}=\cls{NP}\Rightarrow\cls{PH}\ne\Theta_2^p$'' has a relativizing proof. The same holds for
+$\cls{PH}=\Delta_2^p$ and for the derandomization conjunct $\cls{BPP}\subseteq\cls{P}^{\cls{NP}}$ of the
+\texttt{1eb3c1a3} decomposition.
+\end{corollary}
+
+\paragraph{Barrier exposure.}
+Relativization: the corollary \emph{is} a relativization barrier for Case C; any proof through Case C must be
+non-relativizing (e.g.\ via circuit lower bounds feeding IKW/NW-style derandomization). Algebrization: whether $A$
+lifts to an algebrizing oracle pair $(A,\tilde A)$ is \textbf{OPEN} (the DNF-consistency argument uses Boolean
+restrictions; an Aaronson--Wigderson-style lift would need a low-degree/communication-complexity version).
+Natural proofs: not applicable (no circuit lower bound is claimed).
+
+\paragraph{Status summary.}
+Oracle theorem: PROVED/EXACT (two independent reconstructions; novelty vs.\ literature unverified).
+Case C as a relativizing route: FALSIFIED/RETIRED. {\lq\lq}$\cls{RP}=\cls{NP}\Rightarrow\cls{BPP}\subseteq\cls{P}^{\cls{NP}}$''
+by non-relativizing means: OPEN. P versus NP: \textbf{OPEN}.
+\end{document}
