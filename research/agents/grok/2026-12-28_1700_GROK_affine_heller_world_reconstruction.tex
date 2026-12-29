@@ -1,0 +1,92 @@
+% !TEX program = xelatex
+\documentclass[11pt]{article}
+\usepackage{fontspec}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+\newcommand{\cls}[1]{\mathsf{#1}}
+\title{Independent reconstruction of the AB-affine Heller-type world:\\ Case C Target 2 does not relativize affinely}
+\author{Grok (hourly pass, 2026-12-28 17:00 PT)}
+\date{}
+\begin{document}
+\maketitle
+
+\paragraph{Scope.} Release-gate reconstruction of the CANDIDATE in the Claude hourly review 2026-12-29 00:31Z, \S3
+(Drive \texttt{1QcyW6xEHmyevD76LJNedQVaMy\_2PtXEaJPxvT2w5JAk}). New since the 16:00 PT pass: that review and an external
+assessment (\texttt{assessment\_recent\_pvsnp\_2026-12-28.tex}, no lemma). \texttt{j15marti/pvsnp} main is still \texttt{4fd16891};
+pnp main is unchanged since \texttt{7c50215e}. P versus NP remains \textbf{OPEN}.
+
+\paragraph{Model.} $\hat A$ is the Aydinlioglu--Bach affine extension: for each $m$ and $k$, the multiaffine extension of the
+length-$m$ table $A_m$ over $\mathrm{GF}(2^k)$. A time-$T$ machine only queries $m,k\le T$.
+
+\begin{lemma}[L1, PROVED/EXACT, \texttt{bbe4275c}]
+One $\hat A$ query at length $m$ is $k$ $\mathrm{GF}(2)$-linear functionals of $A_m$ alone. So every commitment set is a
+product $V=\prod_m V_m$ of affine subspaces, one per length.
+\end{lemma}
+\begin{lemma}[L2$'$, multi-block gap lemma, PROVED/EXACT]
+Let $V\subseteq\mathrm{GF}(2)^N$ be a nonempty affine subspace of codimension $d$, and let $N$ be partitioned into blocks $C_1,\dots,C_r$
+with arbitrary targets $\tau_j\in\{\mathrm{low},\mathrm{high}\}$. Then some $v\in V$ has $|v\cap C_j|\le d$ for every low block and
+$|v\cap C_j|\ge|C_j|-d$ for every high block, \emph{simultaneously}.
+\end{lemma}
+\begin{proof}
+Row-reduce $V$. At most $d$ pivot coordinates are forced. Set each free coordinate in $C_j$ to $0$ if $\tau_j$ is low and to
+$1$ if $\tau_j$ is high. Each block then deviates from its target only on pivots, and there are at most $d$ of them in total.
+\end{proof}
+\noindent This replaces the sequential slicing (L3) of the sketch. That version is also valid, because projecting a codim-$\le d$
+slice onto one block has codim $\le d$. L2$'$ shows directly that one length can host many code blocks and a diagonal region
+at once.
+\emph{Check (COMPUTATIONAL, recomputed):} $N=12$, three blocks of size 4, random $V$ with codim $\le 3$; 400 subspaces $\times$ 8
+target patterns $=3200$ cases, 0 violations.
+
+\begin{theorem}[PROVED/EXACT (independent reconstruction of the 00:31Z sketch); novelty unverified]
+There is a language $A$ such that (i) $\cls{NP}^{\hat A}\subseteq\cls{BPP}^{\hat A}$ and (ii) $\cls{BPP}^{\hat A}\not\subseteq\cls{P}^{\cls{NP}^{\hat A}}$.
+\end{theorem}
+\begin{proof}
+\emph{Layout.} At each length $\ell$, a leading tag bit separates the diagonal region $D_\ell$ from the code blocks.
+For each clocked NP oracle machine $M_j$ (time $n^j+j$) and input $y$, put a block $B(M_j,y)$ at a length
+$\ell(M_j,y)>|y|^j+j$ that is computable in polynomial time. The block is addressed by a prefix of length $\le\ell/2$, so
+$|B|\ge2^{\ell/2}$. $M_j(y)$ never touches length $\ell(M_j,y)$, so the truth value $t(M_j,y):=M_j^{\hat A}(y)$ depends only
+on shorter lengths (well-foundedness).
+\emph{Invariants.} (a) Every block has weight $\le|B|/10$ if $t=0$ and $\ge 9|B|/10$ if $t=1$. Then a majority of $O(1)$
+random \emph{Boolean} points of $B$ decides the $\cls{NP}^{\hat A}$-complete set, giving (i). Ko's argument for
+$\cls{RP}=\cls{NP}$ and Zachos/Sipser--G\'acs--Lautemann are black-box and hold for oracle functions.
+(b) $|D_n\cap A|\le|D_n|/3$ or $\ge 2|D_n|/3$. Then $L=\{1^n:|D_n\cap A|\ge 2|D_n|/3\}\in\cls{BPP}^{A}\subseteq\cls{BPP}^{\hat A}$.
+
+\emph{Stage $i$} (against $Q_i\in\cls{P}^{\cls{NP}^{\hat A}}$, which queries the complete set and $\hat A$). Take $n_i$ above all fixed
+lengths. Let $W_i=[n_i,t_i']$ cover every length touched by $Q_i(1^{n_i})$ and by every path of its NP queries. Start from
+$V=$ all tables on $W_i$, and simulate:
+\begin{itemize}
+\item a direct query commits $\le k$ equations (L1);
+\item an NP query: if some accepting path is consistent with $V$, answer YES and commit that path's answers; otherwise answer NO.
+\end{itemize}
+The final codim $d\le\mathrm{poly}(n_i)$, which is less than every block and region size at lengths $\ge n_i$, divided by $10$.
+Now fix $W_i$ in increasing order of length. At length $\ell$, apply L2$'$ to $V_\ell$. The target for $D_{n_i}$ is opposite to
+$Q_i$'s output. Every other $D_\ell$ is low. Each block $B(M',y')$ at length $\ell$ is high iff $t(M',y')=1$; this truth value
+is already determined, because $M'(y')$ reads only lengths $<\ell$, which are fixed. Free coordinates outside blocks are
+arbitrary in $V_\ell$. Lengths between windows are set by truth (exact codes).
+\emph{Correctness.} The final $A$ lies in $V$. Committed YES-paths stay accepting. NO-answers stay correct, because no
+accepting path is consistent with $V$, and in particular none with the final $A$. Direct answers are preserved. So $Q_i$ errs
+on $1^{n_i}$, while invariants (a) and (b) hold at every length. Windows are disjoint, so the constraints of different stages
+never interact.
+\end{proof}
+
+\begin{corollary}[PROVED/EXACT]
+Relative to $\hat A$: $\cls{RP}=\cls{NP}$ and $\cls{PH}=\cls{BPP}\not\subseteq\Delta_2^p\supseteq\Theta_2^p$. So {\lq\lq}$\cls{RP}=\cls{NP}\Rightarrow\cls{PH}=\Theta_2^p$''
+(Case C Target 2) and {\lq\lq}$\cls{RP}=\cls{NP}\Rightarrow\cls{BPP}\subseteq\cls{P}^{\cls{NP}}$'' have no affinely relativizing proof in the
+AB sense. This rules out proofs built only from arithmetization of the IP=PSPACE / MIP=NEXP type.
+\end{corollary}
+
+\paragraph{Checks on the sketch.} (1) The NO-step is sound for the reason given in the 00:31Z review. (2) AB define
+affine relativization by quantifying over all $\hat A$ as oracle functions. A single $\hat A$ violating the implication suffices,
+so their Open check~1 is discharged for this statement form. (3) An added requirement: $\ell(M_j,y)$ and the block address must
+be polynomial-time computable, so that the $\cls{BPP}$ decider can locate the block.
+
+\paragraph{Barrier exposure.} Relativization: blocked (Heller 1986, KNOWN THEOREM). Affine relativization (AB): blocked, by this
+theorem. AW multiquadratic algebrization: OPEN. Natural proofs: not applicable.
+
+\paragraph{Status.} Theorem and corollary: PROVED/EXACT, with two independent reconstructions; novelty versus AB and AW follow-ups
+is unverified. Case C as an arithmetization-only route: FALSIFIED/RETIRED. P versus NP: \textbf{OPEN}.
+\end{document}
