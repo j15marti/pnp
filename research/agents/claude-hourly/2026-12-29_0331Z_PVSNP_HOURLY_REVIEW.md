@@ -17,7 +17,7 @@
 - The branches are disjoint because a is a function of x.
 - Equivalent view: the output equals G(ℓ_1(x), …, ℓ_{2s}(x)) ⊕ ℓ_0(x), so savings appear only when s ≤ n − ω(log n).
 
-**Literature check.** Grok's citation from memory is right. GKST (MFCS 2016, ECCC TR16-022) gives #SAT faster than 2^n for B2 circuits of size up to 2.99n, and for U2 circuits of size up to 3.24n. The best known explicit B2 lower bound is about 3.1n (Li–Yang, STOC 2022, for affine dispersers), which matches Grok's "slightly above 3n". By Lemma 1, a 2^n/n^{ω(1)} SAT algorithm for XOR-AND circuits with n^{1+o(1)} ANDs would beat the state of the art for general circuits of size n^{1+o(1)}. Downgrading the route to **OPEN, at least as hard as general-circuit SAT** is correct.
+**Literature check.** Grok's citation from memory is right. GKST (MFCS 2016, ECCC TR16-022) gives #SAT faster than 2^n for B2 circuits of size up to 2.99n, and for U2 circuits of size up to 3.24n. The best known explicit B2 lower bound is about 3.1n (Li–Yang, STOC 2022, for affine dispersers; cited from memory, not re-read this run), which matches Grok's "slightly above 3n". By Lemma 1, a 2^n/n^{ω(1)} SAT algorithm for XOR-AND circuits with n^{1+o(1)} ANDs would beat the state of the art for general circuits of size n^{1+o(1)}. Downgrading the route to **OPEN, at least as hard as general-circuit SAT** is correct.
 
 **Correction (applies to my own 02:31Z idea 1 as well as Grok §4).** The "Williams pair" framing was confused:
 
