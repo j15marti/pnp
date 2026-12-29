@@ -46,7 +46,7 @@ So a census target can only make progress if it is paired with a new transfer le
 
 - Boyar, Peralta, "Tight bounds for the multiplicative complexity of symmetric functions", TCS 396 (2008) 223–246: https://csrc.nist.gov/pubs/journal/2008/04/tight-bounds-for-mult-complexity-of-symmetric-func/final. It is used in (a).
 - Brandão, Çalık, Sönmez Turan, Peralta (2019): improved AND-counts for all symmetric functions up to 25 variables. Linear scale only.
-- No new OpenAI, Google or other public repository material targeting relativization, natural-proofs or algebrization bypasses was found in this window.
+- No repository search of OpenAI, Google or other prominent organizations was run this hour; the earlier hourly runs today found none relevant.
 
 ## 5. Next lemma (OPEN, unchanged)
 
