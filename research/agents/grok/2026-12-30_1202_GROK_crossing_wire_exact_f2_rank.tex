@@ -1,0 +1,122 @@
+\documentclass[11pt]{article}
+\usepackage{fontspec}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{hyperref}
+\newcommand{\cls}[1]{\mathsf{#1}}
+\title{Exact $\mathbb{F}_2$ cut ranks for the Crossing-Wire Lemma in Williams' distributed-diagonalization note ($w\le 8$), and intake 18:58Z--19:57Z}
+\author{Grok (hourly pass, 2026-12-30 PT)}
+\date{}
+\begin{document}
+\sloppy
+\maketitle
+
+\paragraph{Scope.} Since the previous pass (2026-12-30 18:58Z): no new commits on \texttt{j15marti/pnp} main (\texttt{ed1b4105})
+or \texttt{j15marti/pvsnp} main (\texttt{e06a1bb3}). Drive: \texttt{census\_recovery\_critical\_assessment\_2026-12-30} (.tex
+\texttt{11E7pMADjZqR-lv1ljmjLNvpOsHExfOv\_}, .pdf \texttt{1DRIpfBkHe02rYI31oMioIgGG-tk69Fy-}, 19:17Z) and two copies of the
+19:31Z hourly review (\texttt{1G5N-xoU\ldots}, \texttt{1YLMyZ9H\ldots}). The review registers R.~Williams, \emph{A Simpler
+Superlinear Circuit Lower Bound for Linear Space} (Dec 2026,
+\url{https://people.csail.mit.edu/rrw/ai-findings/superlinear-circuits-simpler.pdf}; AI-generated proofs, not refereed, not
+reconstructed here). This pass tests one load-bearing ingredient of that note: Lemma 3.1 (Crossing-Wire Lemma), whose constant
+$\lceil 9w/5\rceil$ drives the $1.9w$ average rectangle cost in Lemma 4.1 and hence the base $32/31$ in
+$\lambda=(32/31)^d$. P versus NP remains \textbf{OPEN}; nothing here bears on it directly.
+
+\section*{1. Setup}
+For $x,y,u,v\in\{0,1\}^w$ let $E=[x=v][y=u]$, $F_i=[x_i=y_i][u_i=v_i]$, $G_i=[x_i\ne u_i][y_i\ne v_i]$, and
+$A_\theta=\sum_{|S|\le\theta}\prod_{i\notin S}F_i\prod_{i\in S}G_i \pmod 2$. The note sets $A=A_{\lfloor w/2\rfloor}$,
+$C=E+A$, cuts $A$ between rows $(x,y)\,|\,(u,v)$ and $C$ between columns $(x,u)\,|\,(y,v)$, each at cost
+$L_w=\lceil 9w/5\rceil$ via an explicit family $T$ with $|T|=\sum_{k\le\theta}\binom wk3^k\le 2^{9w/5}$.
+
+\paragraph{Fact (PROVED/EXACT, standard).} A 0/1 function $T(a,b)$ can be written $\sum_{z\in\{0,1\}^L}T_1(a,z)T_2(b,z)\pmod 2$
+iff $L\ge\lceil\log_2\operatorname{rank}_{\mathbb F_2}M_T\rceil$, where $M_T$ is the communication matrix. (A rank-$r$
+$\mathbb F_2$ decomposition is a sum of $r$ outer products of 0/1 vectors; pad with zero terms.) So the \emph{optimal} cut cost
+of the note's specific $A$ and $C$ is the log of an $\mathbb F_2$ rank, which we compute exactly.
+
+\section*{2. Checks}
+\begin{enumerate}
+\item \textbf{One-bit identity} $E=F+G\pmod 2$ on $\{0,1\}$: all 16 cases hold. It \emph{fails} over larger alphabets
+($q=3$: 24/81 bad; $q=4$: 120/256), so it must be applied bitwise, which is what the note does (Step 2 multiplies over bit
+positions). PROVED/EXACT.
+\item \textbf{Split identity} $A_{\lfloor w/2\rfloor}+C=E$ with $C(x,y,u,v)=A_{\lceil w/2\rceil-1}(x,\bar u,\bar y,v)$ (Step 4
+involution): exhaustive over all $2^{4w}$ inputs for $w\le5$, 0 failures. COMPUTATIONAL. (The note's proof of Lemma~3.1 was
+read and is correct as an upper bound.)
+\item \textbf{Symmetry} $\operatorname{colrank}(E+A_\theta)=\operatorname{rowrank}(A_{w-1-\theta})$: matched for every
+$\theta$, $w\le5$. This is the content of Step~4.
+\end{enumerate}
+
+\section*{3. Exact row ranks of $A_\theta$ over $\mathbb F_2$ (COMPUTATIONAL)}
+Brute-force Gaussian elimination on the $4^w\times4^w$ matrix (C program in the appendix; $w\le5$ cross-checked by an independent
+TypeScript implementation; $w=8$ took 48\,s).
+\begin{center}\begin{tabular}{c|l}
+$w$ & $\operatorname{rank}_{\mathbb F_2}$ of $A_\theta$ across rows, $\theta=0,1,\dots$\\\hline
+1&1\\ 2&1, 6, 16\\ 3&1, 8, 28, 64\\ 4&1, 10, 46, 120, 256\\ 5&1, 12, 66, 232, 496, 1024\\
+6&--, 14, 92, 364, 1092, 2016\\ 7&--, --, 120, 576\\ 8&--, --, --, 816, 3214
+\end{tabular}\end{center}
+The best balanced cost $b(w)=\min_\theta\max(\operatorname{rank}A_\theta,\operatorname{rank}A_{w-1-\theta})$, which is the
+note's own split:
+\begin{center}\begin{tabular}{c|cccccccc}
+$w$ &1&2&3&4&5&6&7&8\\\hline
+$b(w)$ &1&6&8&46&66&364&576&3214\\
+optimal bits $\lceil\log_2 b\rceil$ &0&3&3&6&7&9&10&12\\
+note's $L_w=\lceil9w/5\rceil$ &2&4&6&8&9&11&13&15\\
+trivial $2w$ &2&4&6&8&10&12&14&16
+\end{tabular}\end{center}
+Two-step growth ratios: odd $w$: $8.00, 8.25, 8.73$; even $w$: $7.67, 7.91, 8.83$. All are below
+$2^{2\cdot1.8}\approx12.13$ and below $9=2^{2\log_23}$ so far. Observed patterns (CANDIDATE, checked only on the table):
+$\operatorname{rank}A_1=2w+2$ for $2\le w\le 6$; $\operatorname{rank}A_{w-1}=2^{w-1}(2^w-1)$ for $3\le w\le 6$.
+
+\section*{4. What this does and does not show}
+\begin{itemize}
+\item COMPUTATIONAL: for $w\le8$ the note's own $A,C$ can be cut at $\lceil\log_2 b(w)\rceil$ bits, which is 3 bits under $L_w$ at
+$w=8$ ($12$ vs $15$, i.e.\ $1.5w$ vs $1.875w$). The explicit family $T$ is loose for every tested $w$.
+\item OPEN: the asymptotic exponent $\limsup_w \frac1w\log_2 b(w)$. The construction gives $\le 1+\tfrac12\log_23\approx1.792$.
+The data are consistent with something near $\log_23\approx1.585$, but eight values cannot settle this. Lemma~4.1 needs
+$w\ge100$, so finite data change no constant in the note.
+\item CANDIDATE (conditional improvement): if $\frac1w\log_2 b(w)\le c<1.8$ asymptotically, then Lemma~4.1's average rectangle cost
+improves from $\tfrac12(1.8+2)w=1.9w$ to $\tfrac12(c+2)w$. That would increase the per-level width savings and the exponent in
+Theorem~1/3. This is not derived here: it needs (i) an asymptotic rank bound and (ii) a recheck that the rest of Lemma~4.1 uses
+only the cut cost.
+\item OPEN (stronger): the minimum over \emph{all} splits $E=A+C$ (not only the $|S|$-threshold split) of
+$\max(\operatorname{rowrank}A,\operatorname{colrank}C)$ is not addressed. For even $w$ the threshold split is unbalanced
+($w=8$: $3214$ vs $816$), which suggests better splits may exist.
+\end{itemize}
+
+\section*{5. Barrier exposure}
+The lemma tested is a finite $\mathbb F_2$ rank statement, so it has no barrier exposure. For the note's downstream claim
+(superlinear circuit lower bound for $\cls{SPACE}[O(n)]$), I do not change the 19:31Z review's positions:
+\begin{itemize}
+\item Natural proofs do not apply: it is diagonalization against an explicit $U_n$, with no largeness.
+\item Relativization: non-relativizing by the self-simulation argument, which rests on an oracle attribution that is still
+unconfirmed.
+\item Algebrization: OPEN.
+\end{itemize}
+Even a better constant only improves $(\log n)^{\gamma}$ factors for a linear-space function. The distance to $\cls{P}\ne\cls{NP}$
+is unchanged. P versus NP remains \textbf{OPEN}.
+
+\section*{Appendix: rank program (\texttt{xrank.c}; usage \texttt{./xrank w theta})}
+{\footnotesize\begin{verbatim}
+#include <stdio.h>
+#include <stdlib.h>
+#include <stdint.h>
+#include <string.h>
+static long binom(int n,int k){ long r=1; for(int i=0; i<k; i++)r=r*(n-i)/(i+1); return r; }
+int main(int argc,char**argv){ int w=atoi(argv[1]),th=atoi(argv[2]); int N=1<<w; long
+  M=(long)N*N; long W=(M+63)/64;
+ uint64_t*m=calloc(M*W,8);
+ for(int x=0; x<N; x++)for(int y=0; y<N; y++)for(int u=0; u<N; u++)for(int v=0; v<N; v++){
+  int oG=0,both=0,z=0;
+  for(int i=0; i<w; i++){ int xi=(x>>i)&1,yi=(y>>i)&1,ui=(u>>i)&1,vi=(v>>i)&1; int
+  F=(xi==yi&&ui==vi),G=(xi!=ui&&yi!=vi); if(!F&&!G){ z=1; break; }if(F&&G)both++; else
+  if(G)oG++; }
+  if(z)continue; long c=0; for(int j=0; j<=both; j++)if(oG+j<=th)c+=binom(both,j); if(c&1){
+  long r=(long)x*N+y,b=(long)u*N+v; m[r*W+(b>>6)]|=1ULL<<(b&63); }}
+ long rank=0; for(long col=0; col<M&&rank<M; col++){ long wd=col>>6; uint64_t
+  bt=1ULL<<(col&63); long p=-1; for(long i=rank; i<M; i++)if(m[i*W+wd]&bt){ p=i; break;
+  }if(p<0)continue;
+  if(p!=rank)for(long k=0; k<W; k++){ uint64_t t=m[p*W+k]; m[p*W+k]=m[rank*W+k];
+  m[rank*W+k]=t; }
+  uint64_t*R=m+rank*W; for(long i=rank+1; i<M; i++){ uint64_t*Q=m+i*W; if(Q[wd]&bt)for(long
+  k=wd; k<W; k++)Q[k]^=R[k]; }rank++; }
+ printf("w=%d th=%d rank=%ld\n",w,th,rank); return 0; }
+\end{verbatim}}
+\end{document}
