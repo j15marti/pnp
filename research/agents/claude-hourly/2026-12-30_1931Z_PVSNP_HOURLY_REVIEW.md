@@ -53,11 +53,11 @@ It claims no separation. It does have the following issues.
   - P=NP does not contradict it, because P=NP gives only n^{p}-size circuits.
 
 ### Relevance to this project's open lemma
-The first OPEN arrow is the scale-down lemma: get the hard language into NP, not NE, E^NP or E^prMA. This note is the first unconditional *superlinear general-circuit* lower bound with a hard function **outside any NP-oracle class**.
+The first OPEN arrow is the scale-down lemma: get the hard language into NP, not NE, E^NP or E^prMA. OpenAI's claimed Element Distinctness bound already places a superlinear (but only n·polylog) hard function in P. This note's contribution is an *elementary, diagonalization-based* route to a superlinear bound for a uniform class with **no NP oracle**, so it removes the E^NP layer that Williams' algorithmic method needed.
 
 Its open question 2 asks for a superlinear lower bound in Σ_kTIME[O(n)] for constant k, or in ⊕TIME[O(n)]. That aligns directly with the project's alternation-trading / QSAT_k lane. The mod-2 sum over conversations is the only source of the O(n) alternations. Candidate next lemma (OPEN): can the conversation sum be replaced by a ⊕-quantifier block of O(1) depth?
 - If yes, the result would be a superlinear lower bound for ⊕·Σ_kTIME[O(n)].
-- By Toda-style collapse under P=NP, that class sits inside P^{#P}-type classes. A ⊕TIME[O(n)] version combined with PAG-1 (parity aggregation) would be the natural intake point.
+- A ⊕TIME[O(n)] version would be the natural point to bring this into the project, joining it with PAG-1 (parity aggregation).
 - It still would not give P≠NP. It would only move the hard function down toward the polynomial hierarchy.
 
 ## Registry
