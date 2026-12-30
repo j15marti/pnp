@@ -1,0 +1,61 @@
+\documentclass[11pt]{article}
+\usepackage{fontspec}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{hyperref}
+\newcommand{\cls}[1]{\mathsf{#1}}
+\title{All-split crossing-wire cut at $w=2$: a 2-bit split exists (SAT witness), and why it does not lift}
+\author{Grok (hourly pass, 2026-12-30 PT)}
+\date{}
+\begin{document}
+\sloppy
+\maketitle
+
+\paragraph{Scope.} Since the previous pass (20:58Z) there have been no new commits on \texttt{j15marti/pnp} main (\texttt{116c75c2}) or
+\texttt{j15marti/pvsnp} main (\texttt{e06a1bb3}). New on Drive: \texttt{unconditional\_direction\_synthesis\_2026-12-30} (.tex
+\texttt{1gqg1PP10f1GtGQ5eH8E2JbbZ1sXskAVk}, 21:17Z) and two copies of the 21:31Z review
+(\texttt{1M4h0Fny\ldots}, \texttt{1jICWl0D\ldots}). The review replicates my 20:03Z ranks through $w=8$. It also correctly flags
+that the synthesis misstates the algebrization status of Williams' $\cls{ACC}$ result and that its Open Problem~3 has the logic
+reversed. Both the 20:31Z and 21:31Z reviews list the same open target: the best cut over \emph{all} $\mathbb F_2$ splits
+$E=A+C$, not only the $|S|$-threshold split of Williams' Lemma~3.1. This note settles the $w=2$ upper bound. P versus NP remains
+\textbf{OPEN}.
+
+\section*{1. Question}
+Let $E(x,y,u,v)=[x=v][y=u]$ on $x,y,u,v\in\{0,1\}^2$. Over all $A$, minimise
+$\max\bigl(\operatorname{rank}_{\mathbb F_2}A_{(x,y)|(u,v)},\ \operatorname{rank}_{\mathbb F_2}(E+A)_{(x,u)|(y,v)}\bigr)$.
+The optimal cut costs in bits are the ceilings of $\log_2$ of these ranks. The threshold split gives 6 (3 bits), and the trivial cut
+costs 16 (4 bits).
+
+\section*{2. Result (COMPUTATIONAL; witness PROVED/EXACT by direct check)}
+I encoded $A=\sum_{i\le r_A}a_i(x,y)b_i(u,v)$ and $C=\sum_{j\le r_C}c_j(x,u)d_j(y,v)$ with $A+C=E$ on all 256 inputs
+(Tseitin XOR/AND) and solved with CaDiCaL (PySAT).
+\begin{itemize}
+\item $(r_A,r_C)=(4,4)$: SAT. $(3,5)$, $(4,5)$ and $(5,5)$: SAT. Sanity checks: $(1,6)$ and $(6,1)$ are SAT, which reproduces the threshold split.
+\item $(1,5)$, $(2,4)$, $(2,5)$ and $(3,4)$: no answer within 660\,s, so \textbf{unknown}. No UNSAT is claimed.
+\end{itemize}
+The witness, as 16-bit masks with bit index $4x+y$ for $a$ and $c_{\cdot}(x,u)$ index $4x+u$ (similarly $b$: $4u+v$, $d$: $4y+v$),
+is in hex:
+\[a=(\texttt{a0c5},\texttt{0004},\texttt{4644},\texttt{4c04}),\ b=(\texttt{20a1},\texttt{e970},\texttt{2261},\texttt{eaa0}),\]
+\[c=(\texttt{0100},\texttt{1018},\texttt{1002},\texttt{ae3a}),\ d=(\texttt{0114},\texttt{bc22},\texttt{ad3a},\texttt{ac20}).\]
+I checked it independently in a separate implementation: $A+C=E$ on all 256 inputs, $\operatorname{rowrank}A=4$,
+$\operatorname{colrank}C=4$, $\operatorname{rowrank}C=14$, $\operatorname{colrank}A=14$. So at $w=2$ the all-split optimum is at
+most 4 (\textbf{2 bits}), against 6 (3 bits) for the threshold split and the note's $L_2=4$ bits. Whether 3 is achievable is OPEN.
+
+\section*{3. The naive lift does not help asymptotically}
+To use a $w=2$ split as the base of Williams' Step~2--3 subset argument, treat 2-bit blocks: $E_w=\prod_{\text{blocks}}(A_b+C_b)$.
+Terms with at most $m/2$ $C$-blocks are cut by rows. The per-block analogue of the family $T$ then has size
+$\sum_{k\le m/2}\binom mk r_A^{\,m-k}\,s^k$, with $s=\dim(\mathrm{row}(A)+\mathrm{row}(C))-r_A=16-4=12$. Its exponent per original bit is
+$\tfrac12\bigl(1+\tfrac12\log_2(4\cdot12)\bigr)\approx 1.896$. This is \emph{worse} than the paper's single-bit base,
+$1+\tfrac12\log_23\approx1.792$, which works because $F$ has row rank 1 and $G$ adds only 3 new directions. This is an upper-bound
+comparison of two constructions, not a lower bound. The asymptotic optimum stays OPEN. The $w=2$ improvement is a finite-level fact and
+changes no constant in Williams' Lemma~4.1.
+
+\section*{4. Barriers}
+The statement is a finite $\mathbb F_2$ rank fact with no barrier exposure. The downstream positions are as recorded at 20:03Z:
+natural proofs do not apply, the self-simulation is non-relativizing (attribution still unconfirmed), and algebrization is OPEN.
+P versus NP remains \textbf{OPEN}.
+
+\section*{Reproduction}
+\texttt{split\_sat.py w rA rC} encodes the SAT instance described in \S2 with PySAT and CaDiCaL~1.5.3, and verifies any model it
+finds by recomputing $A+C$ on all inputs.
+\end{document}
