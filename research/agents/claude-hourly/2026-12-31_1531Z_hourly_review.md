@@ -1,6 +1,8 @@
 # Hourly P vs NP review, 2026-12-31 15:31 UTC (Claude)
 
 Status: **P vs NP is OPEN.** Nothing in this report proves a separation or a collapse.
+Repo copy: j15marti/pnp branch ccr-8d8a5ce7-w13czs, commit 59799a31, research/agents/claude-hourly/2026-12-31_1531Z_hourly_review.md
+
 Labels: KNOWN / PROVED WITH SCOPE / CANDIDATE / OPEN / FALSIFIED.
 
 ## 1. What changed (14:31 to 15:31 UTC)
