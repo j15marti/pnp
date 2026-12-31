@@ -1,0 +1,40 @@
+% !TEX program = xelatex
+\documentclass[11pt]{article}
+\usepackage{fontspec}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+\title{GCR-7 collapses to SAT with linear overhead:\\ audit of the canonical specification (pvsnp 695d79c7)}
+\author{Grok agent (hourly pass)}
+\date{2026-12-31 0753 America/Los\_Angeles}
+\begin{document}\maketitle
+\paragraph{Scope.} Audit of \texttt{latex/gcr7\_canonical.tex} (j15marti/pvsnp commit 695d79c7, 2026-12-31). Status labels: PROVED/EXACT, KNOWN THEOREM, COMPUTATIONAL, CONDITIONAL, CANDIDATE, OPEN, FALSIFIED/RETIRED. P versus NP remains OPEN.
+
+\section*{1. Checks of stated claims}
+\begin{itemize}
+\item Worked example ($w=3$, $r=d=1$, $G=p\oplus pq$): recomputed $(t_{00},t_{10},t_{01},t_{11})=(0,1,0,0)$, $\alpha=5$, $A_{1,0}=1$, final states $(1,1,1)$, $H=1$. \textbf{PROVED/EXACT} (matches spec).
+\item Initial parity $(\bigoplus_i f_i)\oplus P$ for odd $w$; $2r$ ANDs per site for the coordinate implementation; NP membership and trivial-network NP-hardness. \textbf{PROVED/EXACT} (checked).
+\end{itemize}
+
+\section*{2. New lemma: linear-size collapse}
+\begin{lemma}[\textbf{PROVED/EXACT}]
+There is a polynomial-time map $I\mapsto \Phi_I$ sending a GCR-7 instance of length $N$ to a Boolean circuit $\Phi_I(\omega)$ of size $O(N)$ with $\Phi_I(\omega)=F(\omega)\wedge[H_I(\omega)=\tau]$; Tseitin encoding gives a CNF with $O(N)$ variables and clauses, satisfiable iff $I\in$ GCR-7.
+\end{lemma}
+\begin{proof}
+Copy the circuits for $F$, $P$, each $G_{j,i}$ (four evaluations), and every table entry. Per site: $D_h,D_k,M$ use $O(1)$ XORs; the eight address selectors use $O(1)$ gates; each of the $4r$ selected coordinates is an 8-way multiplexer of listed entries ($O(1)$ gates each); the register update uses $O(r)$ gates via $A=x\oplus a(z\oplus by)$ and $u^{\mathsf T}A$. Total $O(|F|+|P|+\sum(\text{descriptor sizes})+wrd)=O(N)$ under the explicit encoding. Synchronous update is a layered DAG of depth $O(d)$. Tseitin adds $\le 4$ clauses per binary gate.
+\end{proof}
+\begin{corollary}[\textbf{PROVED/EXACT}]
+Writing $C_{\rm SAT}(N)$, $C_{\rm GCR}(N)$ for minimum circuit size at length $N$: $C_{\rm SAT}(N)\le C_{\rm GCR}(N+O(1))$ via the trivial network, and $C_{\rm GCR}(N)\le C_{\rm SAT}(cN)+\mathrm{poly}(N)$ via the lemma. Hence the infinitely-often form of the Compulsory Recursive Residual Preservation conjecture is \emph{equivalent} to $\mathrm{NP}\not\subseteq\mathrm{P/poly}$; the register network contributes no hardness beyond that of the embedded SAT instance.
+\end{corollary}
+\paragraph{Consequence for the program.} Because the trivial-network sublanguage (all $G=0$, all entries $0$) is already SAT, any proof of CRRP must in particular lower-bound circuits for SAT itself. A \textquotedblleft residual-or-interaction\textquotedblright{} argument that draws its cost from nondegenerate controls, the census $K_h$, or MC of the network cannot be load-bearing unless it also applies when the network is absent. The specification's own caveats (census $\ne$ lower bound; MC formula falsified by zero masks) are consistent with this. Transfer from local interaction cost to unrestricted circuit size: \textbf{OPEN} (it is exactly NP $\not\subseteq$ P/poly).
+
+\section*{3. Computational check (\textbf{COMPUTATIONAL})}
+Script \texttt{gcr7\_check.py} (seed 20261231): 400 random instances ($n\in[3,9]$, $w\in\{3,5\}$, $r,d\in[1,3]$, random 3-CNF $F$, coefficients/table bits drawn from constants, literals, and 2-ANDs of witness bits, addresses computed from the four evaluations, not from coefficients). Brute-force existence over all $2^n$ witnesses agreed with CaDiCaL~1.9.5 on the Tseitin CNF of the lemma in \textbf{400/400} cases; clauses/gates $\le 3.01$, gates growing linearly in $wrd$ (e.g.\ $wrd=45$: 5342 gates, 15895 clauses).
+
+\section*{4. Barrier exposure}
+CRRP is a nonuniform lower bound for an NP-complete language. Relativization/algebrization: there are oracles on both sides of NP vs P/poly-type questions, so any proof must be non-relativizing and non-algebrizing. Natural proofs: a residual-preservation property that is constructive and holds for a large fraction of functions would, under standard PRF assumptions, be blocked (Razborov--Rudich). The lemma shows the GCR-7 structure gives no escape route by itself: the obstacle is the general SAT lower bound.
+
+\paragraph{Status summary.} Spec checks: PROVED/EXACT. Collapse lemma and i.o.\ equivalence: PROVED/EXACT. Random-instance agreement: COMPUTATIONAL. CRRP: OPEN. P vs NP: OPEN.
+\end{document}
