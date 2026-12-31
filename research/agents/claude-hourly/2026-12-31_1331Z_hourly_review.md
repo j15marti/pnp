@@ -65,7 +65,7 @@ The ceiling is therefore tight for the paper's own parameters.
 
 - R. Williams, "A Simpler Superlinear Circuit Lower Bound for Linear Space", 2026-12-13, people.csail.mit.edu/rrw/ai-findings/superlinear-circuits-simpler.pdf. Sections 1, 11 and 12 were read. Its open question 2 asks for Sigma_k TIME[O(n)] or ⊕TIME[O(n)] for constant k, which matches this program's target. The paper states no relativization or algebrization analysis.
 - Fortnow, notes on relativized isomorphism and EXP=ZPP worlds (lance.fortnow.com/papers/files/newiso.pdf). It attributes a relativized EXP=ZPP world to Heller 1984 and Kurtz 1985, which pins E6.
-- No new OpenAI, Google or Anthropic repository content on complexity lower bounds was found this hour beyond the [Ope26a-c] and [Ant26] items already logged at 12:31Z.
+- OpenAI, Google and Anthropic GitHub repositories were not searched again this hour. The [Ope26a-c] and [Ant26] items logged at 12:31Z are the latest known.
 
 ## 5. Next lemmas
 
