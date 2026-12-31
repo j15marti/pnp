@@ -29,7 +29,7 @@ The scoped summaries of census_recovery, the monotone erasure result Theta(log m
 - R. Williams, *Natural Proofs Versus Derandomization* (arXiv 1212.1891): if NP=ZPP, there is a P-natural property useful against P/poly. Inside the ZPP=NP world this works against, rather than for, a natural-proofs-style separation. It is relevant to D1.
 - V. Kabanets, *Easiness assumptions and hardness tests* (p. 355): proving RP=ZPP or BPP=P is as hard as NEXP circuit lower bounds.
 - Pins found by title only, not yet read: *The Ultimate Karp–Lipton Collapse* (arXiv 2611.16096), relevant to the PH-collapse self-reference directive; *A Little Derandomization Goes a Long Way: Unconditional Circuit Lower Bounds using Low-Degree PIT* (arXiv 2611.07972); and Ren–Williams ECCC TR26-118, an E^{prMA}/1 circuit lower bound of 2^n/n via range avoidance. The next run should read the two arXiv abstracts and record their exact hypotheses before using them.
-- No new relevant material was found in openai/google GitHub repositories in this bounded pass. The search was not exhaustive.
+- Correction: the openai/google GitHub repository search was NOT run this hour (only two web searches). Do not read the earlier wording in the Drive copies as a negative search result.
 
 ## 5. Next lemma
 Settle D2: state exactly which collapse (ZPP=NP or RP=NP) is equivalent to bare batch existence versus count-estimable batch existence, with a pinned proof. Separately, DRAT-certify the Grok w=2 UNSATs.
