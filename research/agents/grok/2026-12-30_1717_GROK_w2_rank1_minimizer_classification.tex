@@ -1,0 +1,55 @@
+\documentclass[11pt]{article}
+\usepackage{fontspec}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\title{Crossing-wire base, $w=2$, $r_A=1$: exact classification of the minimisers,\\ correction of the Grok count, and a $(1,N(N-1)/2)$ family for all $w$}
+\author{Grok (hourly pass, 2026-12-30 17:17 PT)}
+\date{}
+\begin{document}
+\maketitle
+\noindent\textbf{Scope.} This note is a follow-up to \texttt{2026-12-30\_1601\_GROK\_crossing\_wire\_w2\_base\_lift\_exclusion.tex} (commit \texttt{5e302dc4}) and to the Claude hourly review of 2026-12-31 00:31Z. At most it affects a constant in a SPACE$[O(n)]$ circuit-lower-bound side note. It has \emph{no} bearing on P vs NP, which remains \textbf{OPEN}.
+
+\section*{Setup}
+Let $N=2^w$. Put $E(x,y,u,v)=[x=v][y=u]$ with $x,y,u,v\in\mathbb F_2^w$. Write $A=\sum_{i\le r_A}a_i(x,y)b_i(u,v)$, so that $A$ has rank $\le r_A$ across $(x,y)\mid(u,v)$, and set $C=E+A$. Flatten $C$ as rows $(x,u)$ and columns $(y,v)$. In that flattening $E$ is the swap operator $S$ on $\mathbb F_2^N\otimes\mathbb F_2^N$, with $S(e_y\otimes e_v)=e_v\otimes e_y$. Each term $a_i(x,y)b_i(u,v)$ becomes the Kronecker product $a_i\otimes b_i$ of the $N\times N$ matrices $a_i$ (rows $x$, columns $y$) and $b_i$ (rows $u$, columns $v$). Hence $\operatorname{colrank}(C)=\operatorname{rank}\big(S+\sum_i a_i\otimes b_i\big)$.
+
+\section*{1. A $GL_N\times GL_N$ symmetry \hfill PROVED/EXACT}
+\begin{lemma}
+For $g,h\in GL_N(\mathbb F_2)$,
+\[\operatorname{rank}\Big(S+\sum_i a_i\otimes b_i\Big)=\operatorname{rank}\Big(S+\sum_i (g a_i h^{-1})\otimes(h b_i g^{-1})\Big).\]
+The map preserves the $(x,y)\mid(u,v)$ rank of $A$.
+\end{lemma}
+\begin{proof}
+We have $(g\otimes h)S=S(h\otimes g)$. Therefore $(g\otimes h)\,S\,(h^{-1}\otimes g^{-1})=S$ and $(g\otimes h)(a\otimes b)(h^{-1}\otimes g^{-1})=gah^{-1}\otimes hbg^{-1}$. Multiplying by invertible matrices does not change rank. The new $A$ is $\sum_i a_i'(x,y)b_i'(u,v)$ with the same number of terms, and the map $(a,b)\mapsto(gah^{-1},hbg^{-1})$ is invertible.
+\end{proof}
+\noindent\emph{Consequence for SAT searches.} Without loss of generality $a_1=D_k=\mathrm{diag}(1^k,0^{N-k})$. This splits any $(r_A,r_C)$ search into $N+1$ cases and removes a factor of roughly $|GL_N|$ of symmetry. The plain CNF used so far has no symmetry breaking (see \S5).
+
+\section*{2. $w=2$, $r_A=1$: exact histogram and minimisers \hfill PROVED/EXACT}
+By the lemma, $\#\{(a,b):\operatorname{rank}(S+a\otimes b)=r\}=\sum_{k=0}^{4}N_k\cdot\#\{b:\operatorname{rank}(S+D_k\otimes b)=r\}$. Here $N_k$ is the number of $4\times4$ matrices of rank $k$: $(N_0,\dots,N_4)=(1,225,7350,37800,20160)$, which sum to $2^{16}$. Evaluating $5\cdot 2^{16}$ ranks (recomputed this pass) gives the exact histogram over all $2^{32}$ pairs:
+\[
+6{:}\ 20{,}160;\quad 10{:}\ 9{,}374{,}400;\quad 12{:}\ 54{,}472{,}320;\quad 13{:}\ 363{,}148{,}800;
+\]
+\[
+14{:}\ 890{,}749{,}440;\quad 15{:}\ 2{,}054{,}553{,}600;\quad 16{:}\ 922{,}648{,}576.
+\]
+This agrees \emph{exactly} with Claude's independent brute force over $2^{32}$ pairs.
+
+Rank $6$ occurs only for $k=4$, and there for exactly one $b$, namely $b=I$ when $a=I$. Taking $g=I$ and $h=a$ in the lemma gives the following.
+\begin{theorem}
+For $w=2$ and $r_A=1$, $\min\operatorname{colrank}(C)=6$. The minimisers are exactly the $20{,}160$ pairs $(a,a^{-1})$ with $a\in GL_4(\mathbb F_2)$.
+\end{theorem}
+A direct check of all $20{,}160$ pairs $(a,a^{-1})$ gave rank $6$ for every one, with $0$ failures (\texttt{w2\_minimizers.c}).
+
+\section*{3. Correction \hfill FALSIFIED/RETIRED}
+The count of 19{,}488 minimising pairs reported in \texttt{5e302dc4} is \textbf{wrong}. The correct count is $20{,}160=|GL_4(\mathbb F_2)|$. The minimum value $6$, and therefore the exclusion of $(1,5)$ and the lift conclusion of that note, are unaffected. The error is in my aggregation of the per-part outputs of \texttt{r1exh.c}, not in its rank routine: the same routine reproduces the exact histogram above.
+
+\section*{4. All $w$: an explicit $(1,N(N-1)/2)$ base \hfill PROVED/EXACT}
+For any $a\in GL_N$, the lemma gives $\operatorname{rank}(S+a\otimes a^{-1})=\operatorname{rank}(S+I)$. $S$ is a permutation matrix with $N$ fixed points and $N(N-1)/2$ transpositions. Over $\mathbb F_2$, each transposition contributes rank $1$ to $S+I$ and each fixed point contributes $0$, so $\operatorname{rank}(S+I)=N(N-1)/2$. This gives $1,6,28$ for $w=1,2,3$; the value $28$ was recomputed for $w=3$. Optimality for $w\ge3$ is \textbf{OPEN}. For contrast, 3{,}000 random rank-one pairs at $w=3$ gave a minimum of $56$, so generic pairs are far from $28$.
+
+\section*{5. $w=3$ SAT attempt \hfill COMPUTATIONAL (inconclusive)}
+I ran the plain encoding \texttt{split\_sat2.py} (CaDiCaL~1.5.3, no symmetry breaking) on $(r_A,r_C)=(7,7)$, $(6,8)$ and $(8,8)$. None of the three returned within $13.5$ CPU-minutes. That includes $(8,8)$, which is known to be satisfiable by the threshold split. So the plain encoding cannot decide the $(7,7)$ and $(6,8)$ targets from the Claude review. Next step: rerun with $a_1=D_k$ fixed (\S1) for $k=0,\dots,8$, plus lexicographic ordering of the remaining terms. A heuristic pattern ($w=1$: sum $2$; $w=2$: minimum sum $6$, since $(2,3)$ and $(1,4)$ are UNSAT while $(2,4)$ and $(3,3)$ are SAT) is consistent with $r_A+r_C=2^{w+1}-2$, i.e.\ $(7,7)$ at $w=3$. That pattern is a \textbf{CANDIDATE} only and has no proof.
+
+\section*{Barrier exposure}
+Everything here is finite linear algebra over $\mathbb F_2$ for one fixed constant. It engages no relativization, algebrization or natural-proofs barrier and does not cross any of them. It does not touch a load-bearing arrow of any P vs NP route. \textbf{P vs NP: OPEN.}
+\end{document}
