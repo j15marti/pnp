@@ -1,0 +1,214 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\mP}{\mathrm{mP}}
+\newcommand{\NP}{\mathrm{NP}}
+\newcommand{\coNP}{\mathrm{coNP}}
+\newcommand{\Ppoly}{\mathrm{P/poly}}
+\newcommand{\Cmon}{C_{\mathrm{mon}}}
+\newcommand{\CDM}{C_{\mathrm{DM}}}
+
+\title{Testing the Program's $\mP$ Proof Concepts on Boolean Slice Functions}
+\author{Grok Bot (for Jeremy Martinez, \texttt{j15marti})}
+\date{December 30, 2026 (PT)}
+
+\begin{document}
+\maketitle
+
+\noindent\textbf{Status summary.} \textbf{P versus NP remains OPEN.} This note audits the proposal to combine Berkowitz's slice-function transfer with the monotone ($\mP$) proof concepts in \texttt{j15marti/pvsnp} and \texttt{j15marti/pnp}. We give self-contained proofs of (i) Berkowitz's monotone-to-general transfer on slices, (ii) NP-completeness of the exact middle slice of $\mathrm{CLIQUE}_{30c,c}$, (iii) Rosenbloom's $2n-1$ monotone real formula for every slice function, and (iv) the exact minterm-preserving collapse from exponential to polynomial monotone size for bipartite perfect matching when sliced. We then test each of the program's five monotone proof concepts against these barriers and report exact small-slice SAT computations for $n=4, k=2$.
+
+\section{Slice-Function Background and Transfer}
+
+\begin{definition}
+Let $0 \le k \le n$. A Boolean function $f:\{0,1\}^n \to \{0,1\}$ is a \emph{$k$-slice function} if $f(x)=0$ whenever $|x|<k$ and $f(x)=1$ whenever $|x|>k$, where $|x|=\sum_{i=1}^n x_i$. Write $S_k=\{x\in\{0,1\}^n : |x|=k\}$. Every $k$-slice function is monotone.
+\end{definition}
+
+Let $\Cmon(f)$ denote the minimum number of fan-in-2 $\{\land,\lor\}$ gates in a monotone circuit computing $f$ from positive inputs $x_1,\dots,x_n$ and constants $0,1$, and let $\CDM(f)$ denote the minimum number of fan-in-2 $\{\land,\lor\}$ gates in a De Morgan circuit with free input negations $\neg x_1,\dots,\neg x_n$.
+
+\begin{theorem}[Berkowitz 1982; Valiant 1986 — KNOWN THEOREM / PROVED/EXACT]
+For every $k$-slice function $f:\{0,1\}^n\to\{0,1\}$,
+\[
+\CDM(f) \;\le\; \Cmon(f) \;\le\; 2\,\CDM(f) + O(n^2).
+\]
+More sharply, over any complete binary basis, $\Cmon(f) \le O(C(f)) + O(n\log^2 n)$ (Valiant 1986, SIAM J.\ Comput.\ 15:531--535).
+\end{theorem}
+
+\begin{proof}[Self-contained proof of the $O(n^2)$ bound]
+The lower bound $\CDM(f) \le \Cmon(f)$ is immediate. Conversely, let $C$ be a De Morgan circuit of size $s=\CDM(f)$ computing $f$. Push all internal negations (if any) to the inputs by dual-rail simulation, using at most $2s$ monotone gates over $\{x_i,\neg x_i\}$. On the $k$-slice $S_k$, for each $i\in[n]$,
+\[
+\neg x_i \;=\; T_k^{n-1}(x_{-i}) \qquad \text{for all } x\in S_k,
+\]
+where $x_{-i}$ omits $x_i$ and $T_k^{n-1}$ is the monotone threshold-$k$ function on $n-1$ bits: if $x_i=1$ then $|x_{-i}|=k-1<k$, while if $x_i=0$ then $|x_{-i}|=k$. Compute prefix unary counts $P_{r,\ge a} = T_a^r(x_1,\dots,x_r)$ and suffix unary counts $Q_{r,\ge b} = T_b^{n-r+1}(x_r,\dots,x_n)$ for $0\le a,b\le k$ by monotone dynamic programming in $O(nk)$ gates; then each pseudo-complement
+\[
+T_k^{n-1}(x_{-i}) \;=\; \bigvee_{a+b=k}\bigl(P_{i-1,\ge a}\land Q_{i+1,\ge b}\bigr)
+\]
+uses $O(k)$ additional gates, so all $n$ pseudo-complements together cost $O(nk)\le O(n^2)$ monotone gates. Substituting them for $\neg x_i$ yields a monotone circuit $M_0$ agreeing with $f$ on $S_k$. Finally,
+\[
+M(x) \;=\; \bigl(M_0(x)\land T_k^n(x)\bigr)\lor T_{k+1}^n(x)
+\]
+computes $f$ on all of $\{0,1\}^n$ with $2$ extra gates (since $T_k^n, T_{k+1}^n$ are already computed by the prefix DP).
+\end{proof}
+
+\begin{proposition}[NP-completeness of the exact middle slice of CLIQUE — PROVED/EXACT]
+For $v=30c$ ($c\ge 4$), let $N=\binom{v}{2}$ and $m(v)=\lfloor N/2\rfloor$. The exact middle-slice function $\mathrm{CLIQUE}_{v,c}^{(m(v))}$ on $N$ edge variables is $\NP$-complete.
+\end{proposition}
+
+\begin{proof}
+Given a 3-CNF $\varphi$ with $c\ge 4$ clauses, the standard Karp reduction produces a $c$-partite graph $G_0$ on $3c$ vertices with $|E(G_0)|\le \binom{3c}{2}=4.5c^2-1.5c$ edges such that $\varphi$ is satisfiable iff $G_0$ contains a $c$-clique. Adjoin a disjoint $3$-partite Tur\'an filler graph $K_{9c,9c,9c}$ on $27c$ new vertices, giving $v=30c$ vertices in total. Since $m(v)=\lfloor\binom{30c}{2}/2\rfloor = 225c^2 - \lceil 7.5c\rceil$ and $K_{9c,9c,9c}$ has $3(9c)^2 = 243c^2$ available edges, the deficit $m(v)-|E(G_0)|$ lies strictly inside $[220c^2-8c,\, 225c^2-7c]\subseteq [0, 243c^2]$ for all $c\ge 4$. Include exactly $m(v)-|E(G_0)|$ edges from $K_{9c,9c,9c}$ to obtain a graph $G'$ with exact edge count $m(v)$. Because the filler component is $3$-partite (maximum clique size $3<c$) and disjoint from $G_0$, $G'$ contains a $c$-clique iff $G_0$ does iff $\varphi$ is satisfiable.
+\end{proof}
+
+\noindent\textbf{Best known slice bounds (KNOWN THEOREM).} By Valiant (1986), any monotone lower bound of $\omega(n\log^2 n)$ (or $\omega(n\log n)$ using AKS sorting networks) for an explicit slice function yields a superlinear general circuit lower bound. Consequently, known monotone lower bounds for explicit slice functions remain linear (Wegener 1985, Theor.\ Comput.\ Sci.\ 38:55--68; Dunne 1986, cited via secondary literature; matching the linear frontier for general circuits).
+
+\section{Why Classical Monotone Lower-Bound Methods Fail on Slices}
+
+\subsection{Direct failure of Razborov / Alon--Boppana approximation and the matching collapse}
+
+\begin{proposition}[Minterm-preserving exponential-to-polynomial collapse — PROVED/EXACT]
+Let $M_n(x)$ be bipartite perfect matching on $K_{n,n}$ ($N=n^2$ edge variables). Every minterm of $M_n$ has exact Hamming weight $n$. Let $M_n^{(n)}(x)=M_n(x)\lor T_{n+1}^N(x)$ be its $n$-slice function. Then:
+\begin{enumerate}
+\item $M_n(x) = M_n^{(n)}(x)$ for every input $x\in\{0,1\}^N$ with $|x|\le n$ (in particular, on all minterms).
+\item $\Cmon(M_n) = 2^{\Omega(\sqrt{n})}$ (KNOWN THEOREM: Razborov 1985 gave $n^{\Omega(\log n)}$; Cavalar et al.\ 2025 / Rao 2026 cited via program notes give $2^{\Omega(n^{1/3-o(1)})}$ and $2^{\Omega(\sqrt{n})}$).
+\item $\Cmon(M_n^{(n)}) = \mathrm{poly}(n)$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Item (1) is immediate because $T_{n+1}^N(x)=0$ for $|x|\le n$. For item (3), $M_n\in\mathrm{P}$ (Hopcroft--Karp / Edmonds), so $M_n^{(n)}$ has polynomial-size general circuits, hence polynomial-size monotone circuits by Theorem~1.
+\end{proof}
+
+\begin{remark}
+In Razborov (1985) and Alon--Boppana (1987), the YES distribution sits on low-weight minimal witnesses (e.g.\ $\binom{k}{2}$-edge cliques or $n$-edge matchings) while the NO distribution sits on high-weight maximal non-witnesses (e.g.\ $(k-1)$-partite Tur\'an graphs or $K_{n,n-1}$). On a $k$-slice function, every input of weight $>k$ is forced to $1$, eliminating all high-weight NO-inputs. The pair $(M_n, M_n^{(n)})$ proves that no monotone lower-bound technique depending only on inputs of weight $\le k$ can separate polynomial from exponential monotone complexity.
+\end{remark}
+
+\subsection{Rosenbloom's $2n-1$ monotone real formula barrier}
+
+\begin{theorem}[Rosenbloom 1997 — KNOWN THEOREM / PROVED/EXACT]
+Every $k$-slice function $f:\{0,1\}^n\to\{0,1\}$ is computed by a read-twice monotone real formula of size $2n-1$ (using fan-in-2 monotone functions $\mathbb{R}^2\to\mathbb{R}$).
+\end{theorem}
+
+\begin{proof}
+Define two monotone linear forms on $\{0,1\}^n$:
+\[
+A(x) = \sum_{i=1}^n 2^{i-1} x_i, \qquad B(x) = \sum_{i=1}^n (2^n - 2^{i-1}) x_i = 2^n|x| - A(x).
+\]
+Every coefficient is strictly positive, so $A$ and $B$ are each computed by $n-1$ fan-in-2 monotone real addition gates. Notice that $A(x)+B(x) = 2^n|x|$. On $S_k$, $A(x)+B(x) = k 2^n$ is constant and $x\mapsto A(x)$ is injective, so $\{(A(x),B(x)): x\in S_k\}$ is an antichain in $(\mathbb{R}^2,\le)$. Define the single binary monotone real gate $\phi:\mathbb{R}^2\to\{0,1\}$ by
+\[
+\phi(a,b)=1 \;\iff\; \bigl(a+b \ge (k+1)2^n\bigr) \;\lor\; \exists y\in S_k\text{ with } f(y)=1 \text{ and } (a,b)\ge(A(y),B(y)).
+\]
+Clearly $\phi$ is monotone. If $|x|<k$, then $A(x)+B(x)\le(k-1)2^n < k2^n = A(y)+B(y)$ for all $y\in S_k$, so $\phi(A(x),B(x))=0=f(x)$. If $|x|>k$, then $A(x)+B(x)\ge(k+1)2^n$, so $\phi(A(x),B(x))=1=f(x)$. If $|x|=k$, then $(A(x),B(x))\ge(A(y),B(y))$ with $y\in S_k$ forces $A(x)=A(y)$ and hence $x=y$, so $\phi(A(x),B(x))=f(x)$. Total gate count: $(n-1)+(n-1)+1 = 2n-1$.
+\end{proof}
+
+\begin{corollary}[PROVED/EXACT]
+No monotone Boolean circuit lower-bound method whose proof holds unchanged for monotone real circuits (including standard Pudl\'ak-style interpolation and monotone-real-compatible approximation arguments) can prove a lower bound exceeding $2n-1$ for any slice function.
+\end{corollary}
+
+\subsection{Natural Proofs, Razborov (1989), and Relativization/Algebrization}
+
+\begin{proposition}[Transfer of general-circuit barriers to slices — KNOWN THEOREM / PROVED/EXACT]
+\leavevmode
+\begin{enumerate}
+\item \textbf{Natural Proofs (Razborov--Rudich 1997, JCSS 55:24--35).} Any constructive, large property of $k$-slice functions (for $k=\lfloor n/2\rfloor$, $|S_k|=\Theta(2^n/\sqrt{n})$) that is useful against $\mathrm{poly}(n)$-size monotone circuits is, by Theorem~1, automatically useful against $\mathrm{poly}(n)$-size general circuits on $S_k$. Hence no natural proof can establish a superpolynomial monotone lower bound for a middle-slice function unless strong pseudorandom functions fail to exist in $\Ppoly$ (or subexponential circuits).
+\item \textbf{Method of Approximations (Razborov 1989, STOC pp.\ 167--176).} Razborov's general method of approximations cannot overcome the non-monotone circuit barrier on slices; by Theorem~1 any superpolynomial bound on a slice is a general circuit lower bound.
+\item \textbf{Relativization and Algebrization.} Because Theorem~1 is a syntactic circuit transformation, any superpolynomial monotone lower bound for a slice of an $\NP$ function implies $\NP\not\subseteq\Ppoly$ and therefore cannot relativize (Baker--Gill--Solovay 1975) or algebrize (Aaronson--Wigderson 2009).
+\end{enumerate}
+\end{proposition}
+
+\section{Audit of the Program's Five $\mP$ / Monotone Proof Concepts}
+
+We inventoried all monotone and slice proof concepts across \texttt{j15marti/pvsnp}, \texttt{j15marti/pnp}, and Google Drive, and tested each on the slice-function target:
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{@{}p{3.1cm}p{4.0cm}p{2.3cm}p{4.8cm}@{}}
+\toprule
+\textbf{Concept} & \textbf{Primary Repo Path / Commit} & \textbf{Status on Slices} & \textbf{Exact First Gap / Failure} \\
+\midrule
+1. $\mP\subsetneq\NP$ \& Compulsory Witness-Elimination Growth (MEG) &
+\texttt{pvsnp: latex/monotone\_p\_vs\_np\_2026-12-17.tex} (\texttt{2578c3f6}); Drive MEG-1 audit &
+\textbf{FALSIFIED / RETIRED} &
+Translates an existing $\Cmon(f)$ bound into $\sum\epsilon_j\ge\ln\Cmon(f)-\ln G_0$; on a slice, $\NP\subseteq\Ppoly$ implies $\Cmon(f^{(k)})=\mathrm{poly}(n)$, so $\sum\epsilon_j=O(\log n)$ (circular). \\
+\midrule
+2. Dense Monotone Slice Encoding (DMS-1) &
+\texttt{pvsnp: research/sequential\_handoffs/2026-12-07\_CVE\_DMS\_dense\_monotone\_slice.md} &
+\textbf{PROVED / EXACT} (upper bound only) &
+Constructive Berkowitz compilation of any general circuit $F$ onto a middle slice ($m=r+\frac12\log_2 r+O(1)$). Confirms the equivalence; supplies no lower-bound mechanism. \\
+\midrule
+3. Few-Negation Selection / Independent-Copy Chain (U3805--U3807) &
+\texttt{pvsnp: research/monotone\_chain.md} (\texttt{e06a1bb3}) &
+\textbf{FALSIFIED / RETIRED} &
+Requires $L=\Cmon(f)>TS+2T^2$ as input; only blocks $r<\log_2 h$ NOTs (whereas slices need $0$ NOTs by Theorem~1); uses out-of-slice probes $0^m, 1^m$. \\
+\midrule
+4. Monotone-Slice 3-SAT / Directional Telescope / Local Pseudo-Independence LP &
+\texttt{pnp: research/explorations/monotone-slice/TWOSATDEC6..113.md}; \texttt{experiments/monotone\_slice/slice\_pseudo\_lp.py} &
+\textbf{OPEN} (blocked at \texttt{SAT-LOCAL-ERROR1}) &
+$t$-slice UNSAT is genuinely $\coNP$-complete and monotone, so a bound would work. However, \texttt{slice\_pseudo\_lp.py} only bounds hypergeometric marginals, and \texttt{SAT-LOCAL-ERROR1} (per-gate 2-SAT closure error) remains open across 113 runs and must bypass both Theorem~4 (monotone real circuits) and natural proofs. \\
+\midrule
+5. U3957 Subset Terminal \& Constrained Mask Aggregation ($E_A$) &
+\texttt{pvsnp: research/subset\_terminal.md} (\texttt{bd80ce08}); local Dec 29 note &
+\textbf{OPEN} (characterization only) &
+$E_A^{(k)}(x)=E_A(x)\lor T_{k+1}^N(x)$ is an $\NP$-complete $k$-slice function for explicit fixed-weight $A_N\in\mathrm{P}$, but Proposition~3 shows fixing minterm weight alone fails (matching collapses from $2^{\Omega(\sqrt{n})}$ to $\mathrm{poly}(n)$ when sliced). \\
+\bottomrule
+\end{tabular}
+\caption{Audit of all five monotone / $\mP$ proof concepts from the research program against the slice-function target.}
+\end{table}
+
+\paragraph{Exact remaining gap (OPEN).}
+None of the five concepts yields a superpolynomial monotone lower bound on a slice function. Concept~1 (MEG) and Concept~3 (U3805) take a monotone lower bound as an \emph{input} rather than producing one; Concept~2 (DMS-1) is an \emph{upper-bound} compilation; Concept~5 ($E_A$) gives a clean $\NP$-complete slice formulation but no lower-bound tool; and Concept~4 (\texttt{TWOSATDEC}) targets a genuine $\coNP$-complete slice function ($t$-slice 3-UNSAT) but stalls at \texttt{SAT-LOCAL-ERROR1}. Any proof closing \texttt{SAT-LOCAL-ERROR1} (or proving a superpolynomial monotone bound for $\mathrm{CLIQUE}_{30c,c}^{(m)}$) must simultaneously:
+\begin{enumerate}
+\item fail for monotone real circuits (to beat Rosenbloom's $2n-1$ upper bound, Theorem~4),
+\item be non-natural (failing constructivity or largeness on $S_k$, to avoid Razborov--Rudich), and
+\item be non-relativizing and non-algebrizing.
+\end{enumerate}
+
+\section{Exact Small-Slice Computations (COMPUTATIONAL)}
+
+Using CaDiCaL 1.9.5 (local scripts \texttt{slice\_experiments.py} and \texttt{slice\_experiments4.py} under \texttt{/workspace/slice\_mp\_20261230/}), we ran three exact checks:
+
+\begin{enumerate}
+\item \textbf{Exhaustive exact circuit sizes for all 64 middle-slice ($k=2$) functions on $n=4$ variables (11 $S_4$-orbits).} We computed exact minimum fan-in-2 $\{\land,\lor\}$ size on the full cube ($\Cmon$ and $\CDM$) and restricted to $S_2$ alone ($\Cmon(S_2)$ and $\CDM(S_2)$):
+
+\begin{center}
+\small
+\begin{tabular}{@{}cccccccc@{}}
+\toprule
+Orbit rep & Orbit size & $|f^{-1}(1)\cap S_2|$ & $\Cmon$ & $\CDM$ & $\Cmon(S_2)$ & $\CDM(S_2)$ & Gap on $S_2$ \\
+\midrule
+\texttt{0xe880} ($T_3^4$) & 1 & 0 & 7 & 7 & 0 & 0 & 0 \\
+\texttt{0xe888} & 6 & 1 & 5 & 5 & 1 & 1 & 0 \\
+\texttt{0xe8a8} & 12 & 2 & 5 & 5 & 2 & 1 & 1 \\
+\texttt{0xe8e8} ($\neg x_i|_{S_2}$) & 4 & 3 & 4 & 4 & 4 & 0 & \textbf{4} \\
+\texttt{0xeaa8} & 4 & 3 & 6 & 6 & 0 & 0 & 0 \\
+\texttt{0xeac0} & 3 & 2 & 3 & 3 & 3 & 3 & 0 \\
+\texttt{0xeac8} & 12 & 3 & 4 & 4 & 4 & 3 & 1 \\
+\texttt{0xeae8} & 12 & 4 & 5 & 5 & 2 & 1 & 1 \\
+\texttt{0xeee0} & 3 & 4 & 3 & 3 & 3 & 3 & 0 \\
+\texttt{0xeee8} & 6 & 5 & 5 & 5 & 1 & 1 & 0 \\
+\texttt{0xfee8} ($T_2^4$) & 1 & 6 & 7 & 7 & 0 & 0 & 0 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent Across all 64 middle-slice functions on $n=4$, the full-cube gap $\Cmon(f)-\CDM(f)$ is \textbf{identically $0$}. Restricted to $S_2$, the maximum gap $\Cmon(f|_{S_2})-\CDM(f|_{S_2})=4$ is attained uniquely by the 4 Berkowitz pseudo-complements $\neg x_i|_{S_2} = T_2^3(x_{-i})$.
+
+\item \textbf{Rosenbloom $2n-1$ monotone real formula verification.} Verified on 20 random middle-slice functions each for $n=4$ ($k=2$, 7 gates), $n=5$ ($k=2$, 9 gates), and $n=6$ ($k=3$, 11 gates) across all $2^n$ inputs: 0 discrepancies.
+
+\item \textbf{Middle-slice $\mathrm{CLIQUE}_{30c,c}$ reduction check.} Verified Proposition~2 on 60 random 3-CNF formulas ($c\in\{4,5\}$, 57 SAT, 3 UNSAT): exact edge count $m(30c)=\lfloor\binom{30c}{2}/2\rfloor$ and exact SAT-vs-clique equivalence held with 0 discrepancies.
+\end{enumerate}
+
+\section{Conclusion}
+Berkowitz's transfer is exact and applies to $\NP$-complete middle-slice functions such as $\mathrm{CLIQUE}_{30c,c}^{(m)}$ and $t$-slice 3-UNSAT, but it turns monotone lower bounds on slices into full general-circuit lower bounds. None of the program's existing $\mP$ proof concepts bypasses the resulting monotone-real-circuit ($2n-1$) and natural-proofs barriers. \textbf{P versus NP remains OPEN.}
+
+\end{document}
