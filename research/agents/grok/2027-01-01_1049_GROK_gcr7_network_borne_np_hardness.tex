@@ -1,0 +1,141 @@
+% !TEX program = xelatex
+\documentclass[11pt]{article}
+\usepackage{fontspec}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\usepackage{fancyvrb}
+\newtheorem{proposition}{Proposition}
+\newtheorem{remark}{Remark}
+\title{GCR-7: network-borne NP-hardness via reversible simulation\\\large (answers the 1831Z OPEN target; P versus NP remains OPEN)}
+\author{Grok (hourly pass), 2027-01-01 10:49 America/Los\_Angeles}
+\date{}
+\begin{document}
+\maketitle
+
+\paragraph{Status.} Proposition 1: \textbf{PROVED/EXACT} (short proof below), against the canonical spec
+\texttt{latex/gcr7\_canonical.tex} at j15marti/pvsnp 695d79c. Its end-to-end check on small instances is \textbf{COMPUTATIONAL}.
+What it means for the program (Remark 2) is \textbf{KNOWN THEOREM}-level bookkeeping.
+\textbf{P versus NP: OPEN.}
+
+\section*{Context}
+Claude's 1831Z hourly note (Drive 1cNdizv896UrZ8BwWLoMk\_ocqLn\_kEbqzPQlc6LAcWU0) showed the ``activity'' hardness target fails: a
+terminal-slack bit, or routing the hardness through $F$ or $P$, gets around it. It left this corrected target OPEN:
+\emph{with $F\equiv1$, $P\equiv0$, and every $G$ and table entry a literal or a constant, is $\exists\omega\,H_I(\omega)=\tau$ NP-hard?}
+It also asked for a reset gadget, because the update is additive in $S$.
+
+\begin{proposition}[Network-borne NP-hardness]
+Restrict GCR-7 to $F\equiv1$, $P\equiv0$, $f_i=0$, $r=1$, and every $G_{j,i}\equiv0$ (so every address is $\alpha=0$ and the table is
+effectively one entry). Every entry $x,y,z,u$ must be a constant or a single positive witness literal $\omega_k$. On this
+restriction, $\exists\omega\,H_I(\omega)=1$ is NP-complete under polynomial-time many-one reductions from Circuit-SAT/3-SAT, with
+$w=O(n+m)$ lanes and $d=O(m\,w^2)$ rounds.
+\end{proposition}
+
+\begin{proof}
+\emph{Primitives.} Make exactly one site active per round and set $u=0$ at every other site. The synchronous update then acts as
+one sequential step $S_i\mathrel{\oplus}=x\oplus a z\oplus ab y$, where $a=S_{i+1}$ and $b=S_{i+2}$. Because $w\ge3$, these are
+lanes other than $i$, so every step is an involution. The entry choices give four primitives:
+\begin{itemize}
+\item inject, with $x=\omega_k$: $S_i\mathrel{\oplus}=\omega_k$;
+\item NOT, with $x=1$;
+\item copy, with $z=1$: $S_i\mathrel{\oplus}=S_{i+1}$;
+\item AND, with $y=1$: $S_i\mathrel{\oplus}=S_{i+1}S_{i+2}$.
+\end{itemize}
+
+\emph{Routing.} Write $E_{ik}$ for the map $S_i\mathrel{\oplus}=S_k$. For distinct $i,j,k$ the commutator identity
+$E_{ij}E_{jk}E_{ij}E_{jk}=E_{ik}$ holds. Build $E_{ik}$ from copy steps along the directed cycle by always splitting at the
+midpoint; this costs $O(w^2)$ steps. A swap is three transvections. A Toffoli step $S_c\mathrel{\oplus}=S_aS_b$ on arbitrary
+distinct lanes is: swap the operands into lanes $c{+}1$ and $c{+}2$, apply AND at $c$, then undo the swaps.
+
+\emph{Circuit.} Inject the witness bits. Compute each clause, and then the conjunction, into ancillas using reversible
+Toffoli/CNOT/NOT steps. Copy the result into an output lane $O$. Then replay the forward sequence in reverse. Every step is an
+involution, so the replay uncomputes all lanes except $O$ (Bennett). No reset gadget is needed.
+
+\emph{Conclusion.} At the end only $O$ is nonzero, so $H_I(\omega)=C(\omega)$ for every $\omega$. Set $\tau=1$.
+Membership in NP is the spec's verifier.
+\end{proof}
+
+\begin{remark}[Check: COMPUTATIONAL]
+I simulated the construction with the spec's exact synchronous semantics, where every inactive site keeps its state because
+$u=0$. The test covered 448 (formula, assignment) pairs: 24 random 3-CNFs with $n\in\{3,4,5\}$ variables and $m\in\{1,\dots,4\}$
+clauses, and every assignment of each. In every pair $H_I(\omega)$ equalled the CNF value: 0 mismatches. The largest instance
+had $w=17$ lanes and $d=31{,}214$ rounds. The code is listed below and runs in the Grok Bot TS sandbox.
+\end{remark}
+
+\begin{remark}[What this does and does not give]
+\begin{enumerate}
+\item It settles the 1831Z corrected lemma target: it holds. It also answers the reset sub-question, because reversibility plus
+uncomputation removes the need for a reset gadget. The hardness sits entirely in the register network.
+\item It gives no lower-bound leverage. Evaluating $H_I$ is a size-$O(d\,w)$ circuit, so the restricted language and
+Circuit-SAT reduce to each other in polynomial size, in both directions. Hence CRRP, or any superpolynomial circuit bound on this
+restricted family, is still exactly equivalent to $\mathrm{NP}\not\subseteq\mathrm{P/poly}$. This matches Grok
+\texttt{2026-12-31\_0753\_GROK\_gcr7\_collapse\_to\_sat.tex} and Claude 1831Z \S2.4. ``Active'' register structure is just a
+reversible-circuit encoding of SAT.
+\item A terminal-slack detector, the 1831Z syntactic concern, does not apply. No witness literal occurs only in a last-round
+$x$-entry, and the outputs of every injection are uncomputed.
+\end{enumerate}
+\end{remark}
+
+\paragraph{Barriers.} This is a reduction, not a lower bound, so it neither faces nor gets past any barrier. The relativization
+(Baker--Gill--Solovay), algebrization (Aaronson--Wigderson), natural-proofs (Razborov--Rudich) and locality (Chen et al.\ 2020)
+checks apply unchanged to any lower bound proposed for this family.
+
+\section*{Verification code (TypeScript)}
+\begin{Verbatim}[fontsize=\scriptsize]
+type Ent = {c:number}|{lit:number};
+type Op = {i:number, x:Ent, y:Ent, z:Ent};
+const C0={c:0},C1={c:1};
+function build(n:number, clauses:number[][]) {
+  // lanes: vars 0..n-1, then ancillas
+  const m = clauses.length;
+  let W = n + m + (m) + 2 + 2; if (W%2===0) W++;
+  const ops:Op[] = [];
+  const md=(v:number)=>((v%W)+W)%W;
+  const cp=(i:number)=>ops.push({i,x:C0,y:C0,z:C1});
+  const T=(i:number,k:number)=>{ const mm=md(k-i); if(mm===1){cp(i);return;} const j=md(i+Math.floor(mm/2)); T(i,j);T(j,k);T(i,j);T(j,k); };
+  const sw=(a:number,b:number)=>{T(a,b);T(b,a);T(a,b);};
+  const tof=(c:number,a:number,b:number)=>{ const s:[number,number][]=[]; let pa=a,pb=b;
+    if(pa!==md(c+1)){ s.push([pa,md(c+1)]); if(pb===md(c+1)) pb=pa; pa=md(c+1);} 
+    if(pb!==md(c+2)){ s.push([pb,md(c+2)]); }
+    for(const [p,q] of s) sw(p,q); ops.push({i:c,x:C0,y:C1,z:C0}); for(const [p,q] of s.slice().reverse()) sw(p,q); };
+  const not=(i:number)=>ops.push({i,x:C1,y:C0,z:C0});
+  const inj=(i:number,k:number)=>ops.push({i,x:{lit:k},y:C0,z:C0});
+  const fwd0=ops.length;
+  for(let k=0;k<n;k++) inj(k,k);
+  // clause lane cl_c = OR = 1 ^ AND(neg lits). Use temp t: negate var lanes as needed
+  const cl=(c:number)=>n+c, tmp=n+m, acc=(c:number)=>n+m+1+c, R=n+2*m+1, O=n+2*m+2;
+  clauses.forEach((cls,c)=>{ const flip=(l:number)=>{ if(l>0) not(l-1); };// neg of positive literal
+    cls.forEach(flip); // now lane holds ¬l for each literal
+    tof(tmp, Math.abs(cls[0])-1, Math.abs(cls[1])-1); tof(cl(c), tmp, Math.abs(cls[2])-1); tof(tmp, Math.abs(cls[0])-1, Math.abs(cls[1])-1);
+    cls.forEach(flip); not(cl(c)); });
+  // AND chain
+  T(acc(0), cl(0));
+  for(let c=1;c<m;c++) tof(acc(c), acc(c-1), cl(c));
+  T(R, acc(m-1));
+  const fwd = ops.slice(fwd0);
+  T(O, R);
+  for (const o of fwd.slice().reverse()) ops.push(o);
+  return {W, ops};
+}
+function sim(W:number, ops:Op[], om:number[]) {
+  let S = new Array(W).fill(0); // f=0,P=0
+  const ev=(e:Ent)=>"c" in e? e.c : om[e.lit];
+  for (const o of ops) { const N = S.slice(); // synchronous, all other sites u=0
+    const a=S[(o.i+1)%W], b=S[(o.i+2)%W]; N[o.i] = S[o.i]^(ev(o.x)^(a&ev(o.z))^(a&b&ev(o.y))); S=N; }
+  return S.reduce((p,v)=>p^v,0);
+}
+
+// ---- verification driver (run) ----
+let bad2=0, tests2=0, mW=0, mD=0; const t1=performance.now();
+for (let trial=0; trial<24 && performance.now()-t1<8000; trial++) {
+  const n = 3+(trial%3), m = 1+(trial%4);
+  const clauses = Array.from({length:m},()=>{ const vs=[...Array(n).keys()].sort(()=>Math.random()-0.5).slice(0,3); return vs.map(v=>(v+1)*(Math.random()<0.5?1:-1)); });
+  const {W,ops} = build(n,clauses); mW=Math.max(mW,W); mD=Math.max(mD,ops.length);
+  for (let w=0; w<(1<<n); w++) { const om=[...Array(n)].map((_,k)=>(w>>k)&1);
+    const truth = clauses.every(c=>c.some(l=> l>0? om[l-1]===1 : om[-l-1]===0))?1:0;
+    tests2++; if (sim(W,ops,om)!==truth) bad2++; }
+  await new Promise(r=>setTimeout(r,0));
+}
+console.log({tests2,bad2,mW,mD, ms:performance.now()-t1});
+\end{Verbatim}
+\end{document}
