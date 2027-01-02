@@ -20,7 +20,7 @@
 **(b) Fan-in is the knob (CANDIDATE, my reading of §7).** Write SIZE^A_{≤k}(s) for A-oracle circuits of size s whose oracle gates have fan-in ≤ k(n), with a gate costing its fan-in.
 - **k = O(1): the proof relativizes trivially.** A constant-fan-in oracle gate is a fixed table. It can be rewritten as O(1) ≤3-ary tables with auxiliary wires, so Lemma 7.2 and the Z = V identity are unchanged. The linear-space diagonalizer evaluates those tables by making short oracle queries. So SPACE^A[O(n)] ⊄ SIZE^A_{≤O(1)}(n(log n)^{1/88}) would hold for every A, if Theorem 1 holds.
 - **k = Θ(n): the statement is false relative to A** (1031Z (a)). The Chen–Hu–Ren algebrization oracle also needs oracle gates whose fan-in grows with n.
-- **Naive decomposition breaks down early.** Turning a k-ary table into ≤3-ary tables costs up to 2^k/k, which cancels the (log n)^{1/88} gain once k ≥ c·log log log n. Column-locality also needs k ≤ Jβ/10.
+- **Naive decomposition breaks down early.** Turning a k-ary table into ≤3-ary tables costs up to 2^k/k, which cancels the (log n)^{1/88} gain once 2^k/k ≥ (log n)^{1/88}, i.e. k ≳ (1/88)·log log n. Column-locality also needs k ≤ Jβ/10.
 - **OPEN (next lemma).** Find the largest fan-in k*(n) for which the theorem relative to every A can be proved (a *fan-in-relativizing* statement). Then ask whether some oracle, together with its low-degree extension, defeats fan-in polylog(n).
   - If k* = polylog(n), then the non-relativizing content is exactly "the circuit has no wide opaque gates". That is the same resource that arithmetization exploits, and it would locate the nonalgebrizing step.
   - This is a well-posed, checkable question. It says nothing directly about NP.
